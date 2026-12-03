@@ -69,14 +69,9 @@
       position: absolute; inset: 0; width: 100%; height: 100%;
       object-fit: cover;
       object-position: 50% 60%;
-      filter: grayscale(1) contrast(1.25) brightness(.85);
       animation: kenburns 30s ease-in-out infinite alternate;
     }
-    .photo::before { /* virado a fuego: negro → óxido → sol */
-      content: ""; position: absolute; inset: 0; z-index: 1;
-      background: linear-gradient(180deg, #2a1208 0%, var(--oxido) 55%, var(--sol) 100%);
-      mix-blend-mode: color;
-    }
+    /* la foto ya viene virada a fuego (negro → óxido → sol) en img/humo.webp */
     .photo::after { /* oscurece arriba y abajo para que se lea el texto */
       content: ""; position: absolute; inset: 0; z-index: 2;
       background:
@@ -144,6 +139,21 @@
       40% { transform: translate(2%, -3%); } 60% { transform: translate(-2%, 3%); }
       80% { transform: translate(3%, 1%); } 100% { transform: translate(0, 0); }
     }
+
+    /* Personaje */
+    .hero-char {
+      position: absolute; pointer-events: none;
+      left: max(2vw, env(safe-area-inset-left, 0px)); bottom: 0;
+      height: min(82vh, 900px); width: auto;
+      /* la ilustración original viene cortada por los lados: se funden con el fondo */
+      -webkit-mask: linear-gradient(180deg, #000 70%, transparent 98%), linear-gradient(90deg, transparent 0%, #000 16%, #000 80%, transparent 100%);
+      -webkit-mask-composite: source-in;
+              mask: linear-gradient(180deg, #000 70%, transparent 98%), linear-gradient(90deg, transparent 0%, #000 16%, #000 80%, transparent 100%);
+              mask-composite: intersect;
+      filter: drop-shadow(0 0 1px rgba(255, 178, 61, .6)) drop-shadow(-10px 0 40px rgba(224, 84, 31, .35)) drop-shadow(0 30px 60px rgba(13, 9, 7, .6));
+      animation: char-in 1.8s .5s var(--ease) both;
+    }
+    @keyframes char-in { from { opacity: 0; transform: translateY(6%); } }
 
     /* ---------- Interfaz ---------- */
     .ui {
@@ -405,6 +415,10 @@
       .cap-num { font-size: 2.8rem; }
     }
 
+    @media (max-width: 900px) {
+      .hero-char { left: 50%; transform: translateX(-50%); height: min(40vh, 360px); animation-name: char-in-m; }
+    }
+    @keyframes char-in-m { from { opacity: 0; transform: translate(-50%, 6%); } }
     @media (max-width: 640px) {
       .brand span, .nav-mid, .sound-label { display: none; }
       .hero { margin-top: -2vh; }
@@ -427,6 +441,7 @@
     <div class="orb-2"></div>
     <div class="orb"></div>
     <div class="spot"></div>
+    <img class="hero-char" src="img/johnson.webp" alt="John Johnson con sombrero de paja y bandana roja" width="1000" height="1246" fetchpriority="high">
     <div class="grain"></div>
   </div>
 
