@@ -329,7 +329,7 @@
       background: linear-gradient(180deg, rgba(13, 9, 7, 0), var(--bg));
     }
     .saga-head {
-      display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+      text-align: center;
       padding-inline: var(--gl) var(--gr);
       margin-bottom: clamp(22px, 4.5vh, 40px);
     }
@@ -345,7 +345,7 @@
       background: linear-gradient(180deg, var(--sol-blanco), var(--sol) 45%, var(--oxido));
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    .arrows { display: flex; gap: 8px; flex: none; }
+    .arrows { display: flex; justify-content: center; gap: 10px; margin-top: clamp(18px, 3.5vh, 30px); }
     .arrow {
       width: 48px; height: 48px; border-radius: 50%;
       display: grid; place-items: center;
@@ -358,7 +358,8 @@
     .arrow svg { width: 14px; height: 14px; }
 
     .caps {
-      display: flex; gap: clamp(12px, 1.4vw, 20px);
+      --gap: clamp(12px, 1.4vw, 20px);
+      display: flex; gap: var(--gap);
       overflow-x: auto; overscroll-behavior-x: contain;
       scroll-snap-type: x mandatory;
       padding: 4px var(--gr) 8px var(--gl);
@@ -367,7 +368,8 @@
     }
     .caps::-webkit-scrollbar { display: none; }
     .cap {
-      position: relative; overflow: hidden; flex: 0 0 clamp(290px, 36vw, 620px);
+      /* tres tarjetas exactas por pantalla, con el mismo margen a cada lado */
+      position: relative; overflow: hidden; flex: 0 0 calc((100% - 2 * var(--gap)) / 3);
       scroll-snap-align: start;
       display: flex; flex-direction: column; justify-content: flex-end;
       aspect-ratio: 16 / 9;
@@ -424,20 +426,27 @@
     .cap.next .cap-num { -webkit-text-stroke: 0; background: linear-gradient(180deg, var(--sol-blanco), var(--sol) 45%, var(--oxido)); -webkit-background-clip: text; background-clip: text; }
     .cap.next .cap-meta b { color: var(--sol); border-color: rgba(255, 178, 61, .4); }
 
-    .saga-foot {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px 20px; flex-wrap: wrap;
-      margin: clamp(28px, 6vh, 56px) var(--gr) 0 var(--gl);
+    .saga-foot { /* tres columnas: el enlace del centro queda centrado de verdad */
+      display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px 20px;
+      margin: clamp(24px, 5vh, 48px) var(--gr) 0 var(--gl);
       padding-top: 18px; border-top: 1px solid var(--line);
       font-family: var(--f-data); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--cal-dim);
     }
+    .saga-foot > :first-child { justify-self: start; }
+    .saga-foot > :last-child { justify-self: end; }
     .saga-foot a { color: var(--cal); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
     .saga-foot a:hover { color: var(--sol); border-color: var(--sol); }
     .saga-foot b { color: var(--cal); font-weight: 400; }
 
+    @media (max-width: 1100px) {
+      .cap { flex-basis: calc((100% - var(--gap)) / 2); }
+    }
     @media (max-width: 640px) {
       .cap { flex-basis: 84vw; aspect-ratio: 4 / 3; }
       .cap-num { font-size: 2.8rem; }
       .arrows { display: none; }
+      .saga-foot { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+      .saga-foot > :first-child, .saga-foot > :last-child { justify-self: center; }
     }
 
     @media (max-width: 900px) {
@@ -467,7 +476,7 @@
     <div class="orb-2"></div>
     <div class="orb"></div>
     <div class="spot"></div>
-    <img class="hero-char" src="img/johnson.webp?v=2" alt="John Johnson con sombrero de paja y bandana roja" width="1150" height="1246" fetchpriority="high">
+    <img class="hero-char" src="img/johnson.webp?v=3" alt="John Johnson con sombrero de paja y bandana roja" width="1150" height="1246" fetchpriority="high">
     <div class="grain"></div>
   </div>
 
@@ -510,18 +519,8 @@
 
   <section class="saga" id="saga" aria-labelledby="sagaTitle">
     <header class="saga-head">
-      <div>
-        <p>Área 69 Studios · 2024 – 2026</p>
-        <h2 id="sagaTitle">La saga <em>I–V</em></h2>
-      </div>
-      <div class="arrows">
-        <button class="arrow" id="capsPrev" type="button" aria-label="Capítulos anteriores">
-          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 7H2M6 3 2 7l4 4"/></svg>
-        </button>
-        <button class="arrow" id="capsNext" type="button" aria-label="Capítulos siguientes">
-          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg>
-        </button>
-      </div>
+      <p>Área 69 Studios · 2024 – 2026</p>
+      <h2 id="sagaTitle">La saga <em>I–V</em></h2>
     </header>
     <div class="caps" id="caps">
         <a class="cap" href="https://youtu.be/kE6sGM5buLs" target="_blank" rel="noopener" aria-label="Ver John Johnson 1, el documental, en YouTube">
@@ -573,6 +572,14 @@
           </span>
         </div>
     </div>
+    <div class="arrows">
+      <button class="arrow" id="capsPrev" type="button" aria-label="Capítulos anteriores">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 7H2M6 3 2 7l4 4"/></svg>
+      </button>
+      <button class="arrow" id="capsNext" type="button" aria-label="Capítulos siguientes">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg>
+      </button>
+    </div>
     <footer class="saga-foot">
       <span><b>4 capítulos</b> · 95:01 de saga · El 5, próximamente</span>
       <a href="https://area69studios.github.io/JOHN-JOHNSON-IV/">Web del capítulo 4 ↗</a>
@@ -604,7 +611,7 @@
       }
     })();
   </script>
-  <script src="audio.js"></script>
+  <script src="audio.js?v=2"></script>
   <script>
     (function () {
       var b = document.getElementById('soundBtn');
