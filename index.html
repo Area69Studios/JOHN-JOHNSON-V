@@ -263,49 +263,38 @@
       background-position: 0 30%;
       animation: v-in 1.6s .2s var(--ease) both;
     }
-    @keyframes v-in { from { opacity: 0; transform: translateY(12%) scale(.96); filter: blur(14px); } }
+    @keyframes v-in { from { opacity: 0; transform: translateY(12%) scale(.96); filter: drop-shadow(0 20px 60px rgba(224, 84, 31, 0)) blur(14px); } }
 
+    /* JOHN JOHNSON: letras de cristal esmerilado. El texto va trazado (SVG) para poder recortar
+       el desenfoque del fondo con la forma exacta de las letras y darles bisel, contorno y reflejo */
     .name {
       position: absolute; left: 50%; top: 50%;
       transform: translate(-50%, -50%);
-      font-family: var(--f-display); font-weight: 900; text-transform: uppercase;
       font-size: clamp(3rem, 10.5vw, 8.6rem);
-      line-height: .9; letter-spacing: .035em; white-space: nowrap;
-      text-indent: .035em; /* compensa el espacio que deja el tracking tras la última letra: centrado exacto */
-      /* letras de cristal: relleno translúcido con reflejo arriba, contorno nítido y la V viéndose a través */
-      color: transparent;
-      background: linear-gradient(180deg, rgba(255, 255, 255, .42) 0%, rgba(255, 243, 214, .12) 46%, rgba(255, 243, 214, .06) 54%, rgba(255, 178, 61, .22) 100%);
-      -webkit-background-clip: text; background-clip: text;
-      -webkit-text-stroke: 2.2px rgba(255, 246, 228, .95);
+      width: 6.0725em; height: .82em; /* proporción exacta de las letras trazadas */
+      --sw: 2.4px;
       /* parallax: el título flota por delante de la V */
       translate: calc(var(--px) * 26px) calc(var(--py) * 16px - var(--p) * 34vh);
-      animation: name-in 1.4s .6s var(--ease) both;
+      animation: name-in 1.6s .6s var(--ease) both;
     }
-    .name::before, .name::after {
-      content: attr(data-text);
-      position: absolute; inset: 0; pointer-events: none;
-      -webkit-text-stroke: 0;
+    .name-frost, .name-art { position: absolute; inset: 0; opacity: calc(1 - var(--p) * 1.6); animation: name-fade 1.2s .6s ease both; }
+    .name-frost { /* el fondo (la V, el humo, el sol) se ve desenfocado a través de las letras */
+      -webkit-backdrop-filter: blur(8px) saturate(1.1) brightness(1.3);
+              backdrop-filter: blur(8px) saturate(1.1) brightness(1.3);
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -1620 12145 1640' preserveAspectRatio='none'%3E%3Cpath d='M433 20Q286 20 200.5 -20.5Q115 -61 77 -149.5Q39 -238 35 -382Q34 -430 34 -491Q34 -552 35 -600H317Q316 -564 315.5 -513.5Q315 -463 315.5 -412.5Q316 -362 317 -326Q319 -277 347 -250.5Q375 -224 433 -224Q492 -224 517.5 -250.5Q543 -277 543 -326V-1600H843V-382Q843 -166 751.5 -73Q660 20 433 20ZM1471 20Q1251 20 1152.5 -73Q1054 -166 1049 -382Q1047 -480 1046 -586Q1045 -692 1045 -801Q1045 -910 1046 -1016Q1047 -1122 1049 -1220Q1054 -1435 1152.5 -1527.5Q1251 -1620 1471 -1620Q1692 -1620 1788 -1527.5Q1884 -1435 1891 -1220Q1895 -1120 1897 -1014Q1899 -908 1899 -799.5Q1899 -691 1897 -585.5Q1895 -480 1891 -382Q1884 -166 1788 -73Q1692 20 1471 20ZM1471 -224Q1530 -224 1560 -250.5Q1590 -277 1591 -326Q1596 -428 1598 -550Q1600 -672 1600 -801Q1600 -930 1598 -1052Q1596 -1174 1591 -1276Q1590 -1324 1559 -1350Q1528 -1376 1471 -1376Q1414 -1376 1382.5 -1350Q1351 -1324 1349 -1276Q1345 -1174 1342.5 -1052Q1340 -930 1340 -801Q1340 -672 1342.5 -550Q1345 -428 1349 -326Q1351 -277 1382.5 -250.5Q1414 -224 1471 -224ZM2118 0V-1600H2418V-946H2628V-1600H2928V0H2628V-682H2418V0ZM3158 0V-1600H3592L3712 -1090L3822 -264H3874L3818 -914L3794 -1600H4084V0H3628L3508 -524L3426 -1338H3370L3422 -614L3448 0ZM5177 20Q5030 20 4944.5 -20.5Q4859 -61 4821 -149.5Q4783 -238 4779 -382Q4778 -430 4778 -491Q4778 -552 4779 -600H5061Q5060 -564 5059.5 -513.5Q5059 -463 5059.5 -412.5Q5060 -362 5061 -326Q5063 -277 5091 -250.5Q5119 -224 5177 -224Q5236 -224 5261.5 -250.5Q5287 -277 5287 -326V-1600H5587V-382Q5587 -166 5495.5 -73Q5404 20 5177 20ZM6215 20Q5995 20 5896.5 -73Q5798 -166 5793 -382Q5791 -480 5790 -586Q5789 -692 5789 -801Q5789 -910 5790 -1016Q5791 -1122 5793 -1220Q5798 -1435 5896.5 -1527.5Q5995 -1620 6215 -1620Q6436 -1620 6532 -1527.5Q6628 -1435 6635 -1220Q6639 -1120 6641 -1014Q6643 -908 6643 -799.5Q6643 -691 6641 -585.5Q6639 -480 6635 -382Q6628 -166 6532 -73Q6436 20 6215 20ZM6215 -224Q6274 -224 6304 -250.5Q6334 -277 6335 -326Q6340 -428 6342 -550Q6344 -672 6344 -801Q6344 -930 6342 -1052Q6340 -1174 6335 -1276Q6334 -1324 6303 -1350Q6272 -1376 6215 -1376Q6158 -1376 6126.5 -1350Q6095 -1324 6093 -1276Q6089 -1174 6086.5 -1052Q6084 -930 6084 -801Q6084 -672 6086.5 -550Q6089 -428 6093 -326Q6095 -277 6126.5 -250.5Q6158 -224 6215 -224ZM6862 0V-1600H7162V-946H7372V-1600H7672V0H7372V-682H7162V0ZM7902 0V-1600H8336L8456 -1090L8566 -264H8618L8562 -914L8538 -1600H8828V0H8372L8252 -524L8170 -1338H8114L8166 -614L8192 0ZM9453 20Q9233 20 9139.5 -73Q9046 -166 9037 -382Q9036 -414 9036 -452.5Q9036 -491 9038 -529.5Q9040 -568 9045 -600H9327Q9323 -527 9322 -456Q9321 -385 9327 -326Q9332 -277 9362.5 -250.5Q9393 -224 9453 -224Q9512 -224 9539.5 -250.5Q9567 -277 9573 -326Q9577 -360 9578.5 -393.5Q9580 -427 9578.5 -460.5Q9577 -494 9573 -528Q9569 -570 9547 -604Q9525 -638 9477 -650L9313 -692Q9209 -719 9148 -769.5Q9087 -820 9059.5 -895Q9032 -970 9029 -1070Q9028 -1114 9028 -1148.5Q9028 -1183 9029 -1220Q9035 -1363 9077.5 -1451Q9120 -1539 9211 -1579.5Q9302 -1620 9453 -1620Q9666 -1620 9762 -1527.5Q9858 -1435 9867 -1220Q9869 -1177 9867.5 -1115Q9866 -1053 9863 -1000H9575Q9578 -1069 9579 -1138Q9580 -1207 9577 -1276Q9576 -1324 9542.5 -1350Q9509 -1376 9453 -1376Q9393 -1376 9364 -1350Q9335 -1324 9329 -1276Q9323 -1225 9323 -1173Q9323 -1121 9329 -1070Q9334 -1030 9357 -997Q9380 -964 9431 -952L9573 -918Q9685 -891 9749.5 -838.5Q9814 -786 9842.5 -708.5Q9871 -631 9875 -528Q9876 -505 9876 -480Q9876 -455 9875 -430Q9874 -405 9873 -382Q9864 -166 9769.5 -73Q9675 20 9453 20ZM10492 20Q10272 20 10173.5 -73Q10075 -166 10070 -382Q10068 -480 10067 -586Q10066 -692 10066 -801Q10066 -910 10067 -1016Q10068 -1122 10070 -1220Q10075 -1435 10173.5 -1527.5Q10272 -1620 10492 -1620Q10713 -1620 10809 -1527.5Q10905 -1435 10912 -1220Q10916 -1120 10918 -1014Q10920 -908 10920 -799.5Q10920 -691 10918 -585.5Q10916 -480 10912 -382Q10905 -166 10809 -73Q10713 20 10492 20ZM10492 -224Q10551 -224 10581 -250.5Q10611 -277 10612 -326Q10617 -428 10619 -550Q10621 -672 10621 -801Q10621 -930 10619 -1052Q10617 -1174 10612 -1276Q10611 -1324 10580 -1350Q10549 -1376 10492 -1376Q10435 -1376 10403.5 -1350Q10372 -1324 10370 -1276Q10366 -1174 10363.5 -1052Q10361 -930 10361 -801Q10361 -672 10363.5 -550Q10366 -428 10370 -326Q10372 -277 10403.5 -250.5Q10435 -224 10492 -224ZM11139 0V-1600H11573L11693 -1090L11803 -264H11855L11799 -914L11775 -1600H12065V0H11609L11489 -524L11407 -1338H11351L11403 -614L11429 0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+              mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -1620 12145 1640' preserveAspectRatio='none'%3E%3Cpath d='M433 20Q286 20 200.5 -20.5Q115 -61 77 -149.5Q39 -238 35 -382Q34 -430 34 -491Q34 -552 35 -600H317Q316 -564 315.5 -513.5Q315 -463 315.5 -412.5Q316 -362 317 -326Q319 -277 347 -250.5Q375 -224 433 -224Q492 -224 517.5 -250.5Q543 -277 543 -326V-1600H843V-382Q843 -166 751.5 -73Q660 20 433 20ZM1471 20Q1251 20 1152.5 -73Q1054 -166 1049 -382Q1047 -480 1046 -586Q1045 -692 1045 -801Q1045 -910 1046 -1016Q1047 -1122 1049 -1220Q1054 -1435 1152.5 -1527.5Q1251 -1620 1471 -1620Q1692 -1620 1788 -1527.5Q1884 -1435 1891 -1220Q1895 -1120 1897 -1014Q1899 -908 1899 -799.5Q1899 -691 1897 -585.5Q1895 -480 1891 -382Q1884 -166 1788 -73Q1692 20 1471 20ZM1471 -224Q1530 -224 1560 -250.5Q1590 -277 1591 -326Q1596 -428 1598 -550Q1600 -672 1600 -801Q1600 -930 1598 -1052Q1596 -1174 1591 -1276Q1590 -1324 1559 -1350Q1528 -1376 1471 -1376Q1414 -1376 1382.5 -1350Q1351 -1324 1349 -1276Q1345 -1174 1342.5 -1052Q1340 -930 1340 -801Q1340 -672 1342.5 -550Q1345 -428 1349 -326Q1351 -277 1382.5 -250.5Q1414 -224 1471 -224ZM2118 0V-1600H2418V-946H2628V-1600H2928V0H2628V-682H2418V0ZM3158 0V-1600H3592L3712 -1090L3822 -264H3874L3818 -914L3794 -1600H4084V0H3628L3508 -524L3426 -1338H3370L3422 -614L3448 0ZM5177 20Q5030 20 4944.5 -20.5Q4859 -61 4821 -149.5Q4783 -238 4779 -382Q4778 -430 4778 -491Q4778 -552 4779 -600H5061Q5060 -564 5059.5 -513.5Q5059 -463 5059.5 -412.5Q5060 -362 5061 -326Q5063 -277 5091 -250.5Q5119 -224 5177 -224Q5236 -224 5261.5 -250.5Q5287 -277 5287 -326V-1600H5587V-382Q5587 -166 5495.5 -73Q5404 20 5177 20ZM6215 20Q5995 20 5896.5 -73Q5798 -166 5793 -382Q5791 -480 5790 -586Q5789 -692 5789 -801Q5789 -910 5790 -1016Q5791 -1122 5793 -1220Q5798 -1435 5896.5 -1527.5Q5995 -1620 6215 -1620Q6436 -1620 6532 -1527.5Q6628 -1435 6635 -1220Q6639 -1120 6641 -1014Q6643 -908 6643 -799.5Q6643 -691 6641 -585.5Q6639 -480 6635 -382Q6628 -166 6532 -73Q6436 20 6215 20ZM6215 -224Q6274 -224 6304 -250.5Q6334 -277 6335 -326Q6340 -428 6342 -550Q6344 -672 6344 -801Q6344 -930 6342 -1052Q6340 -1174 6335 -1276Q6334 -1324 6303 -1350Q6272 -1376 6215 -1376Q6158 -1376 6126.5 -1350Q6095 -1324 6093 -1276Q6089 -1174 6086.5 -1052Q6084 -930 6084 -801Q6084 -672 6086.5 -550Q6089 -428 6093 -326Q6095 -277 6126.5 -250.5Q6158 -224 6215 -224ZM6862 0V-1600H7162V-946H7372V-1600H7672V0H7372V-682H7162V0ZM7902 0V-1600H8336L8456 -1090L8566 -264H8618L8562 -914L8538 -1600H8828V0H8372L8252 -524L8170 -1338H8114L8166 -614L8192 0ZM9453 20Q9233 20 9139.5 -73Q9046 -166 9037 -382Q9036 -414 9036 -452.5Q9036 -491 9038 -529.5Q9040 -568 9045 -600H9327Q9323 -527 9322 -456Q9321 -385 9327 -326Q9332 -277 9362.5 -250.5Q9393 -224 9453 -224Q9512 -224 9539.5 -250.5Q9567 -277 9573 -326Q9577 -360 9578.5 -393.5Q9580 -427 9578.5 -460.5Q9577 -494 9573 -528Q9569 -570 9547 -604Q9525 -638 9477 -650L9313 -692Q9209 -719 9148 -769.5Q9087 -820 9059.5 -895Q9032 -970 9029 -1070Q9028 -1114 9028 -1148.5Q9028 -1183 9029 -1220Q9035 -1363 9077.5 -1451Q9120 -1539 9211 -1579.5Q9302 -1620 9453 -1620Q9666 -1620 9762 -1527.5Q9858 -1435 9867 -1220Q9869 -1177 9867.5 -1115Q9866 -1053 9863 -1000H9575Q9578 -1069 9579 -1138Q9580 -1207 9577 -1276Q9576 -1324 9542.5 -1350Q9509 -1376 9453 -1376Q9393 -1376 9364 -1350Q9335 -1324 9329 -1276Q9323 -1225 9323 -1173Q9323 -1121 9329 -1070Q9334 -1030 9357 -997Q9380 -964 9431 -952L9573 -918Q9685 -891 9749.5 -838.5Q9814 -786 9842.5 -708.5Q9871 -631 9875 -528Q9876 -505 9876 -480Q9876 -455 9875 -430Q9874 -405 9873 -382Q9864 -166 9769.5 -73Q9675 20 9453 20ZM10492 20Q10272 20 10173.5 -73Q10075 -166 10070 -382Q10068 -480 10067 -586Q10066 -692 10066 -801Q10066 -910 10067 -1016Q10068 -1122 10070 -1220Q10075 -1435 10173.5 -1527.5Q10272 -1620 10492 -1620Q10713 -1620 10809 -1527.5Q10905 -1435 10912 -1220Q10916 -1120 10918 -1014Q10920 -908 10920 -799.5Q10920 -691 10918 -585.5Q10916 -480 10912 -382Q10905 -166 10809 -73Q10713 20 10492 20ZM10492 -224Q10551 -224 10581 -250.5Q10611 -277 10612 -326Q10617 -428 10619 -550Q10621 -672 10621 -801Q10621 -930 10619 -1052Q10617 -1174 10612 -1276Q10611 -1324 10580 -1350Q10549 -1376 10492 -1376Q10435 -1376 10403.5 -1350Q10372 -1324 10370 -1276Q10366 -1174 10363.5 -1052Q10361 -930 10361 -801Q10361 -672 10363.5 -550Q10366 -428 10370 -326Q10372 -277 10403.5 -250.5Q10435 -224 10492 -224ZM11139 0V-1600H11573L11693 -1090L11803 -264H11855L11799 -914L11775 -1600H12065V0H11609L11489 -524L11407 -1338H11351L11403 -614L11429 0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
     }
-    .name::before { /* halo cálido detrás del cristal, en una capa más profunda */
-      z-index: -1;
-      color: rgba(255, 178, 61, .55);
-      filter: blur(18px);
-      opacity: .55;
-      translate: calc(var(--px) * -14px) calc(var(--py) * -10px + 6px);
-    }
-    .name::after { /* reflejo que recorre las letras */
-      background: linear-gradient(100deg, transparent 42%, rgba(255, 255, 255, .85) 50%, transparent 58%) no-repeat;
-      background-size: 250% 100%; background-position: 140% 0;
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-      animation: sheen 7s 2.4s ease-in-out infinite;
-    }
-    @keyframes sheen { 0% { background-position: 140% 0; } 35%, 100% { background-position: -40% 0; } }
+    .name-art { width: 100%; height: 100%; overflow: visible; }
+    .name-art .jj-line { stroke-width: var(--sw); vector-effect: non-scaling-stroke; }
+    .jj-sheen { animation: jj-sheen 7s 2.6s ease-in-out infinite; }
+    @keyframes jj-sheen { 0% { transform: translateX(-3200px); } 40%, 100% { transform: translateX(14500px); } }
+    @keyframes name-in { from { scale: 1.07; } }
+    @keyframes name-fade { from { opacity: 0; } }
     .v { /* al bajar, la V se aleja hacia arriba y crece un poco: nunca te sigue */
       translate: calc(var(--px) * -12px) calc(var(--py) * -8px - var(--p) * 12vh);
       scale: calc(1 + var(--p) * .14);
     }
 
-    @keyframes name-in { from { opacity: 0; letter-spacing: .25em; } }
 
     /* Indicador "Desliza" */
     .cue {
@@ -354,7 +343,8 @@
 
     /* ---------- Al deslizar: la portada se despide (--p va de 0 a 1 en la primera pantalla) ---------- */
     .bg, .hero, .ui-foot { --p: 0; } .saga-head h2 { --q: 0; }
-    .hero { opacity: calc(1 - var(--p) * 1.5); filter: blur(calc(var(--p) * 10px)); will-change: opacity, filter; }
+    .kicker { opacity: calc(1 - var(--p) * 2.5); }
+    .v { opacity: calc(1 - var(--p) * 1.4); filter: drop-shadow(0 20px 60px rgba(224, 84, 31, .35)) blur(calc(var(--p) * 10px)); }
     .v, .name, .hero-char, .photo { will-change: transform; }
     /* cuando la Saga tapa la portada, el fondo deja de dibujarse y sus animaciones se paran */
     .past .bg { visibility: hidden; }
@@ -363,6 +353,88 @@
     .photo { scale: calc(1 + var(--p) * .1); filter: brightness(calc(1 - var(--p) * .55)) saturate(calc(1 + var(--p) * .3)); }
     .orb { translate: 0 calc(var(--p) * 32vh); } /* el sol se pone */
     .hero-char { translate: 0 calc(var(--p) * 14vh); filter: brightness(calc(1 - var(--p) * .5)); }
+
+    /* ---------- Sinopsis ---------- */
+    .sino {
+      position: relative; z-index: 3;
+      background: var(--bg);
+      min-height: 100vh; min-height: 100svh;
+      display: grid; align-items: center;
+      padding: clamp(90px, 14vh, 150px) var(--gr) clamp(60px, 10vh, 110px) var(--gl);
+      overflow-x: clip; /* recorta a los lados sin tapar el fundido de arriba */
+    }
+    .sino::before { /* la portada se funde con la sección */
+      content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 2px);
+      height: 30vh; pointer-events: none;
+      background: linear-gradient(180deg, rgba(13, 9, 7, 0) 0%, rgba(13, 9, 7, .19) 25%, rgba(13, 9, 7, .5) 50%, rgba(13, 9, 7, .81) 75%, rgba(13, 9, 7, .96) 90%, var(--bg) 100%);
+    }
+    .sino::after { /* un resto del atardecer al fondo de la sección */
+      content: ""; position: absolute; z-index: -1; pointer-events: none;
+      width: 70vmax; aspect-ratio: 1; left: -25vmax; top: 50%; translate: 0 -50%;
+      background: radial-gradient(closest-side, rgba(224, 84, 31, .16), rgba(140, 42, 16, .06) 55%, transparent);
+    }
+    .sino-in {
+      position: relative; z-index: 1;
+      width: min(1240px, 100%); margin-inline: auto;
+      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 96px); align-items: center;
+    }
+    .sino-head { display: grid; gap: clamp(10px, 2vh, 18px); }
+    .eyebrow {
+      font-family: var(--f-data); font-size: .7rem; letter-spacing: .3em; text-transform: uppercase; color: var(--cal-dim);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--sol); }
+    .sino-title { font-family: var(--f-display); font-weight: 900; text-transform: uppercase; line-height: .8; }
+    .sino-jj {
+      display: block; font-size: clamp(1.6rem, 3.2vw, 2.8rem); letter-spacing: .06em;
+      color: transparent; -webkit-text-stroke: 1.4px rgba(255, 246, 228, .9);
+    }
+    .sino-drift {
+      position: relative; display: inline-block;
+      font-size: clamp(6rem, 17vw, 15.5rem); letter-spacing: .01em;
+      padding-right: .08em; margin-left: -.04em;
+      background: linear-gradient(180deg, var(--sol-blanco) 0%, var(--sol) 38%, var(--oxido) 72%, var(--brasa) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      transform: skewX(-9deg);
+      /* derrapa un poco al pasar por la sección */
+      translate: calc((.5 - var(--s, .5)) * 9vw) 0;
+      will-change: transform;
+    }
+    .sino-skid { /* marcas de derrape bajo la palabra */
+      display: block; height: 10px; width: min(560px, 80%); margin-top: clamp(10px, 2vh, 18px);
+      background: repeating-linear-gradient(90deg, rgba(242, 230, 208, .22) 0 34px, transparent 34px 46px);
+      -webkit-mask: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+              mask: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+      transform-origin: left; transform: skewX(-30deg);
+    }
+    .sino-body { display: grid; gap: clamp(16px, 2.6vh, 24px); }
+    .sino-body p { font-family: var(--f-text); color: var(--cal-dim); font-size: clamp(1rem, 1.15vw, 1.12rem); line-height: 1.65; max-width: 56ch; }
+    .sino-body .sino-lead { color: var(--cal); font-size: clamp(1.12rem, 1.5vw, 1.4rem); line-height: 1.5; font-weight: 500; }
+    .sino-body em { font-style: normal; color: var(--sol); }
+    .sino-body strong { font-weight: 500; color: var(--cal); }
+    .sino-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+    .sino-tags li {
+      font-family: var(--f-data); font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: var(--cal);
+      padding: 8px 13px; border-radius: 999px;
+      background: rgba(242, 230, 208, .06); border: 1px solid var(--line);
+    }
+    .sino-tags li:first-child { border-color: rgba(255, 178, 61, .45); color: var(--sol); }
+    .sino-end {
+      padding-top: clamp(14px, 2.4vh, 22px); border-top: 1px solid var(--line);
+      font-family: var(--f-display) !important; font-weight: 500; text-transform: uppercase;
+      font-size: clamp(1.3rem, 2.1vw, 1.9rem) !important; line-height: 1.08 !important; letter-spacing: .02em; color: var(--cal) !important;
+    }
+    /* entrada al llegar a la sección */
+    .sino [data-r] { transition: opacity 1.1s var(--ease), transform 1.2s var(--ease), clip-path 1.3s var(--ease); transition-delay: calc(var(--d, 0) * .12s); }
+    .js .sino:not(.in) [data-r] { opacity: 0; transform: translateY(34px); }
+    .js .sino:not(.in) .sino-drift { clip-path: inset(0 100% 0 0); }
+    .sino-drift { clip-path: inset(-10% -10% -10% -10%); }
+    .js .sino:not(.in) .sino-skid { transform: skewX(-30deg) scaleX(0); }
+    .sino-skid { transition: transform 1.4s .5s var(--ease); }
+    @media (max-width: 900px) {
+      .sino-in { grid-template-columns: minmax(0, 1fr); }
+      .sino { align-items: start; }
+    }
 
     /* ---------- Saga: fila de capítulos al hacer scroll ---------- */
     .saga {
@@ -523,7 +595,7 @@
       .brand span, .nav-mid, .sound-label { display: none; }
       .hero { margin-top: -2vh; }
       .v { font-size: clamp(13rem, 72vw, 22rem); }
-      .name { font-size: clamp(2.6rem, 14vw, 4.5rem); -webkit-text-stroke-width: 1.8px; }
+      .name { font-size: clamp(2.6rem, 14vw, 4.5rem); --sw: 1.6px; }
     }
     @media (max-height: 560px) and (orientation: landscape) {
       .v { font-size: 62vh; }
@@ -629,12 +701,50 @@
       <p class="kicker">Capítulo 05</p>
       <h1 class="lockup" aria-label="John Johnson V">
         <span class="v" aria-hidden="true">V</span>
-        <span class="name" aria-hidden="true" data-text="John Johnson">John Johnson</span>
+        <span class="name" aria-hidden="true">
+          <span class="name-frost"></span>
+          <svg class="name-art" viewBox="0 -1620 12145 1640" preserveAspectRatio="none" focusable="false">
+            <defs>
+              <path id="jj" d="M433 20Q286 20 200.5 -20.5Q115 -61 77 -149.5Q39 -238 35 -382Q34 -430 34 -491Q34 -552 35 -600H317Q316 -564 315.5 -513.5Q315 -463 315.5 -412.5Q316 -362 317 -326Q319 -277 347 -250.5Q375 -224 433 -224Q492 -224 517.5 -250.5Q543 -277 543 -326V-1600H843V-382Q843 -166 751.5 -73Q660 20 433 20ZM1471 20Q1251 20 1152.5 -73Q1054 -166 1049 -382Q1047 -480 1046 -586Q1045 -692 1045 -801Q1045 -910 1046 -1016Q1047 -1122 1049 -1220Q1054 -1435 1152.5 -1527.5Q1251 -1620 1471 -1620Q1692 -1620 1788 -1527.5Q1884 -1435 1891 -1220Q1895 -1120 1897 -1014Q1899 -908 1899 -799.5Q1899 -691 1897 -585.5Q1895 -480 1891 -382Q1884 -166 1788 -73Q1692 20 1471 20ZM1471 -224Q1530 -224 1560 -250.5Q1590 -277 1591 -326Q1596 -428 1598 -550Q1600 -672 1600 -801Q1600 -930 1598 -1052Q1596 -1174 1591 -1276Q1590 -1324 1559 -1350Q1528 -1376 1471 -1376Q1414 -1376 1382.5 -1350Q1351 -1324 1349 -1276Q1345 -1174 1342.5 -1052Q1340 -930 1340 -801Q1340 -672 1342.5 -550Q1345 -428 1349 -326Q1351 -277 1382.5 -250.5Q1414 -224 1471 -224ZM2118 0V-1600H2418V-946H2628V-1600H2928V0H2628V-682H2418V0ZM3158 0V-1600H3592L3712 -1090L3822 -264H3874L3818 -914L3794 -1600H4084V0H3628L3508 -524L3426 -1338H3370L3422 -614L3448 0ZM5177 20Q5030 20 4944.5 -20.5Q4859 -61 4821 -149.5Q4783 -238 4779 -382Q4778 -430 4778 -491Q4778 -552 4779 -600H5061Q5060 -564 5059.5 -513.5Q5059 -463 5059.5 -412.5Q5060 -362 5061 -326Q5063 -277 5091 -250.5Q5119 -224 5177 -224Q5236 -224 5261.5 -250.5Q5287 -277 5287 -326V-1600H5587V-382Q5587 -166 5495.5 -73Q5404 20 5177 20ZM6215 20Q5995 20 5896.5 -73Q5798 -166 5793 -382Q5791 -480 5790 -586Q5789 -692 5789 -801Q5789 -910 5790 -1016Q5791 -1122 5793 -1220Q5798 -1435 5896.5 -1527.5Q5995 -1620 6215 -1620Q6436 -1620 6532 -1527.5Q6628 -1435 6635 -1220Q6639 -1120 6641 -1014Q6643 -908 6643 -799.5Q6643 -691 6641 -585.5Q6639 -480 6635 -382Q6628 -166 6532 -73Q6436 20 6215 20ZM6215 -224Q6274 -224 6304 -250.5Q6334 -277 6335 -326Q6340 -428 6342 -550Q6344 -672 6344 -801Q6344 -930 6342 -1052Q6340 -1174 6335 -1276Q6334 -1324 6303 -1350Q6272 -1376 6215 -1376Q6158 -1376 6126.5 -1350Q6095 -1324 6093 -1276Q6089 -1174 6086.5 -1052Q6084 -930 6084 -801Q6084 -672 6086.5 -550Q6089 -428 6093 -326Q6095 -277 6126.5 -250.5Q6158 -224 6215 -224ZM6862 0V-1600H7162V-946H7372V-1600H7672V0H7372V-682H7162V0ZM7902 0V-1600H8336L8456 -1090L8566 -264H8618L8562 -914L8538 -1600H8828V0H8372L8252 -524L8170 -1338H8114L8166 -614L8192 0ZM9453 20Q9233 20 9139.5 -73Q9046 -166 9037 -382Q9036 -414 9036 -452.5Q9036 -491 9038 -529.5Q9040 -568 9045 -600H9327Q9323 -527 9322 -456Q9321 -385 9327 -326Q9332 -277 9362.5 -250.5Q9393 -224 9453 -224Q9512 -224 9539.5 -250.5Q9567 -277 9573 -326Q9577 -360 9578.5 -393.5Q9580 -427 9578.5 -460.5Q9577 -494 9573 -528Q9569 -570 9547 -604Q9525 -638 9477 -650L9313 -692Q9209 -719 9148 -769.5Q9087 -820 9059.5 -895Q9032 -970 9029 -1070Q9028 -1114 9028 -1148.5Q9028 -1183 9029 -1220Q9035 -1363 9077.5 -1451Q9120 -1539 9211 -1579.5Q9302 -1620 9453 -1620Q9666 -1620 9762 -1527.5Q9858 -1435 9867 -1220Q9869 -1177 9867.5 -1115Q9866 -1053 9863 -1000H9575Q9578 -1069 9579 -1138Q9580 -1207 9577 -1276Q9576 -1324 9542.5 -1350Q9509 -1376 9453 -1376Q9393 -1376 9364 -1350Q9335 -1324 9329 -1276Q9323 -1225 9323 -1173Q9323 -1121 9329 -1070Q9334 -1030 9357 -997Q9380 -964 9431 -952L9573 -918Q9685 -891 9749.5 -838.5Q9814 -786 9842.5 -708.5Q9871 -631 9875 -528Q9876 -505 9876 -480Q9876 -455 9875 -430Q9874 -405 9873 -382Q9864 -166 9769.5 -73Q9675 20 9453 20ZM10492 20Q10272 20 10173.5 -73Q10075 -166 10070 -382Q10068 -480 10067 -586Q10066 -692 10066 -801Q10066 -910 10067 -1016Q10068 -1122 10070 -1220Q10075 -1435 10173.5 -1527.5Q10272 -1620 10492 -1620Q10713 -1620 10809 -1527.5Q10905 -1435 10912 -1220Q10916 -1120 10918 -1014Q10920 -908 10920 -799.5Q10920 -691 10918 -585.5Q10916 -480 10912 -382Q10905 -166 10809 -73Q10713 20 10492 20ZM10492 -224Q10551 -224 10581 -250.5Q10611 -277 10612 -326Q10617 -428 10619 -550Q10621 -672 10621 -801Q10621 -930 10619 -1052Q10617 -1174 10612 -1276Q10611 -1324 10580 -1350Q10549 -1376 10492 -1376Q10435 -1376 10403.5 -1350Q10372 -1324 10370 -1276Q10366 -1174 10363.5 -1052Q10361 -930 10361 -801Q10361 -672 10363.5 -550Q10366 -428 10370 -326Q10372 -277 10403.5 -250.5Q10435 -224 10492 -224ZM11139 0V-1600H11573L11693 -1090L11803 -264H11855L11799 -914L11775 -1600H12065V0H11609L11489 -524L11407 -1338H11351L11403 -614L11429 0Z"/>
+              <clipPath id="jj-clip"><use href="#jj"/></clipPath>
+              <mask id="jj-out" maskUnits="userSpaceOnUse" x="-600" y="-2300" width="13400" height="3000"><rect x="-600" y="-2300" width="13400" height="3000" fill="#fff"/><use href="#jj" fill="#000"/></mask>
+              <mask id="jj-top" maskUnits="userSpaceOnUse" x="-600" y="-2300" width="13400" height="3000"><rect x="-600" y="-2300" width="13400" height="3000" fill="#fff"/><use href="#jj" fill="#000" transform="translate(0 46)"/></mask>
+              <mask id="jj-bot" maskUnits="userSpaceOnUse" x="-600" y="-2300" width="13400" height="3000"><rect x="-600" y="-2300" width="13400" height="3000" fill="#fff"/><use href="#jj" fill="#000" transform="translate(0 -40)"/></mask>
+              <linearGradient id="jj-fill" gradientUnits="userSpaceOnUse" x1="0" y1="-1620" x2="0" y2="20">
+                <stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".42" stop-color="#fff3d6" stop-opacity=".2"/>
+                <stop offset=".5" stop-color="#fff3d6" stop-opacity=".13"/><stop offset="1" stop-color="#ffd59a" stop-opacity=".24"/>
+              </linearGradient>
+              <linearGradient id="jj-edge" gradientUnits="userSpaceOnUse" x1="0" y1="-1620" x2="0" y2="20">
+                <stop offset="0" stop-color="#fffdf6"/><stop offset=".55" stop-color="#ffeccc"/><stop offset="1" stop-color="#ffc067"/>
+              </linearGradient>
+              <linearGradient id="jj-shine" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+              </linearGradient>
+              <filter id="jj-soft" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="46"/></filter>
+              <filter id="jj-rim" x="-2%" y="-10%" width="104%" height="120%"><feGaussianBlur stdDeviation="7"/></filter>
+            </defs>
+            <!-- sombra y brillo cálido alrededor (fuera de las letras, para no ensuciar el cristal) -->
+            <g mask="url(#jj-out)">
+              <use href="#jj" fill="#1a0700" fill-opacity=".5" transform="translate(0 70)" filter="url(#jj-soft)"/>
+              <use href="#jj" fill="#ffb23d" fill-opacity=".16" filter="url(#jj-soft)"/>
+            </g>
+            <!-- cristal: tinte con reflejo arriba y calor del sol abajo -->
+            <use href="#jj" fill="url(#jj-fill)"/>
+            <g clip-path="url(#jj-clip)">
+              <!-- bisel: canto de luz arriba, canto cálido abajo -->
+              <use href="#jj" fill="#fff" fill-opacity=".7" mask="url(#jj-top)" filter="url(#jj-rim)"/>
+              <use href="#jj" fill="#ff9a3d" fill-opacity=".55" mask="url(#jj-bot)" filter="url(#jj-rim)"/>
+              <!-- reflejo que recorre las letras -->
+              <rect class="jj-sheen" x="0" y="-1700" width="1700" height="1800" fill="url(#jj-shine)" transform="translate(-3200 0)" style="transform-box: view-box"/>
+            </g>
+            <use class="jj-line" href="#jj" fill="none" stroke="url(#jj-edge)" stroke-opacity=".95" stroke-linejoin="round"/>
+          </svg>
+        </span>
       </h1>
     </section>
 
     <div class="ui-foot">
-      <a class="cue" href="#saga"><span>Desliza</span><i aria-hidden="true"></i></a>
+      <a class="cue" href="#sinopsis"><span>Desliza</span><i aria-hidden="true"></i></a>
       <div class="marquee" aria-label="Próximamente">
         <div class="track" aria-hidden="true">
           <span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span>
@@ -642,6 +752,27 @@
       </div>
     </div>
   </div>
+
+  <section class="sino" id="sinopsis" aria-labelledby="sinoTitle">
+    <div class="sino-in">
+      <header class="sino-head">
+        <p class="eyebrow" data-r>Sinopsis · Capítulo 05</p>
+        <h2 class="sino-title" id="sinoTitle">
+          <span class="sino-jj" data-r style="--d: 1">John Johnson V</span>
+          <span class="sino-drift">Drift</span>
+        </h2>
+        <span class="sino-skid" aria-hidden="true"></span>
+      </header>
+      <div class="sino-body">
+        <p class="sino-lead" data-r style="--d: 2">En <em>John Johnson V: Drift</em>, Costa Sur se adentra en el peligroso mundo de las carreras clandestinas, las apuestas ilegales y las organizaciones criminales. Cuando surge la oportunidad de golpear a una poderosa familia que atraviesa un momento delicado, Johnson y los suyos se ven envueltos en una operación que pondrá a prueba sus habilidades, su lealtad y su capacidad para trabajar juntos.</p>
+        <p data-r style="--d: 3">Entre persecuciones, enfrentamientos armados, rivalidades y situaciones completamente imprevisibles, Costa Sur descubrirá que meterse en los asuntos de <strong>los Krüger</strong> puede tener consecuencias mucho mayores de lo esperado.</p>
+        <ul class="sino-tags" data-r style="--d: 4" aria-label="Claves del capítulo">
+          <li>Carreras clandestinas</li><li>Apuestas ilegales</li><li>Los Krüger</li><li>Costa Sur</li>
+        </ul>
+        <p class="sino-end" data-r style="--d: 5">Una nueva entrega con más acción, coches, humor negro y el caos característico de John Johnson.</p>
+      </div>
+    </div>
+  </section>
 
   <section class="saga" id="saga" aria-labelledby="sagaTitle">
     <header class="saga-head">
@@ -724,6 +855,7 @@
         var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, lastP = '', lastQ = '', isPast = false;
         var pEls = document.querySelectorAll('.bg, .hero, .ui-foot'), sagaH2 = document.querySelector('.saga-head h2');
         var spot = document.querySelector('.spot'), sx = 0, sy = 0, spotRaf = 0;
+        var sinoEl = document.getElementById('sinopsis'), drift = document.querySelector('.sino-drift'), lastS = '';
         var fine = window.matchMedia('(hover: hover) and (pointer: fine)'); // solo con ratón
         function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
         function frame() {
@@ -741,7 +873,9 @@
           if (pv !== lastP) { lastP = pv; for (var i = 0; i < pEls.length; i++) pEls[i].style.setProperty('--p', pv); }
           var qv = clamp((h - (sagaEl.offsetTop - y)) / (h * .8)).toFixed(3);
           if (qv !== lastQ) { lastQ = qv; sagaH2.style.setProperty('--q', qv); }
-          var past = y >= sagaEl.offsetTop - 2; // la Saga ya cubre toda la pantalla
+          var past = y >= sinoEl.offsetTop - 2; // la Sinopsis ya cubre toda la pantalla
+          var sv = clamp((y + h - sinoEl.offsetTop) / (h + sinoEl.offsetHeight)).toFixed(3);
+          if (sv !== lastS) { lastS = sv; drift.style.setProperty('--s', sv); }
           if (past !== isPast) { isPast = past; root.classList.toggle('past', past); }
           if (moving) raf = requestAnimationFrame(frame);
         }
@@ -814,6 +948,14 @@
       var prev = document.getElementById('capsPrev');
       var next = document.getElementById('capsNext');
       var nav = document.querySelector('.nav');
+
+      // La sinopsis entra al llegar a ella
+      var sino = document.getElementById('sinopsis');
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (es, o) {
+          es.forEach(function (e) { if (e.isIntersecting) { sino.classList.add('in'); o.disconnect(); } });
+        }, { threshold: .25 }).observe(sino);
+      } else sino.classList.add('in');
 
       // Las tarjetas entran al llegar a la sección
       if ('IntersectionObserver' in window) {
