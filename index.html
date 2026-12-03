@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>JOHN JOHNSON V — Próximamente</title>
+  <meta name="description" content="John Johnson V. El quinto capítulo de la saga de Área 69 Studios. Próximamente.">
+  <meta name="theme-color" content="#120b07">
+  <link rel="canonical" href="https://area69studios.github.io/JOHN-JOHNSON-V/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="John Johnson V">
+  <meta property="og:title" content="JOHN JOHNSON V — Próximamente">
+  <meta property="og:description" content="El quinto capítulo de la saga. Próximamente.">
+  <meta property="og:url" content="https://area69studios.github.io/JOHN-JOHNSON-V/">
+  <meta property="og:image" content="https://area69studios.github.io/JOHN-JOHNSON-V/img/og.jpg">
+  <meta property="og:locale" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="JOHN JOHNSON V — Próximamente">
+  <meta name="twitter:image" content="https://area69studios.github.io/JOHN-JOHNSON-V/img/og.jpg">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff3d6'/%3E%3Cstop offset='.5' stop-color='%23ffb23d'/%3E%3Cstop offset='1' stop-color='%23e0541f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23120b07'/%3E%3Cpath d='M14 10h10l8 32 8-32h10L37 54H27z' fill='url(%23g)'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Bebas+Neue&family=JetBrains+Mono:wght@400;500&display=swap">
+
+  <style>
+    /* JOHN JOHNSON V · Dirección "Tierra Quemada"
+       Mediodía, polvo, asfalto y cromo. El sol outrun del IV, ahora blanco y naranja. */
+    :root {
+      color-scheme: dark;
+      --asfalto: #120b07;
+      --asfalto-2: #1d130c;
+      --cal: #f2e6d0;
+      --cal-dim: #b3a28c;
+      --sol: #ffb23d;
+      --sol-blanco: #fff3d6;
+      --oxido: #e0541f;
+      --piscina: #4fd1d9;
+
+      --f-display: 'Big Shoulders Display', 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+      --f-ui: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+      --f-data: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --gutter: max(20px, env(safe-area-inset-left, 0px));
+      --ease: cubic-bezier(.2, .8, .2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      background: var(--asfalto);
+      color: var(--cal);
+      font-family: var(--f-data);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- Escena ---------- */
+    .scene {
+      position: fixed; inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(120% 60% at 50% 72%, rgba(224, 84, 31, .45) 0%, transparent 60%),
+        radial-gradient(80% 40% at 50% 70%, rgba(255, 178, 61, .35) 0%, transparent 70%),
+        linear-gradient(180deg, #0c0705 0%, #1a0f09 45%, #3a1a0b 68%, #1d130c 68.2%, #120b07 100%);
+    }
+
+    .sun-wrap {
+      position: absolute;
+      left: 50%; top: 68%;
+      width: min(62vmin, 620px);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .sun {
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      background: linear-gradient(180deg, var(--sol-blanco) 0%, var(--sol) 42%, var(--oxido) 80%, #8c2a10 100%);
+      -webkit-mask: linear-gradient(#000 0 0) top / 100% 24% no-repeat,
+                    repeating-linear-gradient(180deg, #000 0 calc(var(--slat) * 1.0), transparent 0 calc(var(--slat) * 1.45));
+              mask: linear-gradient(#000 0 0) top / 100% 24% no-repeat,
+                    repeating-linear-gradient(180deg, #000 0 calc(var(--slat) * 1.0), transparent 0 calc(var(--slat) * 1.45));
+      --slat: min(2.2vmin, 22px);
+      filter: url(#haze);
+      animation: rise 2.4s var(--ease) both;
+      box-shadow: 0 0 120px 30px rgba(255, 178, 61, .25);
+    }
+    .sun-glow {
+      position: absolute; inset: -40%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 220, 160, .35) 0%, rgba(255, 140, 60, .12) 35%, transparent 65%);
+      animation: fade 3s ease both;
+    }
+    @keyframes rise {
+      from { transform: translateY(22%); opacity: 0; }
+      to   { transform: translateY(0);   opacity: 1; }
+    }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+    /* Suelo: el sol se esconde tras el horizonte */
+    .ground {
+      position: absolute; left: 0; right: 0; top: 68%; bottom: 0;
+      background: linear-gradient(180deg, #24170e 0%, #120b07 70%);
+    }
+    .ground::before { /* reflejo del sol en el asfalto caliente */
+      content: ""; position: absolute; left: 50%; top: 0;
+      width: min(62vmin, 620px); height: 38%;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, rgba(255, 178, 61, .35), transparent);
+      -webkit-mask: repeating-linear-gradient(180deg, #000 0 2px, transparent 2px 7px);
+              mask: repeating-linear-gradient(180deg, #000 0 2px, transparent 2px 7px);
+      filter: url(#haze) blur(1px);
+      opacity: .7;
+    }
+    .road {
+      position: absolute; left: 0; right: 0; top: 68%; bottom: 0;
+      background: #1a110b;
+      clip-path: polygon(48.6% 0, 51.4% 0, 92% 100%, 8% 100%);
+    }
+    .road::after { /* línea central discontinua, avanzando */
+      content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1.4%;
+      transform: translateX(-50%);
+      background: repeating-linear-gradient(180deg, var(--sol) 0 18px, transparent 18px 44px);
+      background-size: 100% 44px;
+      clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+      animation: drive 1.1s linear infinite;
+      opacity: .85;
+    }
+    @keyframes drive { to { background-position: 0 44px; } }
+
+    .grain {
+      position: absolute; inset: -50%;
+      pointer-events: none;
+      opacity: .09;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: grain 1s steps(6) infinite;
+    }
+    @keyframes grain {
+      0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); }
+      40% { transform: translate(2%, -3%); } 60% { transform: translate(-2%, 3%); }
+      80% { transform: translate(3%, 1%); } 100% { transform: translate(0, 0); }
+    }
+    .vignette {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(130% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, .65) 100%);
+    }
+
+    /* ---------- Contenido ---------- */
+    .ui {
+      position: relative; z-index: 2;
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding-top: max(22px, env(safe-area-inset-top, 0px));
+      padding-bottom: max(22px, env(safe-area-inset-bottom, 0px));
+      padding-left: var(--gutter);
+      padding-right: max(20px, env(safe-area-inset-right, 0px));
+    }
+
+    .top {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      animation: fade 1.2s .9s ease both;
+    }
+    .studio { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--cal); }
+    .studio img { height: 34px; width: auto; display: block; }
+    .studio span { font-family: var(--f-ui); font-size: .95rem; letter-spacing: .22em; color: var(--cal-dim); }
+    .chapter-chip {
+      font-family: var(--f-ui); font-size: .95rem; letter-spacing: .2em;
+      padding: 9px 18px; border-radius: 999px;
+      background: rgba(242, 230, 208, .06);
+      border: 1px solid rgba(242, 230, 208, .18);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+              backdrop-filter: blur(14px) saturate(140%);
+      color: var(--cal);
+    }
+
+    .center {
+      align-self: center;
+      display: grid; justify-items: center; text-align: center;
+      gap: clamp(10px, 2vh, 22px);
+      transform: translateY(-6vh);
+    }
+    .title {
+      display: flex; align-items: flex-end; justify-content: center;
+      gap: clamp(6px, 1.6vw, 22px);
+      line-height: .8;
+    }
+    .name {
+      font-family: var(--f-display); font-weight: 900;
+      text-transform: uppercase;
+      font-size: clamp(3rem, 10.5vw, 9.5rem);
+      letter-spacing: -.005em;
+      color: var(--cal);
+      text-align: left;
+      text-shadow: 0 2px 30px rgba(0, 0, 0, .45);
+    }
+    .name span { display: block; overflow: hidden; }
+    .name span > i { display: block; font-style: normal; animation: up 1.1s var(--ease) both; }
+    .name span:nth-child(2) > i { animation-delay: .12s; }
+    .big-v {
+      font-family: var(--f-display); font-weight: 900;
+      font-size: clamp(6.4rem, 23vw, 21rem);
+      line-height: .74;
+      background: linear-gradient(180deg, var(--sol-blanco) 0%, var(--sol) 45%, var(--oxido) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 6px 30px rgba(224, 84, 31, .35));
+      animation: up 1.2s .25s var(--ease) both;
+    }
+    @keyframes up { from { transform: translateY(105%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+    .soon {
+      display: inline-flex; align-items: center; gap: 14px;
+      font-family: var(--f-data); font-weight: 500;
+      font-size: clamp(.78rem, 1.6vw, .95rem);
+      letter-spacing: .5em; text-transform: uppercase;
+      color: var(--sol-blanco);
+      padding: 10px 18px 10px calc(18px + .5em); /* compensa el tracking final */
+      border-radius: 999px;
+      background: rgba(18, 11, 7, .5);
+      border: 1px solid rgba(255, 178, 61, .25);
+      -webkit-backdrop-filter: blur(12px);
+              backdrop-filter: blur(12px);
+      animation: fade 1.4s 1.1s ease both;
+    }
+    .soon::before, .soon::after {
+      content: ""; width: clamp(16px, 4vw, 40px); height: 1px;
+      background: linear-gradient(90deg, transparent, var(--sol));
+    }
+    .soon::after { background: linear-gradient(90deg, var(--sol), transparent); }
+
+    .bottom {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 16px; flex-wrap: wrap;
+      animation: fade 1.2s 1.4s ease both;
+    }
+    .meta { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--cal-dim); line-height: 1.9; }
+    .meta b { color: var(--cal); font-weight: 500; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--f-ui); font-size: 1.05rem; letter-spacing: .18em;
+      text-decoration: none;
+      color: #1a0f06;
+      background: var(--sol);
+      padding: 13px 24px 12px; border-radius: 999px;
+      box-shadow: 0 10px 34px rgba(255, 178, 61, .25);
+      transition: transform .35s var(--ease), background .25s, box-shadow .25s;
+      will-change: transform;
+    }
+    .btn:hover { background: var(--sol-blanco); box-shadow: 0 12px 40px rgba(255, 178, 61, .4); }
+    .btn svg { width: 14px; height: 14px; }
+    a:focus-visible { outline: 2px solid var(--piscina); outline-offset: 4px; border-radius: 999px; }
+
+    /* Meregildo: nunca se le ve moverse */
+    .mere {
+      position: absolute; z-index: 1;
+      width: 14px; height: 26px;
+      opacity: .55;
+      pointer-events: none;
+    }
+
+    @media (max-width: 560px) {
+      .center { transform: translateY(-9vh); }
+      .name { font-size: clamp(3rem, 15vw, 5rem); }
+      .big-v { font-size: clamp(6rem, 32vw, 9rem); }
+      .studio span { display: none; }
+      .bottom { justify-content: center; text-align: center; }
+      .meta { order: 2; width: 100%; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .center { transform: none; }
+      .name { font-size: clamp(2.4rem, 8vw, 5rem); }
+      .big-v { font-size: clamp(5rem, 17vw, 10rem); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .sun { filter: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Calima: distorsión de calor sobre el sol -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="haze" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.06" numOctaves="2" seed="7" result="noise">
+        <animate attributeName="baseFrequency" dur="9s" values="0.008 0.06;0.01 0.08;0.008 0.06" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="10" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+
+  <div class="scene" aria-hidden="true">
+    <div class="sun-wrap" id="sunWrap">
+      <div class="sun-glow"></div>
+      <div class="sun"></div>
+    </div>
+    <div class="ground"></div>
+    <div class="road"></div>
+    <svg class="mere" id="mere" viewBox="0 0 34 60">
+      <circle cx="17" cy="9" r="7" fill="#f2e6d0"/>
+      <circle cx="14.5" cy="8.5" r="1.6" fill="#120b07"/><circle cx="19.5" cy="8.5" r="1.6" fill="#120b07"/>
+      <rect x="15.5" y="16" width="3" height="20" fill="#f2e6d0"/>
+      <rect x="9" y="20" width="16" height="2" fill="#f2e6d0"/><rect x="10" y="25" width="14" height="2" fill="#f2e6d0"/><rect x="11" y="30" width="12" height="2" fill="#f2e6d0"/>
+      <rect x="6" y="18" width="2" height="16" fill="#f2e6d0"/><rect x="26" y="18" width="2" height="16" fill="#f2e6d0"/>
+      <rect x="12" y="36" width="2.5" height="22" fill="#f2e6d0"/><rect x="19.5" y="36" width="2.5" height="22" fill="#f2e6d0"/>
+    </svg>
+    <div class="grain"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <main class="ui">
+    <header class="top">
+      <a class="studio" href="https://area69studios.github.io/JOHN-JOHNSON-IV/" aria-label="Área 69 Studios">
+        <img src="img/a69.png" alt="" width="300" height="409">
+        <span>ÁREA 69 STUDIOS</span>
+      </a>
+      <span class="chapter-chip">CAPÍTULO V</span>
+    </header>
+
+    <section class="center">
+      <h1 class="title" aria-label="John Johnson V">
+        <span class="name" aria-hidden="true"><span><i>John</i></span><span><i>Johnson</i></span></span>
+        <span class="big-v" aria-hidden="true">V</span>
+      </h1>
+      <p class="soon">Próximamente</p>
+    </section>
+
+    <footer class="bottom">
+      <p class="meta">
+        <b>Una serie de Área 69 Studios</b><br>
+        © 2026 John Johnson
+      </p>
+      <a class="btn" id="sagaBtn" href="https://area69studios.github.io/JOHN-JOHNSON-IV/">
+        Ver la saga
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+      </a>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // El sol sigue un poco al cursor / la inclinación del móvil
+      var sun = document.getElementById('sunWrap');
+      if (!reduce && sun) {
+        window.addEventListener('pointermove', function (e) {
+          var x = (e.clientX / window.innerWidth - .5) * 18;
+          var y = (e.clientY / window.innerHeight - .5) * 8;
+          sun.style.transform = 'translate(calc(-50% + ' + x + 'px), calc(-50% + ' + y + 'px))';
+        }, { passive: true });
+      }
+
+      // Botón magnético
+      var btn = document.getElementById('sagaBtn');
+      if (!reduce && btn && window.matchMedia('(hover: hover)').matches) {
+        btn.addEventListener('pointermove', function (e) {
+          var r = btn.getBoundingClientRect();
+          var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+          btn.style.transform = 'translate(' + dx * .25 + 'px,' + dy * .35 + 'px)';
+        });
+        btn.addEventListener('pointerleave', function () { btn.style.transform = ''; });
+      }
+
+      // Meregildo: aparece en el horizonte y solo cambia de sitio cuando no miras
+      var mere = document.getElementById('mere');
+      function placeMere() {
+        var side = Math.random() < .5 ? -1 : 1;
+        var x = 50 + side * (14 + Math.random() * 30);
+        mere.style.left = x + 'vw';
+        mere.style.top = 'calc(68% - 26px + ' + Math.round(Math.random() * 3) + 'px)';
+      }
+      if (mere) {
+        placeMere();
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) placeMere();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
