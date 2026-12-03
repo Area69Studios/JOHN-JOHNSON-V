@@ -252,7 +252,7 @@
       .lockup .name { font-size: min(8.2rem, calc((100vw - var(--u) * 117 - 56px) / 6.2)); }
       .hero-char { height: calc(var(--u) * 100); bottom: calc(100vh - var(--u) * 124); left: calc(var(--u) * -3); }
       .crew-b { height: calc(var(--u) * 80); bottom: calc(100vh - var(--u) * 92.4); left: calc(var(--u) * -26); right: auto; }
-      .crew-a { height: calc(var(--u) * 84); bottom: calc(var(--u) * -6); left: calc(var(--u) * 67); }
+      .crew-a { height: calc(var(--u) * 88); bottom: calc(var(--u) * -6); left: calc(var(--u) * 52); }
     }
     .kicker {
       font-family: var(--f-data); font-size: .72rem; letter-spacing: .3em; text-transform: uppercase;
@@ -264,6 +264,7 @@
 
     .lockup { position: relative; display: grid; place-items: center; --px: 0; --py: 0; }
     .v {
+      display: block;
       font-family: var(--f-display); font-weight: 900;
       font-size: clamp(16rem, 52vh, 34rem);
       line-height: .78;
@@ -272,7 +273,7 @@
       background-size: 100% 160%;
       -webkit-background-clip: text; background-clip: text; color: transparent;
       background-position: 0 30%;
-      animation: v-in 1.6s .2s var(--ease) both;
+      animation: v-in 1.6s .2s var(--ease) backwards;
     }
     @keyframes v-in { from { opacity: 0; transform: translateY(12%) scale(.96); filter: blur(14px); } }
     /* brillo cálido detrás de la V: un degradado fijo en lugar de drop-shadow (que se recalculaba en cada fotograma) */
@@ -296,8 +297,11 @@
       translate: calc(var(--px) * 26px) calc(var(--py) * 16px - var(--p) * 34vh);
       animation: name-in 1.6s .6s var(--ease) both;
     }
-    .name-frost, .name-art, .name-sheen { position: absolute; inset: 0; opacity: calc(1 - var(--p) * 1.6); animation: name-fade 1.2s .6s ease both; }
-    .name-art, .name-sheen { will-change: opacity; }
+    .name-frost, .name-artw, .name-sheen { position: absolute; inset: 0; opacity: calc(1 - var(--p) * 1.6); animation: name-fade 1.2s .6s ease both; }
+    .name-artw, .name-sheen { will-change: opacity; }
+    /* el SVG de las letras no hereda las variables que cambian con el ratón y el scroll:
+       si las heredara, Chrome lo repintaría entero en cada fotograma */
+    .name-art { position: absolute; inset: 0; --p: 0; --px: 0; --py: 0; --s: 0; --q: 0; }
     .name-frost { /* el fondo (la V, el humo, el sol) se ve desenfocado a través de las letras */
       -webkit-backdrop-filter: blur(10px) saturate(1.05) brightness(1.22);
               backdrop-filter: blur(10px) saturate(1.05) brightness(1.22);
@@ -318,9 +322,11 @@
     @keyframes jj-sheen { 0% { transform: translateX(-130%) skewX(-18deg); } 40%, 100% { transform: translateX(720%) skewX(-18deg); } }
     @keyframes name-in { from { scale: 1.07; } }
     @keyframes name-fade { from { opacity: 0; } }
-    .v { /* al bajar, la V se aleja hacia arriba y crece un poco: nunca te sigue */
-      translate: calc(var(--px) * -12px) calc(var(--py) * -8px - var(--p) * 12vh);
-      scale: calc(1 + var(--p) * .14);
+    .v-move { /* al bajar, la V se aleja hacia arriba y crece un poco: nunca te sigue.
+      El movimiento va en este envoltorio y no en la V: una letra con degradado recortado (background-clip: text)
+      se vuelve a pintar entera cada vez que cambia su propio transform */
+      display: block;
+      transform: translate(calc(var(--px) * -12px), calc(var(--py) * -8px - var(--p) * 12vh)) scale(calc(1 + var(--p) * .14));
     }
 
 
@@ -372,9 +378,13 @@
     /* ---------- Al deslizar: la portada se despide (--p va de 0 a 1 en la primera pantalla) ---------- */
     .bg, .hero, .ui-foot { --p: 0; } .saga-head h2 { --q: 0; }
     .kicker { opacity: calc(1 - var(--p) * 2.5); }
-    .v { opacity: calc(1 - var(--p) * 1.4); }
-    .scrolled .v { filter: blur(calc(var(--p) * 10px)); } /* el desenfoque solo existe mientras se desliza */
-    .v, .name, .hero-char, .photo { will-change: transform; }
+    .v-move { opacity: calc(1 - var(--p) * 1.4); }
+    .scrolled .v-move { filter: blur(calc(var(--p) * 10px)); } /* el desenfoque solo existe mientras se desliza */
+    /* en capa propia también para translate/scale/opacity: así moverlos con el ratón o al deslizar no repinta nada
+       (will-change: transform no cubre las propiedades translate y scale) */
+    .v-move, .hero-char, .photo, .orb, .crew { will-change: transform, translate, scale, opacity; }
+    .name { will-change: transform, translate, scale; } /* sin opacity: rompería el cristal esmerilado de las letras */
+    .kicker, .ui-foot, .lockup::before { will-change: opacity, translate; }
     /* cuando la Saga tapa la portada, el fondo deja de dibujarse y sus animaciones se paran */
     .past .bg { visibility: hidden; }
     .past .bg *, .past .marquee .track { animation-play-state: paused !important; }
@@ -383,7 +393,7 @@
     .dim { position: absolute; inset: 0; background: #0d0907; opacity: calc(var(--p) * .55); pointer-events: none; }
     .orb { translate: 0 calc(var(--p) * 32vh); } /* el sol se pone */
     .hero-char { translate: 0 calc(var(--p) * 14vh); }
-    .crew { translate: 0 calc(var(--p) * 10vh); will-change: transform; }
+    .crew { translate: 0 calc(var(--p) * 10vh); }
 
     /* ---------- Sinopsis ---------- */
     .sino {
@@ -427,9 +437,11 @@
       background: linear-gradient(180deg, var(--sol-blanco) 0%, var(--sol) 38%, var(--oxido) 72%, var(--brasa) 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
       transform: skewX(-9deg);
-      /* derrapa un poco al pasar por la sección */
+    }
+    .sino-drift-move { /* derrapa un poco al pasar por la sección (en un envoltorio para no repintar el degradado) */
+      display: inline-block;
       translate: calc((.5 - var(--s, .5)) * 9vw) 0;
-      will-change: transform;
+      will-change: translate;
     }
     .sino-skid { /* marcas de derrape bajo la palabra */
       display: block; height: 10px; width: min(560px, 80%); margin-top: clamp(10px, 2vh, 18px);
@@ -856,11 +868,11 @@
     <section class="hero">
       <p class="kicker">Capítulo 05</p>
       <h1 class="lockup" aria-label="John Johnson V">
-        <span class="v" aria-hidden="true">V</span>
+        <span class="v-move" aria-hidden="true"><span class="v">V</span></span>
         <span class="name" aria-hidden="true">
           <span class="name-frost"></span>
           <span class="name-sheen"><i></i></span>
-          <svg class="name-art" viewBox="0 -1620 12145 1640" preserveAspectRatio="none" focusable="false">
+          <span class="name-artw"><svg class="name-art" viewBox="0 -1620 12145 1640" preserveAspectRatio="none" focusable="false">
             <defs>
               <path id="jj" vector-effect="non-scaling-stroke" d="M433 20Q286 20 200.5 -20.5Q115 -61 77 -149.5Q39 -238 35 -382Q34 -430 34 -491Q34 -552 35 -600H317Q316 -564 315.5 -513.5Q315 -463 315.5 -412.5Q316 -362 317 -326Q319 -277 347 -250.5Q375 -224 433 -224Q492 -224 517.5 -250.5Q543 -277 543 -326V-1600H843V-382Q843 -166 751.5 -73Q660 20 433 20ZM1471 20Q1251 20 1152.5 -73Q1054 -166 1049 -382Q1047 -480 1046 -586Q1045 -692 1045 -801Q1045 -910 1046 -1016Q1047 -1122 1049 -1220Q1054 -1435 1152.5 -1527.5Q1251 -1620 1471 -1620Q1692 -1620 1788 -1527.5Q1884 -1435 1891 -1220Q1895 -1120 1897 -1014Q1899 -908 1899 -799.5Q1899 -691 1897 -585.5Q1895 -480 1891 -382Q1884 -166 1788 -73Q1692 20 1471 20ZM1471 -224Q1530 -224 1560 -250.5Q1590 -277 1591 -326Q1596 -428 1598 -550Q1600 -672 1600 -801Q1600 -930 1598 -1052Q1596 -1174 1591 -1276Q1590 -1324 1559 -1350Q1528 -1376 1471 -1376Q1414 -1376 1382.5 -1350Q1351 -1324 1349 -1276Q1345 -1174 1342.5 -1052Q1340 -930 1340 -801Q1340 -672 1342.5 -550Q1345 -428 1349 -326Q1351 -277 1382.5 -250.5Q1414 -224 1471 -224ZM2118 0V-1600H2418V-946H2628V-1600H2928V0H2628V-682H2418V0ZM3158 0V-1600H3592L3712 -1090L3822 -264H3874L3818 -914L3794 -1600H4084V0H3628L3508 -524L3426 -1338H3370L3422 -614L3448 0ZM5177 20Q5030 20 4944.5 -20.5Q4859 -61 4821 -149.5Q4783 -238 4779 -382Q4778 -430 4778 -491Q4778 -552 4779 -600H5061Q5060 -564 5059.5 -513.5Q5059 -463 5059.5 -412.5Q5060 -362 5061 -326Q5063 -277 5091 -250.5Q5119 -224 5177 -224Q5236 -224 5261.5 -250.5Q5287 -277 5287 -326V-1600H5587V-382Q5587 -166 5495.5 -73Q5404 20 5177 20ZM6215 20Q5995 20 5896.5 -73Q5798 -166 5793 -382Q5791 -480 5790 -586Q5789 -692 5789 -801Q5789 -910 5790 -1016Q5791 -1122 5793 -1220Q5798 -1435 5896.5 -1527.5Q5995 -1620 6215 -1620Q6436 -1620 6532 -1527.5Q6628 -1435 6635 -1220Q6639 -1120 6641 -1014Q6643 -908 6643 -799.5Q6643 -691 6641 -585.5Q6639 -480 6635 -382Q6628 -166 6532 -73Q6436 20 6215 20ZM6215 -224Q6274 -224 6304 -250.5Q6334 -277 6335 -326Q6340 -428 6342 -550Q6344 -672 6344 -801Q6344 -930 6342 -1052Q6340 -1174 6335 -1276Q6334 -1324 6303 -1350Q6272 -1376 6215 -1376Q6158 -1376 6126.5 -1350Q6095 -1324 6093 -1276Q6089 -1174 6086.5 -1052Q6084 -930 6084 -801Q6084 -672 6086.5 -550Q6089 -428 6093 -326Q6095 -277 6126.5 -250.5Q6158 -224 6215 -224ZM6862 0V-1600H7162V-946H7372V-1600H7672V0H7372V-682H7162V0ZM7902 0V-1600H8336L8456 -1090L8566 -264H8618L8562 -914L8538 -1600H8828V0H8372L8252 -524L8170 -1338H8114L8166 -614L8192 0ZM9453 20Q9233 20 9139.5 -73Q9046 -166 9037 -382Q9036 -414 9036 -452.5Q9036 -491 9038 -529.5Q9040 -568 9045 -600H9327Q9323 -527 9322 -456Q9321 -385 9327 -326Q9332 -277 9362.5 -250.5Q9393 -224 9453 -224Q9512 -224 9539.5 -250.5Q9567 -277 9573 -326Q9577 -360 9578.5 -393.5Q9580 -427 9578.5 -460.5Q9577 -494 9573 -528Q9569 -570 9547 -604Q9525 -638 9477 -650L9313 -692Q9209 -719 9148 -769.5Q9087 -820 9059.5 -895Q9032 -970 9029 -1070Q9028 -1114 9028 -1148.5Q9028 -1183 9029 -1220Q9035 -1363 9077.5 -1451Q9120 -1539 9211 -1579.5Q9302 -1620 9453 -1620Q9666 -1620 9762 -1527.5Q9858 -1435 9867 -1220Q9869 -1177 9867.5 -1115Q9866 -1053 9863 -1000H9575Q9578 -1069 9579 -1138Q9580 -1207 9577 -1276Q9576 -1324 9542.5 -1350Q9509 -1376 9453 -1376Q9393 -1376 9364 -1350Q9335 -1324 9329 -1276Q9323 -1225 9323 -1173Q9323 -1121 9329 -1070Q9334 -1030 9357 -997Q9380 -964 9431 -952L9573 -918Q9685 -891 9749.5 -838.5Q9814 -786 9842.5 -708.5Q9871 -631 9875 -528Q9876 -505 9876 -480Q9876 -455 9875 -430Q9874 -405 9873 -382Q9864 -166 9769.5 -73Q9675 20 9453 20ZM10492 20Q10272 20 10173.5 -73Q10075 -166 10070 -382Q10068 -480 10067 -586Q10066 -692 10066 -801Q10066 -910 10067 -1016Q10068 -1122 10070 -1220Q10075 -1435 10173.5 -1527.5Q10272 -1620 10492 -1620Q10713 -1620 10809 -1527.5Q10905 -1435 10912 -1220Q10916 -1120 10918 -1014Q10920 -908 10920 -799.5Q10920 -691 10918 -585.5Q10916 -480 10912 -382Q10905 -166 10809 -73Q10713 20 10492 20ZM10492 -224Q10551 -224 10581 -250.5Q10611 -277 10612 -326Q10617 -428 10619 -550Q10621 -672 10621 -801Q10621 -930 10619 -1052Q10617 -1174 10612 -1276Q10611 -1324 10580 -1350Q10549 -1376 10492 -1376Q10435 -1376 10403.5 -1350Q10372 -1324 10370 -1276Q10366 -1174 10363.5 -1052Q10361 -930 10361 -801Q10361 -672 10363.5 -550Q10366 -428 10370 -326Q10372 -277 10403.5 -250.5Q10435 -224 10492 -224ZM11139 0V-1600H11573L11693 -1090L11803 -264H11855L11799 -914L11775 -1600H12065V0H11609L11489 -524L11407 -1338H11351L11403 -614L11429 0Z"/>
               <linearGradient id="jj-fill" gradientUnits="userSpaceOnUse" x1="0" y1="-1620" x2="0" y2="20">
@@ -874,7 +886,7 @@
             <!-- cristal: un velo claro, algo más brillante arriba -->
             <use href="#jj" fill="url(#jj-fill)"/>
             <use class="jj-line" href="#jj" fill="none" stroke="#fff6e4" stroke-opacity=".95" stroke-linejoin="round"/>
-          </svg>
+          </svg></span>
         </span>
       </h1>
     </section>
@@ -895,7 +907,7 @@
         <p class="eyebrow" data-r>Sinopsis · Capítulo 05</p>
         <h2 class="sino-title" id="sinoTitle">
           <span class="sino-jj" data-r style="--d: 1">John Johnson V</span>
-          <span class="sino-drift">Drift</span>
+          <span class="sino-drift-move"><span class="sino-drift">Drift</span></span>
         </h2>
         <span class="sino-skid" aria-hidden="true"></span>
       </header>
@@ -1054,7 +1066,7 @@
         var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, lastP = '', lastQ = '', isPast = false, isSc = false;
         var pEls = document.querySelectorAll('.bg, .hero, .ui-foot'), sagaH2 = document.querySelector('.saga-head h2');
         var spot = document.querySelector('.spot'), sx = 0, sy = 0, spotRaf = 0;
-        var sinoEl = document.getElementById('sinopsis'), drift = document.querySelector('.sino-drift'), lastS = '';
+        var sinoEl = document.getElementById('sinopsis'), drift = document.querySelector('.sino-drift-move'), lastS = '';
         var fine = window.matchMedia('(hover: hover) and (pointer: fine)'); // solo con ratón
         function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
         function frame() {
