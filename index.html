@@ -153,9 +153,9 @@
       /* la ilustración original viene cortada por los lados: se funden con el fondo */
       /* pegado a la esquina: los cortes de la ilustración coinciden con el borde de la pantalla;
          solo el brazo que sale por la derecha se funde con la luz */
-      -webkit-mask: linear-gradient(90deg, #000 86%, transparent 100%);
-              mask: linear-gradient(90deg, #000 86%, transparent 100%);
-      filter: drop-shadow(0 0 1px rgba(255, 178, 61, .6)) drop-shadow(-10px 0 40px rgba(224, 84, 31, .35)) drop-shadow(0 30px 60px rgba(13, 9, 7, .6));
+      -webkit-mask: radial-gradient(ellipse 20% 30% at 100% 38%, transparent 0%, transparent 25%, #000 100%);
+              mask: radial-gradient(ellipse 20% 30% at 100% 38%, transparent 0%, transparent 25%, #000 100%);
+      /* sin drop-shadow: la máscara lo recortaría al rectángulo de la imagen y se vería un recuadro */
       animation: char-in 1.8s .5s var(--ease) both;
     }
     @keyframes char-in { from { opacity: 0; transform: translateY(6%); } }
