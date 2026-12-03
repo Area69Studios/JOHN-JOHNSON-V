@@ -124,10 +124,12 @@
       animation: grow 2s .4s var(--ease) both;
     }
     .horizon::after { /* el suelo, más oscuro, tapa la mitad del sol */
-      content: ""; position: absolute; left: 0; right: 0; top: 1px; height: 40vh;
-      background: linear-gradient(180deg, rgba(13, 9, 7, .25), rgba(13, 9, 7, .6) 75%, var(--bg));
-      -webkit-backdrop-filter: blur(3px);
-              backdrop-filter: blur(3px);
+      content: ""; position: absolute; left: 0; right: 0; top: 1px; height: 7vh;
+      background: linear-gradient(180deg, rgba(13, 9, 7, .3), rgba(13, 9, 7, 0));
+      -webkit-backdrop-filter: blur(4px);
+              backdrop-filter: blur(4px);
+      -webkit-mask: linear-gradient(180deg, #000 30%, transparent);
+              mask: linear-gradient(180deg, #000 30%, transparent);
     }
     @keyframes grow { from { transform: scaleX(0); } }
 
