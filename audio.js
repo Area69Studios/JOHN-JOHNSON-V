@@ -438,9 +438,26 @@
     }, 1400);
   }
 
+  // Los navegadores no dejan sonar nada hasta que la persona interactúa con la página:
+  // la música se pone en marcha al cargar y, si el navegador la retiene, suena con el primer toque o tecla.
+  function audible() { return playing && ctx && ctx.state === 'running'; }
+  function unlock(e) {
+    if (e && e.target && e.target.closest && e.target.closest('[data-music-toggle]')) return; // el botón decide por sí mismo
+    if (playing && ctx && ctx.state !== 'running' && !document.hidden) ctx.resume();
+  }
+  ['pointerdown', 'keydown', 'touchend', 'click'].forEach(function (ev) {
+    document.addEventListener(ev, unlock, { capture: true, passive: true });
+  });
+
   window.JJMusic = {
-    toggle: function () { playing ? stop() : play(); return playing; },
+    toggle: function () {
+      if (playing && !audible()) { ctx.resume(); return true; } // estaba retenida: el clic la hace sonar
+      playing ? stop() : play(); return playing;
+    },
+    start: function () { if (!playing) play(); return audible(); },
     isPlaying: function () { return playing; },
+    isAudible: audible,
+    onState: function (fn) { if (ctx) ctx.addEventListener('statechange', fn); },
     // Renderiza la pista sin sonar (para pruebas): devuelve una promesa con el AudioBuffer
     render: function (seconds, rate) {
       var saved = [ctx, master, comp, warm, duck, padBus, reverb, revSend, delay, delaySend, wow, lastLead];
