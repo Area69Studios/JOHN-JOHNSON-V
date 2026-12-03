@@ -1,5 +1,5 @@
 /* JOHN JOHNSON V · Música de fondo original, generada en el navegador (Web Audio).
-   Synth de atardecer a 76 BPM en Fa mayor / Re menor: pads con chorus, bajo que bombea con el bombo,
+   Synth de atardecer a 76 BPM en Re menor / Fa mayor (Rem9 – Sib – Fa – Do): pads con chorus, bajo que bombea con el bombo,
    arpegio con eco, melodía principal con vibrato y una forma de canción completa (~2:30 en bucle).
    Composición propia de la web, sin samples ni archivos. */
 (function () {
@@ -10,28 +10,29 @@
   var BAR = BEAT * 4;
   var STEP = BEAT / 4; // semicorchea
 
-  // Progresión de 4 acordes, 2 compases cada uno (notas MIDI), con conducción de voces suave
+  // Progresión de 4 acordes (vi–IV–I–V), 2 compases cada uno (notas MIDI)
   var CHORDS = [
-    { root: 41, pad: [53, 57, 60, 64, 69] },      // Fmaj7(9)
     { root: 38, pad: [53, 57, 60, 62, 64] },      // Dm9
-    { root: 46, pad: [50, 53, 57, 58, 62] },      // Bbmaj7
+    { root: 34, pad: [50, 53, 57, 58, 62] },      // Bbmaj7(9)
+    { root: 41, pad: [53, 57, 60, 64, 67] },      // Fmaj7(9)
     { root: 36, pad: [50, 52, 55, 57, 60] }       // C6/9
   ];
   // Arpegio: índices sobre las notas del pad (una octava arriba), 16 pasos por compás
-  var ARP = [0, 2, 4, 2, 1, 3, 4, 3, 0, 2, 4, 2, 1, 3, 2, 4];
+  var ARP = [0, 2, 4, 3, 1, 3, 4, 2, 0, 2, 4, 3, 2, 4, 3, 1];
 
   // Melodía: [paso dentro de los 2 compases del acorde, nota, duración en pasos]
+  // A: gancho sincopado que sube y cae · B: respuesta una octava más arriba que vuelve al Re
   var MEL_A = [
-    [[0, 81, 6], [6, 79, 2], [8, 77, 8], [20, 76, 4], [24, 72, 8]],
-    [[0, 74, 6], [6, 76, 2], [8, 77, 6], [14, 81, 2], [16, 76, 14]],
-    [[0, 74, 4], [4, 77, 4], [8, 81, 8], [16, 82, 4], [20, 81, 4], [24, 77, 8]],
-    [[0, 79, 6], [6, 76, 2], [8, 74, 4], [12, 76, 4], [16, 72, 14]]
+    [[0, 74, 3], [3, 77, 3], [6, 81, 4], [10, 79, 2], [12, 77, 4], [16, 76, 3], [19, 77, 3], [22, 76, 2], [24, 74, 8]],
+    [[0, 74, 3], [3, 77, 3], [6, 82, 4], [10, 81, 2], [12, 77, 4], [16, 81, 8], [24, 79, 6]],
+    [[0, 77, 3], [3, 81, 3], [6, 84, 4], [10, 81, 2], [12, 79, 4], [16, 77, 3], [19, 79, 3], [22, 77, 2], [24, 76, 8]],
+    [[0, 76, 4], [4, 79, 4], [8, 81, 6], [14, 79, 2], [16, 76, 8], [24, 74, 6]]
   ];
   var MEL_B = [
-    [[0, 84, 6], [6, 81, 2], [8, 79, 4], [12, 81, 4], [16, 77, 14]],
-    [[0, 81, 4], [4, 79, 4], [8, 77, 4], [12, 76, 4], [16, 74, 8], [24, 76, 6]],
-    [[0, 77, 6], [6, 79, 2], [8, 81, 8], [16, 86, 8], [24, 84, 6]],
-    [[0, 84, 6], [6, 81, 2], [8, 79, 8], [16, 76, 4], [20, 74, 4], [24, 72, 8]]
+    [[0, 86, 6], [6, 84, 2], [8, 81, 8], [16, 84, 3], [19, 86, 3], [22, 88, 2], [24, 86, 8]],
+    [[0, 86, 4], [4, 84, 4], [8, 82, 4], [12, 81, 4], [16, 77, 8], [24, 81, 6]],
+    [[0, 84, 6], [6, 81, 2], [8, 79, 4], [12, 77, 4], [16, 79, 3], [19, 81, 3], [22, 84, 2], [24, 81, 8]],
+    [[0, 79, 6], [6, 81, 2], [8, 76, 8], [16, 74, 4], [20, 76, 4], [24, 74, 8]]
   ];
 
   /* Forma (en compases), 48 en total y vuelve al 8:
@@ -356,11 +357,11 @@
     if (bar >= 4) {
       if (breath) {
         if (stepInChord === 0) bass(chord.root, t, BAR * 2 - .1, .7);
-      } else if ([0, 6, 8, 14].indexOf(stepInBar) !== -1) {
+      } else if ([0, 3, 8, 10, 14].indexOf(stepInBar) !== -1) {
         var oct = stepInBar === 14 ? 12 : 0;
-        bass(chord.root + oct, t, STEP * (stepInBar === 0 ? 5 : 2), stepInBar === 0 ? 1 : .7);
-      } else if (drums && stepInBar === 11) {
-        bass(chord.root + 7, t, STEP * 1.5, .55); // nota de paso
+        bass(chord.root + oct, t, STEP * (stepInBar === 0 || stepInBar === 8 ? 2.6 : 1.8), stepInBar === 0 ? 1 : .7);
+      } else if (drums && stepInBar === 12 && bar % 2 === 1) {
+        bass(chord.root + 7, t, STEP * 1.5, .55); // nota de paso antes del cambio de acorde
       }
     }
 
@@ -441,18 +442,52 @@
   // Los navegadores no dejan sonar nada hasta que la persona interactúa con la página:
   // la música se pone en marcha al cargar y, si el navegador la retiene, suena con el primer toque o tecla.
   function audible() { return playing && ctx && ctx.state === 'running'; }
+
+  // En iPhone el audio web se calla con el interruptor de silencio: un <audio> mudo en bucle y la
+  // sesión de audio en modo "playback" hacen que suene como un vídeo, aunque el móvil esté en silencio.
+  var touch = 'ontouchend' in window, silentEl = null;
+  function silentWav() {
+    var n = 4000, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+    function w(o, str) { for (var i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); }
+    w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+    w(36, 'data'); v.setUint32(40, n, true);
+    for (var i = 0; i < n; i++) v.setUint8(44 + i, 128);
+    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  }
+  function wake() { // se llama dentro de un toque o clic
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (err) {}
+    if (touch) {
+      if (!silentEl) {
+        silentEl = document.createElement('audio');
+        silentEl.setAttribute('playsinline', ''); silentEl.loop = true; silentEl.src = silentWav();
+      }
+      var pr = silentEl.play(); if (pr && pr.catch) pr.catch(function () {});
+    }
+    if (ctx && ctx.state !== 'running') {
+      ctx.resume();
+      var one = ctx.createBufferSource(); one.buffer = ctx.createBuffer(1, 1, 22050);
+      one.connect(ctx.destination); one.start(0);
+    }
+  }
+
+  // Los navegadores no dejan sonar nada hasta que la persona interactúa con la página:
+  // la música se pone en marcha al cargar y, si el navegador la retiene, suena con el primer toque o tecla.
   function unlock(e) {
     if (e && e.target && e.target.closest && e.target.closest('[data-music-toggle]')) return; // el botón decide por sí mismo
-    if (playing && ctx && ctx.state !== 'running' && !document.hidden) ctx.resume();
+    if (playing && !audible() && !document.hidden) wake();
   }
-  ['pointerdown', 'keydown', 'touchend', 'click'].forEach(function (ev) {
+  ['pointerdown', 'pointerup', 'keydown', 'touchend', 'click'].forEach(function (ev) {
     document.addEventListener(ev, unlock, { capture: true, passive: true });
   });
 
   window.JJMusic = {
     toggle: function () {
-      if (playing && !audible()) { ctx.resume(); return true; } // estaba retenida: el clic la hace sonar
-      playing ? stop() : play(); return playing;
+      if (playing && !audible()) { wake(); return true; } // estaba retenida: el toque la hace sonar
+      if (playing) { stop(); if (silentEl) silentEl.pause(); }
+      else { play(); wake(); }
+      return playing;
     },
     start: function () { if (!playing) play(); return audible(); },
     isPlaying: function () { return playing; },
