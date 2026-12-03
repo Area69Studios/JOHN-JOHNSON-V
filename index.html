@@ -514,13 +514,6 @@
       animation: intro-glow 3.4s .3s var(--ease) forwards;
     }
     @keyframes intro-glow { 40% { opacity: .9; } to { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } }
-    .intro-k {
-      position: relative;
-      font-family: var(--f-data); font-size: .7rem; letter-spacing: .5em; text-transform: uppercase;
-      color: var(--cal-dim); padding-left: .5em;
-      animation: intro-k 3s .2s ease both;
-    }
-    @keyframes intro-k { 0% { opacity: 0; letter-spacing: 1.2em; } 30%, 80% { opacity: 1; } 100% { opacity: 0; letter-spacing: .5em; } }
     .intro-v {
       position: relative;
       font-family: var(--f-display); font-weight: 900;
@@ -562,7 +555,6 @@
   <script>document.documentElement.classList.add('js', 'intro-on');</script>
   <div class="intro" id="intro" aria-hidden="true">
     <div class="intro-glow"></div>
-    <p class="intro-k">Área 69 Studios presenta</p>
     <div class="intro-v">V</div>
     <div class="intro-bar"><i></i></div>
   </div>
@@ -734,7 +726,7 @@
       });
     })();
   </script>
-  <script src="audio.js?v=10"></script>
+  <script src="audio.js?v=11"></script>
   <script>
     (function () {
       var b = document.getElementById('soundBtn');

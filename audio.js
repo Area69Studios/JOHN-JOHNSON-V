@@ -1,6 +1,7 @@
 /* JOHN JOHNSON V · Música de fondo original, generada en el navegador (Web Audio).
    Ambiente de menú nocturno a 77 BPM en Do menor: secuencias de sintetizador en semicorcheas que se
    abren poco a poco, bajo que late en corcheas, pads cálidos, melodía lenta y batería muy discreta.
+   Al final, un cierre más triste que se desvanece y la canción vuelve a empezar.
    Composición propia de la web, sin samples ni archivos. */
 (function () {
   'use strict';
@@ -35,13 +36,30 @@
     [[0, 79, 12], [12, 75, 4], [16, 74, 16]]
   ];
 
-  /* Forma (en compases), 48 en total y vuelve al 8:
+  /* Final triste (compases 48–57): sin batería, la secuencia se apaga, campanas lentas que bajan
+     y un Do menor largo que se desvanece. [compás de inicio, compases, bajo, pad] */
+  var OUTRO = [
+    [48, 2, 44, [51, 55, 58, 60, 63]],   // Labmaj9
+    [50, 2, 41, [51, 56, 60, 63, 67]],   // Fam9
+    [52, 1, 38, [50, 53, 56, 60, 65]],   // Rem7b5
+    [53, 1, 43, [50, 55, 60, 62, 65]],   // Sol7sus4
+    [54, 4, 36, [51, 55, 60, 62, 67]]    // Dom(add9), se queda sonando mientras se apaga
+  ];
+  // Campanas del final: [compás, paso, nota, duración en pasos]
+  var BELLS = [
+    [48, 0, 79, 6], [48, 6, 77, 2], [48, 8, 75, 8], [49, 0, 72, 8], [49, 8, 75, 4], [49, 12, 74, 4],
+    [50, 0, 72, 6], [50, 6, 68, 2], [50, 8, 67, 8], [51, 0, 68, 4], [51, 4, 72, 4], [51, 8, 75, 8],
+    [52, 0, 74, 8], [52, 8, 72, 4], [52, 12, 68, 4], [53, 0, 67, 8], [53, 8, 65, 4], [53, 12, 62, 4],
+    [54, 0, 67, 8], [54, 8, 63, 8], [55, 0, 60, 16]
+  ];
+
+  /* Forma (en compases), 58 en total y vuelve a empezar desde el principio:
      0–7 pads y el bajo latiendo · 8–15 entra la secuencia y se va abriendo
      16–23 batería discreta y segunda secuencia · 24–31 melodía · 32–39 respiro sin bajo ni batería
-     40–47 todo junto, melodía arriba · vuelve al 8 */
-  var LOOP_START = 8, LOOP_END = 48;
+     40–47 todo junto, melodía arriba · 48–57 final triste que se desvanece · vuelve al 0 */
+  var OUTRO_START = 48, SONG_END = 58;
 
-  var ctx = null, master, comp, warm, duck, padBus, reverb, revSend, delay, delaySend, wow;
+  var ctx = null, master, fade, comp, warm, duck, padBus, reverb, revSend, delay, delaySend, wow;
   var playing = false, timer = null, nextTime = 0, step = 0, lastLead = null;
 
   function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
@@ -82,7 +100,8 @@
     warm.type = 'lowpass'; warm.frequency.value = 5000; warm.Q.value = .5;
     comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -16; comp.knee.value = 8; comp.ratio.value = 3; comp.attack.value = .015; comp.release.value = .25;
-    master.connect(warm); warm.connect(comp); comp.connect(ctx.destination);
+    fade = ctx.createGain(); fade.gain.value = 1; // fundido del final de la canción
+    master.connect(fade); fade.connect(warm); warm.connect(comp); comp.connect(ctx.destination);
 
     // Bus que "bombea" con el bombo (sidechain): pads, bajo y arpegio pasan por aquí
     duck = ctx.createGain(); duck.gain.value = 1; duck.connect(master);
@@ -274,6 +293,33 @@
     o.start(t); o2.start(t); o.stop(t + .3); o2.stop(t + .3);
   }
 
+  // Campana suave (FM): ataque limpio y cola larga, para el final triste
+  function bell(n, t, len, vel) {
+    var f = mtof(n), dur = Math.max(1.6, len * STEP * 2.2);
+    var car = ctx.createOscillator(), mod = ctx.createOscillator(), idx = ctx.createGain();
+    car.type = 'sine'; mod.type = 'sine';
+    car.frequency.value = f; mod.frequency.value = f * 2;
+    idx.gain.setValueAtTime(f * 1.4, t);
+    idx.gain.exponentialRampToValueAtTime(f * .08, t + .9);
+    mod.connect(idx); idx.connect(car.frequency);
+    var oct = ctx.createOscillator(); oct.type = 'sine'; oct.frequency.value = f * 2; // brillo de octava
+    var og = ctx.createGain();
+    og.gain.setValueAtTime(.0001, t);
+    og.gain.linearRampToValueAtTime(.012 * vel, t + .005);
+    og.gain.exponentialRampToValueAtTime(.0001, t + .7);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.linearRampToValueAtTime(.06 * vel, t + .006);
+    g.gain.exponentialRampToValueAtTime(.022 * vel, t + .5);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    car.connect(g); oct.connect(og);
+    var p = panner(n % 2 ? .18 : -.18);
+    g.connect(p); og.connect(p); p.connect(master);
+    g.connect(delaySend); g.connect(revSend); og.connect(revSend);
+    car.start(t); mod.start(t); oct.start(t);
+    car.stop(t + dur + .05); mod.stop(t + dur + .05); oct.stop(t + dur + .05);
+  }
+
   function kick(t, vel) {
     var o = ctx.createOscillator(), g = ctx.createGain();
     o.type = 'sine';
@@ -388,6 +434,12 @@
     var stepInChord = (bar % 2) * 16 + stepInBar;
     var i;
 
+    if (s === 0) { // vuelve a empezar: deshace el fundido y el filtro del final
+      fade.gain.cancelScheduledValues(t); fade.gain.setValueAtTime(1, t);
+      warm.frequency.cancelScheduledValues(t); warm.frequency.setValueAtTime(5000, t);
+    }
+    if (bar >= OUTRO_START) { outro(t, bar, stepInBar); return; }
+
     var intro = bar < 8, build1 = bar >= 8 && bar < 16, drumsIn = bar >= 16 && bar < 32,
         melody = bar >= 24 && bar < 32, breath = bar >= 32 && bar < 40, finale = bar >= 40;
 
@@ -435,12 +487,44 @@
     if (stepInBar === 0 && (bar === 7 || bar === 15 || bar === 39)) riser(t, BAR);
   }
 
+  function outro(t, bar, stepInBar) {
+    var i, o, cur = OUTRO[0];
+    for (i = 0; i < OUTRO.length; i++) if (bar >= OUTRO[i][0]) cur = OUTRO[i];
+    if (stepInBar === 0) {
+      if (bar === OUTRO_START) {
+        swell(t);
+        warm.frequency.setTargetAtTime(2600, t, BAR * 1.5); // todo se vuelve más apagado
+      }
+      if (bar === 54) { // fundido de 4 compases hasta el silencio
+        fade.gain.cancelScheduledValues(t);
+        fade.gain.setValueAtTime(1, t);
+        fade.gain.linearRampToValueAtTime(.0001, t + BAR * 3.6);
+      }
+      for (i = 0; i < OUTRO.length; i++) {
+        o = OUTRO[i];
+        if (o[0] === bar) {
+          pad(o[3].map(function (n) { return n + 12; }), t, BAR * o[1], .6);
+          bass(o[2], t, BAR * o[1] - .1, .38);
+        }
+      }
+    }
+    // La secuencia sigue un poco, cada vez más cerrada y más baja, y se apaga
+    if (bar < 52) {
+      var k = 1 - ((bar - OUTRO_START) + stepInBar / 16) / 4; // 1 → 0
+      var acc = stepInBar % 4 === 0 ? 1 : stepInBar % 2 === 0 ? .7 : .5;
+      seq(cur[3][SEQ1[stepInBar]] + 12, t, acc * (.25 + .6 * k), 420 + 600 * k, stepInBar % 2 ? .35 : -.35);
+    }
+    for (i = 0; i < BELLS.length; i++) {
+      if (BELLS[i][0] === bar && BELLS[i][1] === stepInBar) bell(BELLS[i][2], t, BELLS[i][3], bar >= 54 ? .8 : 1);
+    }
+  }
+
   function tick() {
     while (nextTime < ctx.currentTime + .15) {
       schedule(nextTime, step);
       nextTime += STEP;
       step++;
-      if (step >= 16 * LOOP_END) step = 16 * LOOP_START;
+      if (step >= 16 * SONG_END) step = 0;
     }
   }
 
@@ -526,13 +610,13 @@
     onState: function (fn) { if (ctx) ctx.addEventListener('statechange', fn); },
     // Renderiza la pista sin sonar (para pruebas): devuelve una promesa con el AudioBuffer
     render: function (seconds, rate) {
-      var saved = [ctx, master, comp, warm, duck, padBus, reverb, revSend, delay, delaySend, wow, lastLead];
+      var saved = [ctx, master, fade, comp, warm, duck, padBus, reverb, revSend, delay, delaySend, wow, lastLead];
       var off = new OfflineAudioContext(2, Math.ceil((rate || 44100) * seconds), rate || 44100);
       build(off); lastLead = null;
-      for (var s = 0, t = .05; t < seconds; s++, t += STEP) schedule(t, s);
+      for (var s = 0, t = .05; t < seconds; s++, t += STEP) schedule(t, s % (16 * SONG_END));
       var p = off.startRendering();
-      ctx = saved[0]; master = saved[1]; comp = saved[2]; warm = saved[3]; duck = saved[4]; padBus = saved[5];
-      reverb = saved[6]; revSend = saved[7]; delay = saved[8]; delaySend = saved[9]; wow = saved[10]; lastLead = saved[11];
+      ctx = saved[0]; master = saved[1]; fade = saved[2]; comp = saved[3]; warm = saved[4]; duck = saved[5]; padBus = saved[6];
+      reverb = saved[7]; revSend = saved[8]; delay = saved[9]; delaySend = saved[10]; wow = saved[11]; lastLead = saved[12];
       return p;
     }
   };
