@@ -36,28 +36,52 @@
     [[0, 79, 12], [12, 75, 4], [16, 74, 16]]
   ];
 
-  /* Final triste (compases 48–57): sin batería, la secuencia se apaga, campanas lentas que bajan
-     y un Do menor largo que se desvanece. [compás de inicio, compases, bajo, pad] */
-  var OUTRO = [
-    [48, 2, 44, [51, 55, 58, 60, 63]],   // Labmaj9
-    [50, 2, 41, [51, 56, 60, 63, 67]],   // Fam9
-    [52, 1, 38, [50, 53, 56, 60, 65]],   // Rem7b5
-    [53, 1, 43, [50, 55, 60, 62, 65]],   // Sol7sus4
-    [54, 4, 36, [51, 55, 60, 62, 67]]    // Dom(add9), se queda sonando mientras se apaga
+  /* Final triste (compases 48–73, unos 80 s): la misma progresión da tres vueltas cada vez más desnuda
+     y acaba en un Do menor largo que se desvanece.
+     1.ª vuelta: la secuencia se apaga y entran campanas lentas que bajan
+     2.ª vuelta: vuelve el sinte de la melodía, bajito y en registro grave, con una frase triste
+     3.ª vuelta: solo pads y campanas una octava abajo, y el Do menor final se apaga */
+  var SAD_CHORDS = [ // [compás dentro de la vuelta, compases, bajo, pad]
+    [0, 2, 44, [51, 55, 58, 60, 63]],   // Labmaj9
+    [2, 2, 41, [51, 56, 60, 63, 67]],   // Fam9
+    [4, 1, 38, [50, 53, 56, 60, 65]],   // Rem7b5
+    [5, 1, 43, [50, 55, 60, 62, 65]],   // Sol7sus4
+    [6, 2, 36, [51, 55, 60, 62, 67]]    // Dom(add9)
   ];
-  // Campanas del final: [compás, paso, nota, duración en pasos]
-  var BELLS = [
-    [48, 0, 79, 6], [48, 6, 77, 2], [48, 8, 75, 8], [49, 0, 72, 8], [49, 8, 75, 4], [49, 12, 74, 4],
-    [50, 0, 72, 6], [50, 6, 68, 2], [50, 8, 67, 8], [51, 0, 68, 4], [51, 4, 72, 4], [51, 8, 75, 8],
-    [52, 0, 74, 8], [52, 8, 72, 4], [52, 12, 68, 4], [53, 0, 67, 8], [53, 8, 65, 4], [53, 12, 62, 4],
-    [54, 0, 67, 8], [54, 8, 63, 8], [55, 0, 60, 16]
+  var OUTRO = []; // [compás de inicio, compases, bajo, pad]
+  [48, 56, 64].forEach(function (start, v) {
+    SAD_CHORDS.forEach(function (c, i) {
+      var last = v === 2 && i === SAD_CHORDS.length - 1; // el último Do menor se queda sonando mientras se apaga
+      OUTRO.push([start + c[0], last ? 4 : c[1], c[2], c[3]]);
+    });
+  });
+  // Motivo de campanas de una vuelta: [compás, paso, nota, duración en pasos]
+  var BELL_MOTIF = [
+    [0, 0, 79, 6], [0, 6, 77, 2], [0, 8, 75, 8], [1, 0, 72, 8], [1, 8, 75, 4], [1, 12, 74, 4],
+    [2, 0, 72, 6], [2, 6, 68, 2], [2, 8, 67, 8], [3, 0, 68, 4], [3, 4, 72, 4], [3, 8, 75, 8],
+    [4, 0, 74, 8], [4, 8, 72, 4], [4, 12, 68, 4], [5, 0, 67, 8], [5, 8, 65, 4], [5, 12, 62, 4],
+    [6, 0, 67, 8], [6, 8, 63, 8], [7, 0, 60, 16]
+  ];
+  var BELLS = []; // [compás, paso, nota, duración, intensidad]
+  BELL_MOTIF.forEach(function (b) { BELLS.push([48 + b[0], b[1], b[2], b[3], b[0] >= 6 ? .8 : 1]); });
+  // 2.ª vuelta: solo un eco de campana al cambiar de acorde, para dejar sitio a la melodía
+  [[56, 0, 79], [58, 0, 75], [60, 0, 74], [61, 0, 74], [62, 0, 79]].forEach(function (b) { BELLS.push([b[0], b[1], b[2], 12, .45]); });
+  // 3.ª vuelta: el motivo entero una octava abajo, más suave, y una última nota larga
+  BELL_MOTIF.forEach(function (b) { BELLS.push([64 + b[0], b[1], b[2] - 12, b[3], .75]); });
+  BELLS.push([70, 0, 60, 24, .6], [71, 8, 63, 16, .4]);
+  // Frase triste del sinte en la 2.ª vuelta: [compás, paso, nota, duración en pasos]
+  var SAD_MEL = [
+    [56, 0, 75, 8], [56, 8, 72, 8], [57, 0, 70, 6], [57, 6, 72, 2], [57, 8, 67, 8],
+    [58, 0, 68, 12], [58, 12, 67, 4], [59, 0, 65, 8], [59, 8, 63, 8],
+    [60, 0, 65, 8], [60, 8, 68, 8], [61, 0, 67, 12], [61, 12, 65, 4],
+    [62, 0, 62, 4], [62, 4, 63, 28]
   ];
 
-  /* Forma (en compases), 58 en total y vuelve a empezar desde el principio:
+  /* Forma (en compases), 74 en total y vuelve a empezar desde el principio:
      0–7 pads y el bajo latiendo · 8–15 entra la secuencia y se va abriendo
      16–23 batería discreta y segunda secuencia · 24–31 melodía · 32–39 respiro sin bajo ni batería
-     40–47 todo junto, melodía arriba · 48–57 final triste que se desvanece · vuelve al 0 */
-  var OUTRO_START = 48, SONG_END = 58;
+     40–47 todo junto, melodía arriba · 48–73 final triste que se desvanece · vuelve al 0 */
+  var OUTRO_START = 48, FADE_BAR = 70, SONG_END = 74;
 
   var ctx = null, master, fade, comp, warm, duck, padBus, reverb, revSend, delay, delaySend, wow;
   var playing = false, timer = null, nextTime = 0, step = 0, lastLead = null;
@@ -495,7 +519,10 @@
         swell(t);
         warm.frequency.setTargetAtTime(2600, t, BAR * 1.5); // todo se vuelve más apagado
       }
-      if (bar === 54) { // fundido de 4 compases hasta el silencio
+      if (bar === 64) { // última vuelta: aún más lejano
+        warm.frequency.setTargetAtTime(1900, t, BAR * 2);
+      }
+      if (bar === FADE_BAR) { // fundido de 4 compases hasta el silencio
         fade.gain.cancelScheduledValues(t);
         fade.gain.setValueAtTime(1, t);
         fade.gain.linearRampToValueAtTime(.0001, t + BAR * 3.6);
@@ -515,7 +542,10 @@
       seq(cur[3][SEQ1[stepInBar]] + 12, t, acc * (.25 + .6 * k), 420 + 600 * k, stepInBar % 2 ? .35 : -.35);
     }
     for (i = 0; i < BELLS.length; i++) {
-      if (BELLS[i][0] === bar && BELLS[i][1] === stepInBar) bell(BELLS[i][2], t, BELLS[i][3], bar >= 54 ? .8 : 1);
+      if (BELLS[i][0] === bar && BELLS[i][1] === stepInBar) bell(BELLS[i][2], t, BELLS[i][3], BELLS[i][4]);
+    }
+    for (i = 0; i < SAD_MEL.length; i++) {
+      if (SAD_MEL[i][0] === bar && SAD_MEL[i][1] === stepInBar) lead(SAD_MEL[i][2], t, SAD_MEL[i][3], .5, false);
     }
   }
 
