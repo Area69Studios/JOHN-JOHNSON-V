@@ -242,7 +242,8 @@
       position: relative; min-width: 0;
       border-top: 1px solid var(--line);
       overflow: hidden;
-      padding-block: 12px;
+      padding-top: 10px;
+      padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
       -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
               mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
       animation: fade 1.2s 1.3s ease both;
@@ -259,19 +260,12 @@
         .track span::after { content: "✦"; font-size: .9em; letter-spacing: 0; color: var(--sol); }
     @keyframes scroll { to { transform: translateX(-50%); } }
 
-    .foot {
-      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-      padding: 10px var(--gr) max(14px, env(safe-area-inset-bottom, 0px)) var(--gl);
-      font-family: var(--f-data); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase;
-      color: var(--cal-dim);
-    }
 
     @media (max-width: 640px) {
       .brand span, .nav-mid { display: none; }
       .hero { margin-top: -2vh; }
       .v { font-size: clamp(13rem, 72vw, 22rem); }
       .name { font-size: clamp(2.4rem, 13vw, 4rem); }
-      .foot span:last-child { display: none; }
     }
     @media (max-height: 560px) and (orientation: landscape) {
       .v { font-size: 62vh; }
@@ -320,10 +314,6 @@
           <span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span>
         </div>
       </div>
-      <footer class="foot">
-        <span>© 2026 John Johnson</span>
-        <span>Una serie de Área 69 Studios</span>
-      </footer>
     </div>
   </main>
 
