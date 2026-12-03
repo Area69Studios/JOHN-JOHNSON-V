@@ -492,6 +492,73 @@
       .kicker { display: none; }
     }
 
+
+    /* ---------- Personajes ---------- */
+    .reparto {
+      position: relative; z-index: 3;
+      background: var(--bg);
+      padding-top: clamp(40px, 8vh, 90px);
+      padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
+    }
+    .pjs {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px);
+      padding-inline: var(--gl) var(--gr);
+    }
+    .pj {
+      position: relative; overflow: hidden; isolation: isolate;
+      aspect-ratio: 3 / 4; border-radius: 22px;
+      border: 1px solid rgba(242, 230, 208, .14);
+      background: radial-gradient(circle at 50% 35%, rgba(224, 84, 31, .35), transparent 65%), #160d08;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      transition: border-color .4s, transform .9s var(--ease), opacity .9s var(--ease);
+    }
+    .pj img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -3;
+      filter: grayscale(1) contrast(1.15) brightness(.85);
+      transform: scale(1.03);
+      transition: filter .7s var(--ease), transform 1.2s var(--ease);
+    }
+    .pj::before { /* virado a la paleta de la web; al pasar por encima vuelve el color */
+      content: ""; position: absolute; inset: 0; z-index: -2;
+      background: linear-gradient(180deg, #2a1208 0%, var(--oxido) 60%, var(--sol) 100%);
+      mix-blend-mode: color; opacity: 1; transition: opacity .7s var(--ease);
+    }
+    .pj::after {
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      background: linear-gradient(180deg, rgba(13, 9, 7, 0) 40%, rgba(13, 9, 7, .9) 100%);
+    }
+    .pj:hover { border-color: rgba(255, 178, 61, .55); }
+    .pj:hover img { filter: grayscale(0) contrast(1.05) brightness(.9); transform: scale(1.08); }
+    .pj:hover::before { opacity: 0; }
+    .pj-n {
+      position: absolute; top: 12px; left: 16px;
+      font-family: var(--f-display); font-weight: 900; font-size: clamp(2rem, 2.6vw, 3rem); line-height: 1;
+      color: transparent; -webkit-text-stroke: 1.4px rgba(255, 246, 228, .85);
+    }
+    .pj-body { padding: 16px 16px 18px; display: grid; gap: 6px; }
+    .pj-role { font-family: var(--f-data); font-size: .64rem; letter-spacing: .22em; text-transform: uppercase; color: var(--sol); }
+    .pj h3 { font-family: var(--f-display); font-weight: 900; text-transform: uppercase; font-size: clamp(1.3rem, 1.6vw, 2rem); line-height: .92; color: var(--cal); }
+    .pj-line {
+      font-size: .82rem; line-height: 1.45; color: var(--cal-dim); max-width: 38ch;
+      max-height: 0; opacity: 0; overflow: hidden;
+      transition: max-height .7s var(--ease), opacity .5s;
+    }
+    .pj:hover .pj-line, .pj:focus-within .pj-line { max-height: 8em; opacity: 1; }
+    @media (hover: none) { .pj-line { max-height: none; opacity: 1; } }
+    .pj-enemy { border-color: rgba(224, 84, 31, .4); }
+    .pj-enemy .pj-role { color: var(--oxido); }
+    .pj-unknown {
+      position: absolute; inset: 0; z-index: -3; display: grid; place-items: center;
+      font-family: var(--f-display); font-weight: 900; font-size: clamp(10rem, 18vw, 16rem); line-height: 1;
+      color: transparent; -webkit-text-stroke: 2px rgba(255, 178, 61, .45);
+      background: repeating-linear-gradient(135deg, rgba(242, 230, 208, .03) 0 12px, transparent 12px 24px);
+    }
+    .js .reparto:not(.in) .pj { transform: translateY(40px); opacity: 0; }
+    .pj:nth-child(2) { transition-delay: .06s; } .pj:nth-child(3) { transition-delay: .12s; }
+    .pj:nth-child(4) { transition-delay: .18s; } .pj:nth-child(5) { transition-delay: .24s; } .pj:nth-child(6) { transition-delay: .3s; }
+    @media (max-width: 1250px) { .pjs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 700px) { .pjs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pj-line { display: none; } }
+
     /* ---------- Intro: la V de cristal se enciende y se abre la portada ---------- */
     .intro {
       position: fixed; inset: 0; z-index: 100;
@@ -667,6 +734,69 @@
         <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg>
       </button>
     </div>
+  </section>
+
+  <section class="reparto" id="personajes" aria-labelledby="pjTitle">
+    <header class="saga-head">
+      <p>De La Escondia a San Dennis</p>
+      <h2 id="pjTitle">Los <em>personajes</em></h2>
+    </header>
+    <div class="pjs">
+      <article class="pj">
+        <img src="img/pj-john.webp" alt="" loading="lazy" width="720" height="960">
+        <span class="pj-n" aria-hidden="true">01</span>
+        <div class="pj-body">
+          <p class="pj-role">Protagonista · Fiyi</p>
+          <h3>John Johnson Suzuki II</h3>
+          <p class="pj-line">Ex piloto de rally y sheriff independiente de San Dennis. Sobrevivió al mar hasta llegar a La Escondia.</p>
+        </div>
+      </article>
+      <article class="pj">
+        <img src="img/pj-tomas.webp" alt="" loading="lazy" width="720" height="960">
+        <span class="pj-n" aria-hidden="true">02</span>
+        <div class="pj-body">
+          <p class="pj-role">Reportero · España</p>
+          <h3>Tomás Carreta Silzür</h3>
+          <p class="pj-line">Ex militar metido a reportero. Dirigió los documentales sobre Johnson y acabó dentro de la historia.</p>
+        </div>
+      </article>
+      <article class="pj">
+        <img src="img/pj-emilio.webp" alt="" loading="lazy" width="720" height="960">
+        <span class="pj-n" aria-hidden="true">03</span>
+        <div class="pj-body">
+          <p class="pj-role">Explosivos · Hong Kong</p>
+          <h3>Emilio Shuang Ye Rotonda</h3>
+          <p class="pj-line">Aprendió explosivos en la mili de Ceuta. Leal hasta el final, más corazón que estrategia.</p>
+        </div>
+      </article>
+      <article class="pj">
+        <img src="img/pj-shima.webp" alt="" loading="lazy" width="720" height="960">
+        <span class="pj-n" aria-hidden="true">04</span>
+        <div class="pj-body">
+          <p class="pj-role">Guerrera · Japón</p>
+          <h3>Shima Asuka</h3>
+          <p class="pj-line">Guerrera kalimeña de La Escondia: una rōnin que solo responde a su propio código de honor.</p>
+        </div>
+      </article>
+      <article class="pj">
+        <img src="img/pj-meregildo.webp" alt="" loading="lazy" width="720" height="960">
+        <span class="pj-n" aria-hidden="true">05</span>
+        <div class="pj-body">
+          <p class="pj-role">Aliado · Santa Lucía</p>
+          <h3>Meregildo Smith</h3>
+          <p class="pj-line">Un esqueleto amable y hospitalario que vive solo en una casa abandonada. Nadie sabe por qué.</p>
+        </div>
+      </article>
+      <article class="pj pj-enemy">
+        <span class="pj-unknown" aria-hidden="true">?</span>
+        <span class="pj-n" aria-hidden="true">06</span>
+        <div class="pj-body">
+          <p class="pj-role">Antagonista · Serbia</p>
+          <h3>Kaia Vuković</h3>
+          <p class="pj-line">Mercenaria contratada por Los Muslacos. Fría, calculadora y buscada en media Europa.</p>
+        </div>
+      </article>
+    </div>
     <footer class="saga-foot">
       <span><b>4 capítulos</b> · 95:01 de saga · El 5, próximamente</span>
       <a href="https://area69studios.github.io/JOHN-JOHNSON-IV/">Web del capítulo 4 ↗</a>
@@ -758,6 +888,12 @@
           es.forEach(function (e) { if (e.isIntersecting) { saga.classList.add('in'); o.disconnect(); } });
         }, { threshold: .2 }).observe(saga);
       } else saga.classList.add('in');
+      var reparto = document.getElementById('personajes');
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (es, o) {
+          es.forEach(function (e) { if (e.isIntersecting) { reparto.classList.add('in'); o.disconnect(); } });
+        }, { threshold: .1 }).observe(reparto);
+      } else reparto.classList.add('in');
 
       // Flechas: avanzan una tarjeta
       function step(dir) {
