@@ -250,13 +250,16 @@
       position: absolute; left: 50%; top: 50%;
       transform: translate(-50%, -50%);
       font-family: var(--f-display); font-weight: 900; text-transform: uppercase;
-      font-size: clamp(2.6rem, 9vw, 7.2rem);
-      line-height: 1; letter-spacing: .02em; white-space: nowrap;
-      color: transparent;
-      -webkit-text-stroke: 1.5px var(--cal);
-      mix-blend-mode: difference;
-      animation: fade 1.4s .7s ease both;
+      font-size: clamp(2.8rem, 9.5vw, 7.8rem);
+      line-height: .9; letter-spacing: .035em; white-space: nowrap;
+      /* cromo cálido: brillo arriba, línea de horizonte en el centro */
+      background: linear-gradient(180deg, #fffdf6 0%, var(--cal) 46%, #b89a74 50%, #f6ead4 56%, #fff3d6 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 2px 0 rgba(90, 30, 8, .55)) drop-shadow(0 12px 28px rgba(13, 9, 7, .55));
+      animation: name-in 1.4s .6s var(--ease) both;
     }
+
+    @keyframes name-in { from { opacity: 0; letter-spacing: .25em; } }
 
     /* Marquesina */
     .marquee {
