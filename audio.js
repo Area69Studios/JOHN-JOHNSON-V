@@ -36,7 +36,7 @@
   ];
 
   /* Forma (en compases), 48 en total y vuelve al 8:
-     0–7 intro (pads que se abren, luego bajo y arpegio) · 8–15 groove con batería
+     0–7 intro (pads que se abren, luego bajo y arpegio) · 8–15 groove con batería a medio tiempo y 808
      16–31 estribillo con melodía (A y B) · 32–39 respiro (sin batería, eco de la melodía)
      40–47 estribillo final con melodía B doblada y arpegio arriba */
   var LOOP_START = 8, LOOP_END = 48;
@@ -79,7 +79,7 @@
     master = ctx.createGain();
     master.gain.value = c ? .9 : 0;
     warm = ctx.createBiquadFilter(); // quita el brillo digital, como una cinta
-    warm.type = 'lowpass'; warm.frequency.value = 11000; warm.Q.value = .5;
+    warm.type = 'lowpass'; warm.frequency.value = 8500; warm.Q.value = .5;
     comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -16; comp.knee.value = 8; comp.ratio.value = 3; comp.attack.value = .015; comp.release.value = .25;
     master.connect(warm); warm.connect(comp); comp.connect(ctx.destination);
@@ -236,46 +236,64 @@
     lastLead = { f: f, end: t + dur };
   }
 
-  function kick(t) {
+  // Bombo corto y seco: el peso grave lo pone el 808
+  function kick(t, vel) {
     var o = ctx.createOscillator(), g = ctx.createGain();
     o.type = 'sine';
-    o.frequency.setValueAtTime(150, t);
-    o.frequency.exponentialRampToValueAtTime(44, t + .12);
-    g.gain.setValueAtTime(.55, t);
-    g.gain.exponentialRampToValueAtTime(.001, t + .5);
+    o.frequency.setValueAtTime(170, t);
+    o.frequency.exponentialRampToValueAtTime(52, t + .07);
+    g.gain.setValueAtTime(.5 * vel, t);
+    g.gain.exponentialRampToValueAtTime(.001, t + .22);
     o.connect(g); g.connect(master);
-    o.start(t); o.stop(t + .55);
+    o.start(t); o.stop(t + .25);
     var c = noise(), hp = ctx.createBiquadFilter(), cg = ctx.createGain(); // clic de ataque
-    hp.type = 'highpass'; hp.frequency.value = 2500;
-    cg.gain.setValueAtTime(.08, t); cg.gain.exponentialRampToValueAtTime(.001, t + .015);
+    hp.type = 'highpass'; hp.frequency.value = 3000;
+    cg.gain.setValueAtTime(.06 * vel, t); cg.gain.exponentialRampToValueAtTime(.001, t + .012);
     c.connect(hp); hp.connect(cg); cg.connect(master); c.start(t); c.stop(t + .02);
     // el resto de la mezcla se aparta un instante
     duck.gain.cancelScheduledValues(t);
-    duck.gain.setValueAtTime(.45, t);
-    duck.gain.setTargetAtTime(1, t + .03, .12);
+    duck.gain.setValueAtTime(.5, t);
+    duck.gain.setTargetAtTime(1, t + .03, .14);
   }
 
-  function snare(t) { // caja ochentera con palmada y mucha reverb
-    var s = noise(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
-    bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = .7;
-    g.gain.setValueAtTime(.17, t);
-    g.gain.exponentialRampToValueAtTime(.001, t + .3);
-    s.connect(bp); bp.connect(g); g.connect(master);
-    var rs = ctx.createGain(); rs.gain.value = 1.5; g.connect(rs); rs.connect(revSend);
-    s.start(t); s.stop(t + .32);
-    var o = ctx.createOscillator(), og = ctx.createGain();
-    o.type = 'triangle'; o.frequency.setValueAtTime(230, t); o.frequency.exponentialRampToValueAtTime(150, t + .1);
-    og.gain.setValueAtTime(.11, t); og.gain.exponentialRampToValueAtTime(.001, t + .14);
-    o.connect(og); og.connect(master); o.start(t); o.stop(t + .16);
-    // palmada: tres golpes de ruido muy seguidos
-    [0, .011, .023].forEach(function (d, i) {
+  var SAT = new Float32Array(257);
+  for (var si = 0; si < 257; si++) { var sx = si / 128 - 1; SAT[si] = Math.tanh(sx * 2.2) / Math.tanh(2.2); }
+
+  // 808: seno grave afinado a la nota del acorde, con caída de tono al golpear y cola larga
+  function sub808(n, t, len, vel) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    var f = mtof(n);
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f * 2.2, t);
+    o.frequency.exponentialRampToValueAtTime(f, t + .06);
+    var sat = ctx.createWaveShaper(); // un poco de saturación para que se oiga en altavoces pequeños
+    sat.curve = SAT; // curva impar: el silencio sigue siendo silencio (sin corriente continua)
+    g.gain.value = 0;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(.27 * vel, t + .008);
+    g.gain.setTargetAtTime(.17 * vel, t + .05, .35);
+    g.gain.setTargetAtTime(0, t + len - .04, .05);
+    o.connect(sat); sat.connect(g); g.connect(master);
+    o.start(t); o.stop(t + len + .3);
+  }
+
+  // Palmada con chasquido, seca y con algo de sala (nada de caja ochentera)
+  function clap(t, vel) {
+    [0, .009, .019, .03].forEach(function (d, i) {
       var c = noise(), f = ctx.createBiquadFilter(), cg = ctx.createGain();
-      f.type = 'bandpass'; f.frequency.value = 1200; f.Q.value = 1.4;
-      cg.gain.setValueAtTime(.1, t + d);
-      cg.gain.exponentialRampToValueAtTime(.001, t + d + (i === 2 ? .16 : .012));
-      c.connect(f); f.connect(cg); cg.connect(master); cg.connect(revSend);
-      c.start(t + d); c.stop(t + d + .2);
+      f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 1.1;
+      var last = i === 3;
+      cg.gain.setValueAtTime(0, t + d);
+      cg.gain.linearRampToValueAtTime((last ? .13 : .09) * vel, t + d + .001);
+      cg.gain.exponentialRampToValueAtTime(.001, t + d + (last ? .19 : .01));
+      c.connect(f); f.connect(cg); cg.connect(master);
+      if (last) { var rs = ctx.createGain(); rs.gain.value = .55; cg.connect(rs); rs.connect(revSend); }
+      c.start(t + d); c.stop(t + d + .22);
     });
+    var s = noise(), hp = ctx.createBiquadFilter(), sg = ctx.createGain(); // chasquido de dedos
+    hp.type = 'highpass'; hp.frequency.value = 3500;
+    sg.gain.setValueAtTime(.05 * vel, t); sg.gain.exponentialRampToValueAtTime(.001, t + .05);
+    s.connect(hp); hp.connect(sg); sg.connect(master); s.start(t); s.stop(t + .06);
   }
 
   function hat(t, vel, open) {
@@ -299,16 +317,6 @@
     var p = panner(-.4);
     s.connect(bp); bp.connect(g); g.connect(p); p.connect(master);
     s.start(t); s.stop(t + .09);
-  }
-
-  function tom(t, n) {
-    var o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(mtof(n) * 1.5, t);
-    o.frequency.exponentialRampToValueAtTime(mtof(n), t + .08);
-    g.gain.setValueAtTime(.22, t); g.gain.exponentialRampToValueAtTime(.001, t + .35);
-    o.connect(g); g.connect(master); g.connect(revSend);
-    o.start(t); o.stop(t + .4);
   }
 
   // Subida de ruido filtrado que anuncia la siguiente parte
@@ -357,11 +365,9 @@
     if (bar >= 4) {
       if (breath) {
         if (stepInChord === 0) bass(chord.root, t, BAR * 2 - .1, .7);
-      } else if ([0, 3, 8, 10, 14].indexOf(stepInBar) !== -1) {
+      } else if (!drums && [0, 3, 8, 10, 14].indexOf(stepInBar) !== -1) {
         var oct = stepInBar === 14 ? 12 : 0;
         bass(chord.root + oct, t, STEP * (stepInBar === 0 || stepInBar === 8 ? 2.6 : 1.8), stepInBar === 0 ? 1 : .7);
-      } else if (drums && stepInBar === 12 && bar % 2 === 1) {
-        bass(chord.root + 7, t, STEP * 1.5, .55); // nota de paso antes del cambio de acorde
       }
     }
 
@@ -388,17 +394,32 @@
       }
     }
 
-    // Batería
+    // Batería, a medio tiempo como la referencia: bombo + 808 sincopados en un patrón de 2 compases,
+    // palmada en el 2 y el 4, hats marcando las negras con semicorcheas suaves y redobles rápidos
     if (drums) {
-      if (stepInBar === 0 || stepInBar === 10) kick(t);
-      if (stepInBar === 4 || stepInBar === 12) snare(t);
-      if (stepInBar % 2 === 0) hat(t, stepInBar % 4 === 2 ? 1 : .5, false);
-      if (stepInBar === 14 && (chorus || finale)) hat(t, .8, true);
-      if (chorus || finale) shaker(t, stepInBar % 4 === 2 ? 1 : .6);
-      // redoble de toms al final de cada 8 compases
-      if (bar % 8 === 7 && stepInBar >= 12) tom(t, [52, 48, 45, 41][stepInBar - 12]);
-    } else if (breath && stepInBar % 4 === 2) {
-      hat(t, .35, false);
+      var second = bar % 2 === 1;
+      var hits = second ? [0] : [0, 7, 10];
+      var hi = hits.indexOf(stepInBar);
+      if (hi !== -1) {
+        var next = hi + 1 < hits.length ? hits[hi + 1] : (second ? 16 : 16);
+        kick(t, stepInBar === 0 ? 1 : .75);
+        var root = chord.root < 36 ? chord.root + 12 : chord.root; // 808 en la octava 1–2
+        sub808(root, t, (next - stepInBar) * STEP, stepInBar === 0 ? 1 : .85);
+      }
+      if (second && stepInBar === 14 && (chorus || finale)) { // recogida hacia el siguiente acorde
+        sub808((chord.root < 36 ? chord.root + 12 : chord.root) + 7, t, STEP * 2, .7);
+      }
+      if (stepInBar === 4 || stepInBar === 12) clap(t, 1);
+      if (stepInBar % 4 === 0) hat(t, 1, false);
+      else if (stepInBar % 2 === 0) hat(t, .45, false);
+      else if (chorus || finale) hat(t, .18, false);
+      if (second && (chorus || finale) && stepInBar % 4 === 2) hat(t, .5, true);
+      // redoble de hats en tresillos de fusa al final de cada 4 compases
+      if (bar % 4 === 3 && stepInBar === 14) {
+        for (var r = 0; r < 6; r++) hat(t + r * STEP / 3, .35 + r * .1, false);
+      }
+    } else if (breath && stepInBar % 4 === 0) {
+      hat(t, .3, false);
     }
 
     if (stepInBar === 0 && (bar === 7 || bar === 15 || bar === 39)) riser(t, BAR);
