@@ -48,6 +48,7 @@
       --gr: max(20px, env(safe-area-inset-right, 0px));
       --ease: cubic-bezier(.16, 1, .3, 1);
       --mx: 50%; --my: 40%;
+      --px: 0; --py: 0; /* parallax, de -1 a 1 */
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -73,6 +74,7 @@
         radial-gradient(circle at 50% 45%, var(--sol-blanco) 0%, var(--sol) 14%, var(--oxido) 32%, rgba(140, 42, 16, .55) 48%, transparent 66%);
       filter: blur(40px);
       opacity: .9;
+      translate: calc(var(--px) * -26px) calc(var(--py) * -16px);
       animation: breathe 9s ease-in-out infinite alternate, in-orb 2.6s var(--ease) both;
     }
     @keyframes breathe { to { transform: translate(-50%, -52%) scale(1.06); } }
@@ -85,6 +87,7 @@
       border-radius: 50%;
       background: radial-gradient(circle, rgba(79, 209, 217, .16), transparent 62%);
       filter: blur(30px);
+      translate: calc(var(--px) * -50px) calc(var(--py) * -30px);
       animation: drift 16s ease-in-out infinite alternate;
     }
     @keyframes drift { to { transform: translate(-6vmax, 4vmax); } }
@@ -185,6 +188,7 @@
     @keyframes fade { from { opacity: 0; } }
 
     .lockup { position: relative; display: grid; place-items: center; }
+    .v, .name, .pane { will-change: translate; }
     .v {
       font-family: var(--f-display); font-weight: 900;
       font-size: clamp(16rem, 52vh, 34rem);
@@ -194,6 +198,7 @@
       background-size: 100% 160%;
       -webkit-background-clip: text; background-clip: text; color: transparent;
       filter: drop-shadow(0 20px 60px rgba(224, 84, 31, .35));
+      translate: calc(var(--px) * 14px) calc(var(--py) * 10px);
       animation: v-in 1.6s .2s var(--ease) both, heat 6s ease-in-out infinite alternate;
     }
     @keyframes v-in { from { opacity: 0; transform: translateY(12%) scale(.96); filter: blur(14px); } }
@@ -208,12 +213,46 @@
       color: transparent;
       -webkit-text-stroke: 1.5px var(--cal);
       mix-blend-mode: difference;
+      translate: calc(var(--px) * 40px) calc(var(--py) * 26px);
       animation: fade 1.4s .7s ease both;
     }
+
+    /* Paneles de cristal translúcido */
+    .pane {
+      position: absolute; z-index: 2;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(255, 243, 214, .20), rgba(255, 243, 214, .04) 55%, rgba(255, 178, 61, .06));
+      border: 1px solid rgba(255, 243, 214, .26);
+      -webkit-backdrop-filter: blur(16px) saturate(170%);
+              backdrop-filter: blur(16px) saturate(170%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -1px 0 rgba(0, 0, 0, .2), 0 30px 70px rgba(0, 0, 0, .35);
+      overflow: hidden;
+      translate: calc(var(--px) * var(--d) * 1px) calc(var(--py) * var(--d) * .7px);
+      animation: pane-in 1.6s var(--ease) both, float 7s ease-in-out infinite alternate;
+    }
+    .pane::after { /* reflejo que barre el cristal */
+      content: ""; position: absolute; inset: -50%;
+      background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .22) 50%, transparent 60%);
+      animation: sheen 6s ease-in-out infinite;
+    }
+    .p1 { --d: 60; width: min(34vmin, 300px); height: min(22vmin, 190px); left: 50%; top: 50%; margin: 2vmin 0 0 calc(-1 * min(42vmin, 380px)); rotate: -7deg; animation-delay: .6s, 0s; }
+    .p2 { --d: 90; width: min(20vmin, 170px); height: min(26vmin, 220px); left: 50%; top: 50%; margin: calc(-1 * min(30vmin, 270px)) 0 0 min(14vmin, 130px); rotate: 9deg; border-radius: 26px; animation-delay: .8s, -2s; }
+    .p3 { --d: 120; width: min(11vmin, 96px); aspect-ratio: 1; left: 50%; top: 50%; margin: min(16vmin, 140px) 0 0 min(20vmin, 180px); border-radius: 50%; animation-delay: 1s, -4s; }
+    .pane span {
+      position: absolute; left: 14px; bottom: 12px;
+      font-family: var(--f-data); font-size: .62rem; letter-spacing: .18em; text-transform: uppercase;
+      color: rgba(255, 243, 214, .8);
+    }
+    @keyframes pane-in { from { opacity: 0; scale: .85; filter: blur(10px); } }
+    @keyframes float { to { transform: translateY(-14px); } }
+    @keyframes sheen { 0%, 55% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
 
     /* Marquesina */
     .marquee {
       position: relative; min-width: 0;
+      background: rgba(242, 230, 208, .03);
+      -webkit-backdrop-filter: blur(10px);
+              backdrop-filter: blur(10px);
       border-top: 1px solid var(--line);
       overflow: hidden;
       padding-block: clamp(8px, 1.6vh, 16px);
@@ -249,6 +288,9 @@
       .hero { margin-top: -2vh; }
       .v { font-size: clamp(13rem, 72vw, 22rem); }
       .name { font-size: clamp(2.4rem, 13vw, 4rem); }
+      .p1 { margin-left: -46vw; width: 38vw; height: 24vw; }
+      .p2 { margin-left: 16vw; width: 24vw; height: 30vw; }
+      .p3 { margin-left: 22vw; width: 14vw; }
       .foot span:last-child { display: none; }
     }
     @media (max-height: 560px) and (orientation: landscape) {
@@ -297,6 +339,9 @@
       <h1 class="lockup" aria-label="John Johnson V">
         <span class="v" aria-hidden="true">V</span>
         <span class="name" aria-hidden="true">John Johnson</span>
+        <span class="pane p1" aria-hidden="true"><span>Cap. 05</span></span>
+        <span class="pane p2" aria-hidden="true"></span>
+        <span class="pane p3" aria-hidden="true"></span>
       </h1>
     </section>
 
@@ -319,11 +364,49 @@
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var root = document.documentElement;
 
+      // Parallax: ratón en ordenador, inclinación en móvil, y deriva suave si no hay nada
       if (!reduce) {
+        var tx = 0, ty = 0, cx = 0, cy = 0, lastInput = 0, t0 = performance.now();
+        var clamp = function (v) { return Math.max(-1, Math.min(1, v)); };
+
         window.addEventListener('pointermove', function (e) {
+          if (e.pointerType === 'touch') return;
           root.style.setProperty('--mx', e.clientX + 'px');
           root.style.setProperty('--my', e.clientY + 'px');
+          tx = (e.clientX / window.innerWidth) * 2 - 1;
+          ty = (e.clientY / window.innerHeight) * 2 - 1;
+          lastInput = performance.now();
         }, { passive: true });
+
+        function onTilt(e) {
+          if (e.gamma == null) return;
+          tx = clamp(e.gamma / 25);
+          ty = clamp((e.beta - 45) / 25);
+          lastInput = performance.now();
+        }
+        function listenTilt() { window.addEventListener('deviceorientation', onTilt, { passive: true }); }
+        if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          // iPhone: pide permiso al primer toque
+          window.addEventListener('touchend', function ask() {
+            window.removeEventListener('touchend', ask);
+            DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') listenTilt(); }).catch(function () {});
+          });
+        } else if (window.DeviceOrientationEvent) {
+          listenTilt();
+        }
+
+        (function loop(now) {
+          if (now - lastInput > 2500) { // sin interacción: deriva lenta
+            var t = (now - t0) / 1000;
+            tx = Math.sin(t * .35) * .45;
+            ty = Math.cos(t * .27) * .35;
+          }
+          cx += (tx - cx) * .06;
+          cy += (ty - cy) * .06;
+          root.style.setProperty('--px', cx.toFixed(4));
+          root.style.setProperty('--py', cy.toFixed(4));
+          requestAnimationFrame(loop);
+        })(t0);
       }
 
       // Botón magnético
