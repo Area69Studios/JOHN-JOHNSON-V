@@ -175,6 +175,27 @@
     .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sol); box-shadow: 0 0 0 0 rgba(255, 178, 61, .6); animation: ping 2s infinite; }
     @keyframes ping { 70% { box-shadow: 0 0 0 9px rgba(255, 178, 61, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 178, 61, 0); } }
 
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .sound {
+      display: inline-flex; align-items: center; gap: 10px;
+      height: 42px; padding: 0 14px;
+      border-radius: 999px; border: 1px solid var(--line);
+      background: rgba(242, 230, 208, .06); color: var(--cal);
+      font-family: var(--f-data); font-size: .66rem; letter-spacing: .16em; text-transform: uppercase;
+      cursor: pointer;
+      transition: background .3s, border-color .3s;
+    }
+    .sound:hover { background: rgba(242, 230, 208, .12); }
+    .sound:focus-visible { outline: 2px solid var(--sol); outline-offset: 3px; }
+    .eq { display: flex; align-items: flex-end; gap: 2px; height: 12px; }
+    .eq i { width: 2px; height: 3px; background: currentColor; border-radius: 1px; transition: height .3s; }
+    .sound[aria-pressed="true"] { border-color: rgba(255, 178, 61, .5); color: var(--sol); }
+    .sound[aria-pressed="true"] .eq i { animation: eq .9s ease-in-out infinite alternate; }
+    .sound[aria-pressed="true"] .eq i:nth-child(2) { animation-delay: -.3s; }
+    .sound[aria-pressed="true"] .eq i:nth-child(3) { animation-delay: -.6s; }
+    .sound[aria-pressed="true"] .eq i:nth-child(4) { animation-delay: -.15s; }
+    @keyframes eq { from { height: 3px; } to { height: 12px; } }
+
     .btn {
       display: inline-flex; align-items: center; gap: 10px;
       font-family: var(--f-text); font-weight: 500; font-size: .85rem;
@@ -262,7 +283,7 @@
 
 
     @media (max-width: 640px) {
-      .brand span, .nav-mid { display: none; }
+      .brand span, .nav-mid, .sound-label { display: none; }
       .hero { margin-top: -2vh; }
       .v { font-size: clamp(13rem, 72vw, 22rem); }
       .name { font-size: clamp(2.4rem, 13vw, 4rem); }
@@ -293,10 +314,15 @@
         <span>Área 69 Studios</span>
       </a>
       <div class="nav-mid"><span class="dot"></span>En producción</div>
+      <div class="nav-actions">
+      <button class="sound" id="soundBtn" type="button" aria-pressed="false" aria-label="Activar música">
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-label">Música</span>
+      </button>
       <a class="btn" id="sagaBtn" href="https://area69studios.github.io/JOHN-JOHNSON-IV/">
         Ver la saga
         <i><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5"/></svg></i>
       </a>
+      </div>
     </nav>
 
     <section class="hero">
@@ -337,6 +363,18 @@
         });
         btn.addEventListener('pointerleave', function () { btn.style.transform = ''; });
       }
+    })();
+  </script>
+  <script src="audio.js"></script>
+  <script>
+    (function () {
+      var b = document.getElementById('soundBtn');
+      b.addEventListener('click', function () {
+        if (!window.JJMusic) return;
+        var on = window.JJMusic.toggle();
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.setAttribute('aria-label', on ? 'Silenciar música' : 'Activar música');
+      });
     })();
   </script>
 </body>
