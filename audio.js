@@ -1,7 +1,7 @@
 /* JOHN JOHNSON V · Música de fondo original, generada en el navegador (Web Audio).
-   Pieza oscura y cinematográfica a 75 BPM en Si bemol menor: pedal grave, campanas FM, una "voz"
-   sintética con formantes, 808 y batería a medio tiempo. Colores de menor armónico (La natural) y
-   un toque frigio (Do bemol). Composición propia de la web, sin samples ni archivos. */
+   Synth chill y con energía a 75 BPM en Si bemol mayor: acordes de piano eléctrico con rebote,
+   campanas, una melodía pegadiza, 808 a medio tiempo y hats en semicorcheas con swing.
+   Composición propia de la web, sin samples ni archivos. */
 (function () {
   'use strict';
 
@@ -9,40 +9,43 @@
   var BEAT = 60 / BPM;
   var BAR = BEAT * 4;
   var STEP = BEAT / 4; // semicorchea
+  var SWING = STEP * .16; // las semicorcheas pares se retrasan un poco: groove relajado
 
   // Un acorde por compás, en ciclos de 4 (notas MIDI). sub = nota del 808 / bajo
   var PROG_A = [
-    { sub: 34, pad: [58, 61, 65, 68, 72] },   // Sibm9
-    { sub: 34, pad: [58, 61, 65, 68, 71] },   // Sibm con Do bemol (frigio)
-    { sub: 42, pad: [54, 58, 61, 65, 72] },   // Solbmaj7(9)
-    { sub: 41, pad: [57, 60, 63, 65, 66] }    // Fa7(b9): La natural, tensión que vuelve a Sib
+    { sub: 39, pad: [55, 58, 62, 63, 65] },   // Mibmaj9
+    { sub: 38, pad: [57, 60, 62, 65, 69] },   // Rem7
+    { sub: 36, pad: [55, 58, 62, 63, 67] },   // Dom9
+    { sub: 41, pad: [57, 60, 63, 65, 67] }    // Fa9
   ];
   var PROG_B = [
-    { sub: 39, pad: [54, 58, 61, 63, 65] },   // Mibm9
-    { sub: 42, pad: [54, 58, 61, 65, 68] },   // Solbmaj7
-    { sub: 44, pad: [56, 60, 63, 68, 70] },   // Lab(add9)
-    { sub: 41, pad: [57, 60, 63, 65, 66] }    // Fa7(b9)
+    { sub: 43, pad: [57, 58, 62, 65, 70] },   // Solm9
+    { sub: 39, pad: [55, 58, 62, 63, 67] },   // Mibmaj7
+    { sub: 38, pad: [57, 58, 62, 65, 69] },   // Sibmaj7/Re
+    { sub: 41, pad: [57, 60, 62, 65, 69] }    // Fa6
   ];
-  // Campanas: corcheas sobre las notas del acorde (una octava arriba)
-  var BELL = [4, 2, 0, 1, 2, 4, 3, 1];
+  // Campanas: [paso, índice de nota del acorde] en un ritmo sincopado
+  var BELL = [[0, 4], [3, 2], [6, 3], [8, 1], [10, 4], [11, 2], [14, 3]];
+  // Piano eléctrico: golpes de acorde con rebote
+  var KEYS = [[0, 1], [3, .6], [6, .8], [10, .7], [14, .5]];
 
-  // "Voz": [paso dentro del compás, nota, duración en pasos], un compás por acorde
-  var VOX_A = [
-    [[0, 77, 6], [6, 78, 2], [8, 77, 8]],
-    [[0, 73, 4], [4, 72, 4], [8, 70, 8]],
-    [[0, 70, 4], [4, 72, 4], [8, 73, 6], [14, 72, 2]],
-    [[0, 69, 8], [8, 72, 4], [12, 69, 4]]
+  // Melodía: [paso dentro del compás, nota, duración en pasos], un compás por acorde
+  var MEL_A = [
+    [[0, 74, 2], [2, 77, 2], [4, 79, 3], [7, 77, 1], [8, 74, 2], [10, 72, 2], [12, 74, 4]],
+    [[2, 72, 2], [4, 74, 2], [6, 77, 4], [10, 74, 2], [12, 69, 4]],
+    [[0, 70, 2], [2, 72, 2], [4, 74, 3], [7, 75, 1], [8, 74, 2], [10, 72, 2], [12, 67, 4]],
+    [[0, 69, 2], [2, 72, 2], [4, 77, 4], [8, 79, 2], [10, 77, 2], [12, 75, 2], [14, 74, 2]]
   ];
-  var VOX_B = [
-    [[0, 82, 6], [6, 80, 2], [8, 78, 8]],
-    [[0, 77, 4], [4, 78, 4], [8, 80, 8]],
-    [[0, 84, 6], [6, 82, 2], [8, 80, 8]],
-    [[0, 81, 6], [6, 78, 2], [8, 77, 4], [12, 75, 4]]
+  var MEL_B = [
+    [[0, 82, 3], [3, 81, 1], [4, 79, 2], [6, 77, 2], [8, 74, 4], [12, 77, 2], [14, 79, 2]],
+    [[0, 79, 2], [2, 82, 2], [4, 84, 3], [7, 82, 1], [8, 79, 4], [12, 77, 4]],
+    [[0, 77, 2], [2, 81, 2], [4, 82, 4], [8, 86, 3], [11, 84, 1], [12, 82, 4]],
+    [[0, 81, 2], [2, 79, 2], [4, 77, 2], [6, 74, 2], [8, 77, 3], [11, 79, 1], [12, 81, 4]]
   ];
 
   /* Forma (en compases), 48 en total y vuelve al 8:
-     0–7 intro (pedal, pads y campanas) · 8–15 entra la batería y el 808
-     16–23 tema A con la voz · 24–31 tema B, más arriba · 32–39 respiro sin batería
+     0–7 intro (pads, piano y campanas) · 8–15 entra la batería y el 808
+     16–23 tema A con la melodía · 24–31 tema B, más arriba · 32–39 respiro sin batería
      40–47 final con todo y campanas una octava arriba */
   var LOOP_START = 8, LOOP_END = 48;
 
@@ -177,6 +180,70 @@
     o.start(t); o2.start(t); o.stop(t + dur + .7); o2.stop(t + dur + .7);
   }
 
+  // Piano eléctrico (FM 1:1, como un Rhodes) para los golpes de acorde
+  function keys(notes, t, vel) {
+    notes.slice(1).forEach(function (n, i) {
+      var f = mtof(n);
+      var car = ctx.createOscillator(), mod = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain();
+      car.type = 'sine'; mod.type = 'sine';
+      car.frequency.value = f; mod.frequency.value = f;
+      mg.gain.setValueAtTime(f * 1.4, t);
+      mg.gain.exponentialRampToValueAtTime(f * .08 + 1, t + .5);
+      mod.connect(mg); mg.connect(car.frequency);
+      g.gain.value = 0;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(.028 * vel, t + .006);
+      g.gain.setTargetAtTime(.012 * vel, t + .03, .15);
+      g.gain.setTargetAtTime(0, t + STEP * 2.2, .06);
+      var p = panner((i - 1.5) * .25);
+      car.connect(g); g.connect(p); p.connect(duck); g.connect(revSend);
+      car.start(t); mod.start(t); car.stop(t + STEP * 2.2 + .4); mod.stop(t + STEP * 2.2 + .4);
+    });
+  }
+
+  // Melodía principal: dos sierras + pulso, ligado entre notas, vibrato que entra tarde
+  function lead(n, t, len, vel, octaveUp) {
+    var dur = len * STEP;
+    var f = mtof(n);
+    var out = ctx.createGain();
+    out.gain.setValueAtTime(0, t);
+    out.gain.linearRampToValueAtTime(.06 * vel, t + .02);
+    out.gain.setTargetAtTime(.045 * vel, t + .08, .3);
+    out.gain.setTargetAtTime(0, t + dur - .02, .09);
+
+    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2;
+    lp.frequency.setValueAtTime(900, t);
+    lp.frequency.linearRampToValueAtTime(3000, t + .03);
+    lp.frequency.setTargetAtTime(2000, t + .05, .25);
+
+    var vib = ctx.createOscillator(); vib.frequency.value = 5.2;
+    var vibAmt = ctx.createGain();
+    vibAmt.gain.setValueAtTime(0, t);
+    vibAmt.gain.setValueAtTime(0, t + Math.min(.35, dur * .4));
+    vibAmt.gain.linearRampToValueAtTime(14, t + Math.min(.9, dur * .9));
+    vib.connect(vibAmt);
+
+    var voices = [['sawtooth', -6, .5], ['sawtooth', 6, .5], ['square', 0, .25]];
+    if (octaveUp) voices.push(['triangle', 1200, .3]);
+    voices.forEach(function (v) {
+      var o = ctx.createOscillator(); o.type = v[0];
+      // ligado: arranca desde la nota anterior y se desliza
+      var from = lastVox && t - lastVox.end < .05 ? lastVox.f : f;
+      o.frequency.setValueAtTime(from, t);
+      o.frequency.setTargetAtTime(f, t, .025);
+      o.detune.value = v[1];
+      vibAmt.connect(o.detune); wow.connect(o.detune);
+      var g = ctx.createGain(); g.gain.value = v[2];
+      o.connect(g); g.connect(lp);
+      o.start(t); o.stop(t + dur + .6);
+    });
+    vib.start(t); vib.stop(t + dur + .6);
+    lp.connect(out);
+    out.connect(master); out.connect(delaySend); out.connect(revSend);
+    lastVox = { f: f, end: t + dur };
+  }
+
+  // Bombo corto y seco: el peso grave lo pone el 808
   // Campana FM (tipo piano eléctrico / caja de música), con eco y sala
   function bell(n, t, vel, bright) {
     var f = mtof(n);
@@ -342,62 +409,87 @@
     var ci = bar % 4;
     var chord = (useB ? PROG_B : PROG_A)[ci];
     var drums = groove || themeA || themeB || finale;
+    var i;
 
     if (stepInBar === 0) {
-      var bright = intro ? .55 + bar * .06 : breath ? .7 : finale ? 1.25 : 1;
+      var bright = intro ? .6 + bar * .06 : breath ? .75 : finale ? 1.3 : 1.1;
       pad(chord.pad, t, BAR, bright);
       if (bar === 8 || bar === 16 || bar === 40) swell(t);
-      if (intro || breath) drone(chord.sub + 12, t, BAR, intro && bar < 2 ? .6 : 1);
+      if (intro || breath) drone(chord.sub + 12, t, BAR, intro && bar < 2 ? .5 : .8);
+    }
+
+    // Piano eléctrico con rebote
+    if (bar >= 2) {
+      for (i = 0; i < KEYS.length; i++) {
+        if (KEYS[i][0] !== stepInBar) continue;
+        if ((intro || breath) && i > 1) continue; // en las partes tranquilas, solo los primeros golpes
+        keys(chord.pad, t, KEYS[i][1]);
+      }
     }
 
     // Campanas
-    if (bar >= 4 && stepInBar % 2 === 0) {
-      var k = stepInBar / 2;
-      if (bar >= 6 || k % 2 === 0) {
-        var up = finale ? 24 : 12;
-        bell(chord.pad[BELL[k]] + up, t, k % 4 === 0 ? 1 : .65, breath ? .5 : intro ? .7 : 1);
+    if (bar >= 4) {
+      for (i = 0; i < BELL.length; i++) {
+        if (BELL[i][0] !== stepInBar) continue;
+        if (intro && bar < 6 && i % 2) continue;
+        bell(chord.pad[BELL[i][1]] + (finale ? 24 : 12), t, i === 0 ? 1 : .6, breath ? .5 : intro ? .7 : 1);
       }
     }
 
-    // Voz
+    // Melodía
     if (themeA || themeB || finale || breath) {
-      var phrase = (useB ? VOX_B : VOX_A)[ci];
-      for (var i = 0; i < phrase.length; i++) {
+      var phrase = (useB ? MEL_B : MEL_A)[ci];
+      for (i = 0; i < phrase.length; i++) {
         if (phrase[i][0] !== stepInBar) continue;
-        if (breath) { if (phrase[i][2] >= 8) vox(phrase[i][1] - 12, t, phrase[i][2], .6, true); }
-        else vox(phrase[i][1], t, phrase[i][2], 1, false);
+        if (breath) { if (phrase[i][2] >= 4) vox(phrase[i][1] - 12, t, phrase[i][2], .55, true); }
+        else lead(phrase[i][1], t, phrase[i][2], 1, finale);
       }
     }
 
-    // Batería a medio tiempo: bombo + 808 en un patrón de 2 compases, palmada en 2 y 4, hats en negras
+    // Batería a medio tiempo con energía: bombo + 808 sincopados, palmada en 2 y 4,
+    // hats en semicorcheas con swing y acentos, shaker y redobles rápidos
     if (drums) {
       var second = bar % 2 === 1;
-      var hits = second ? [0] : [0, 7, 10];
+      var hits = second ? [0, 14] : [0, 7, 10];
+      if (groove && second) hits = [0];
       var hi = hits.indexOf(stepInBar);
       if (hi !== -1) {
         var next = hi + 1 < hits.length ? hits[hi + 1] : 16;
         kick(t, stepInBar === 0 ? 1 : .75);
         sub808(chord.sub, t, (next - stepInBar) * STEP, stepInBar === 0 ? 1 : .85);
       }
-      if (second && stepInBar === 14 && !groove) sub808(chord.sub + 12, t, STEP * 2, .6); // recogida
       if (stepInBar === 4 || stepInBar === 12) clap(t, 1);
+      if (!second && stepInBar === 15 && !groove) clap(t, .35); // palmada fantasma
       if (stepInBar % 4 === 0) hat(t, 1, false);
-      else if (stepInBar % 2 === 0) hat(t, .45, false);
-      else if (!groove) hat(t, .16, false);
-      if (second && finale && stepInBar % 4 === 2) hat(t, .5, true);
+      else if (stepInBar % 2 === 0) hat(t, .6, false);
+      else hat(t, groove ? .22 : .32, false);
+      if (stepInBar % 4 === 2 && !groove) shaker(t, 1);
+      if (second && (themeB || finale) && stepInBar === 10) hat(t, .5, true);
       if (bar % 4 === 3 && stepInBar === 14) {
         for (var r = 0; r < 6; r++) hat(t + r * STEP / 3, .35 + r * .1, false);
       }
-    } else if (breath && stepInBar % 4 === 0) {
-      hat(t, .28, false);
+    } else if (breath && stepInBar % 2 === 0) {
+      hat(t, stepInBar % 4 === 0 ? .3 : .15, false);
     }
 
     if (stepInBar === 0 && (bar === 7 || bar === 15 || bar === 39)) riser(t, BAR);
   }
 
+  function shaker(t, vel) {
+    var s = noise(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    bp.type = 'bandpass'; bp.frequency.value = 9000; bp.Q.value = 1;
+    g.gain.value = 0;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(.016 * vel, t + .02);
+    g.gain.exponentialRampToValueAtTime(.001, t + .08);
+    var p = panner(-.4);
+    s.connect(bp); bp.connect(g); g.connect(p); p.connect(master);
+    s.start(t); s.stop(t + .1);
+  }
+
   function tick() {
     while (nextTime < ctx.currentTime + .15) {
-      schedule(nextTime, step);
+      schedule(nextTime + (step % 2 ? SWING : 0), step);
       nextTime += STEP;
       step++;
       if (step >= 16 * LOOP_END) step = 16 * LOOP_START;
@@ -489,7 +581,7 @@
       var saved = [ctx, master, comp, warm, duck, padBus, reverb, revSend, delay, delaySend, wow, lastVox];
       var off = new OfflineAudioContext(2, Math.ceil((rate || 44100) * seconds), rate || 44100);
       build(off); lastVox = null;
-      for (var s = 0, t = .05; t < seconds; s++, t += STEP) schedule(t, s);
+      for (var s = 0, t = .05; t < seconds; s++, t += STEP) schedule(t + (s % 2 ? SWING : 0), s);
       var p = off.startRendering();
       ctx = saved[0]; master = saved[1]; comp = saved[2]; warm = saved[3]; duck = saved[4]; padBus = saved[5];
       reverb = saved[6]; revSend = saved[7]; delay = saved[8]; delaySend = saved[9]; wow = saved[10]; lastVox = saved[11];
