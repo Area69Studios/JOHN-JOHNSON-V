@@ -231,7 +231,7 @@
     /* con el personaje en primer plano, el título se centra en el hueco de la derecha */
     @media (min-width: 1100px) and (min-aspect-ratio: 16/10) {
       .hero { padding-left: calc(109.6vh - 6vw); }
-      .lockup .name { font-size: min(7.2rem, calc((106vw - 109.6vh) / 7.2)); }
+      .lockup .name { font-size: min(8.2rem, calc((106vw - 109.6vh) / 6.5)); }
       .hero-char { height: 122vh; bottom: -36vh; }
     }
     .kicker {
@@ -242,7 +242,7 @@
     }
     @keyframes fade { from { opacity: 0; } }
 
-    .lockup { position: relative; display: grid; place-items: center; }
+    .lockup { position: relative; display: grid; place-items: center; --px: 0; --py: 0; --sy: 0; }
     .v {
       font-family: var(--f-display); font-weight: 900;
       font-size: clamp(16rem, 52vh, 34rem);
@@ -261,14 +261,39 @@
       position: absolute; left: 50%; top: 50%;
       transform: translate(-50%, -50%);
       font-family: var(--f-display); font-weight: 900; text-transform: uppercase;
-      font-size: clamp(2.8rem, 9.5vw, 7.8rem);
+      font-size: clamp(3rem, 10.5vw, 8.6rem);
       line-height: .9; letter-spacing: .035em; white-space: nowrap;
-      /* letras de cristal: contorno nítido y relleno translúcido que deja ver la V */
-      color: rgba(255, 243, 214, .18);
-      -webkit-text-stroke: 2.4px rgba(255, 246, 228, .95);
-      text-shadow: 0 0 24px rgba(255, 178, 61, .25);
+      /* letras de cristal: relleno translúcido con reflejo arriba, contorno nítido y la V viéndose a través */
+      color: transparent;
+      background: linear-gradient(180deg, rgba(255, 255, 255, .42) 0%, rgba(255, 243, 214, .12) 46%, rgba(255, 243, 214, .06) 54%, rgba(255, 178, 61, .22) 100%);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-stroke: 2.2px rgba(255, 246, 228, .95);
+      /* parallax: el título flota por delante de la V */
+      translate: calc(var(--px) * 26px) calc(var(--py) * 16px - var(--sy) * 70px);
+      transition: translate .9s var(--ease);
       animation: name-in 1.4s .6s var(--ease) both;
     }
+    .name::before, .name::after {
+      content: attr(data-text);
+      position: absolute; inset: 0; pointer-events: none;
+      -webkit-text-stroke: 0;
+    }
+    .name::before { /* halo cálido detrás del cristal, en una capa más profunda */
+      z-index: -1;
+      color: rgba(255, 178, 61, .55);
+      filter: blur(18px);
+      opacity: .55;
+      translate: calc(var(--px) * -14px) calc(var(--py) * -10px + 6px);
+      transition: translate .9s var(--ease);
+    }
+    .name::after { /* reflejo que recorre las letras */
+      background: linear-gradient(100deg, transparent 42%, rgba(255, 255, 255, .85) 50%, transparent 58%) no-repeat;
+      background-size: 250% 100%; background-position: 140% 0;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: sheen 7s 2.4s ease-in-out infinite;
+    }
+    @keyframes sheen { 0% { background-position: 140% 0; } 35%, 100% { background-position: -40% 0; } }
+    .v { translate: calc(var(--px) * -12px) calc(var(--py) * -8px + var(--sy) * 110px); transition: translate .9s var(--ease); }
 
     @keyframes name-in { from { opacity: 0; letter-spacing: .25em; } }
 
@@ -459,11 +484,11 @@
       .brand span, .nav-mid, .sound-label { display: none; }
       .hero { margin-top: -2vh; }
       .v { font-size: clamp(13rem, 72vw, 22rem); }
-      .name { font-size: clamp(2.4rem, 13vw, 4rem); }
+      .name { font-size: clamp(2.6rem, 14vw, 4.5rem); -webkit-text-stroke-width: 1.8px; }
     }
     @media (max-height: 560px) and (orientation: landscape) {
       .v { font-size: 62vh; }
-      .name { font-size: 12vh; }
+      .name { font-size: 13vh; }
       .kicker { display: none; }
     }
 
@@ -573,7 +598,7 @@
       <p class="kicker">Capítulo 05</p>
       <h1 class="lockup" aria-label="John Johnson V">
         <span class="v" aria-hidden="true">V</span>
-        <span class="name" aria-hidden="true">John Johnson</span>
+        <span class="name" aria-hidden="true" data-text="John Johnson">John Johnson</span>
       </h1>
     </section>
 
@@ -664,9 +689,21 @@
       var root = document.documentElement;
 
       if (!reduce) {
+        var lockup = document.querySelector('.lockup');
         window.addEventListener('pointermove', function (e) {
           root.style.setProperty('--mx', e.clientX + 'px');
           root.style.setProperty('--my', e.clientY + 'px');
+          // parallax del título: cada capa se mueve distinto según el ratón
+          lockup.style.setProperty('--px', (e.clientX / innerWidth - .5).toFixed(3));
+          lockup.style.setProperty('--py', (e.clientY / innerHeight - .5).toFixed(3));
+        }, { passive: true });
+        var ticking = false;
+        window.addEventListener('scroll', function () { // y al hacer scroll, la V y el nombre se separan
+          if (ticking) return; ticking = true;
+          requestAnimationFrame(function () {
+            lockup.style.setProperty('--sy', Math.min(1.5, scrollY / innerHeight).toFixed(3));
+            ticking = false;
+          });
         }, { passive: true });
       }
 
