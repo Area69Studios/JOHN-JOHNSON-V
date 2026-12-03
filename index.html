@@ -263,6 +263,7 @@
       font-family: var(--f-display); font-weight: 900; text-transform: uppercase;
       font-size: clamp(3rem, 10.5vw, 8.6rem);
       line-height: .9; letter-spacing: .035em; white-space: nowrap;
+      text-indent: .035em; /* compensa el espacio que deja el tracking tras la última letra: centrado exacto */
       /* letras de cristal: relleno translúcido con reflejo arriba, contorno nítido y la V viéndose a través */
       color: transparent;
       background: linear-gradient(180deg, rgba(255, 255, 255, .42) 0%, rgba(255, 243, 214, .12) 46%, rgba(255, 243, 214, .06) 54%, rgba(255, 178, 61, .22) 100%);
@@ -839,6 +840,7 @@
       if (!reduce) {
         var lockup = document.querySelector('.lockup'), sagaEl = document.getElementById('saga');
         var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+        var fine = window.matchMedia('(hover: hover) and (pointer: fine)'); // solo con ratón
         function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
         function frame() {
           raf = 0;
@@ -856,6 +858,7 @@
         window.addEventListener('pointermove', function (e) {
           root.style.setProperty('--mx', e.clientX + 'px');
           root.style.setProperty('--my', e.clientY + 'px');
+          if (e.pointerType !== 'mouse' || !fine.matches) return; // en móvil, tocar la pantalla no debe descentrar el título
           tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5;
           kick();
         }, { passive: true });
@@ -891,7 +894,7 @@
       });
     })();
   </script>
-  <script src="audio.js?v=11"></script>
+  <script src="audio.js?v=12"></script>
   <script>
     (function () {
       var b = document.getElementById('soundBtn');
