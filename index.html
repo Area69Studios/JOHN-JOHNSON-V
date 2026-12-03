@@ -80,7 +80,7 @@
     .photo::after { /* oscurece arriba y abajo para que se lea el texto */
       content: ""; position: absolute; inset: 0; z-index: 2;
       background:
-        linear-gradient(180deg, var(--bg) 0%, rgba(13, 9, 7, .35) 30%, rgba(13, 9, 7, .15) 55%, rgba(13, 9, 7, .7) 82%, var(--bg) 100%),
+        linear-gradient(180deg, var(--bg) 0%, rgba(13, 9, 7, .35) 30%, rgba(13, 9, 7, .15) 55%, rgba(13, 9, 7, .35) 85%, rgba(13, 9, 7, .85) 100%),
         radial-gradient(120% 80% at 50% 50%, transparent 40%, rgba(13, 9, 7, .7) 100%);
     }
     @keyframes photo-in { from { opacity: 0; } }
@@ -125,9 +125,9 @@
     }
     .horizon::after { /* el suelo, más oscuro, tapa la mitad del sol */
       content: ""; position: absolute; left: 0; right: 0; top: 1px; height: 40vh;
-      background: linear-gradient(180deg, rgba(13, 9, 7, .78), var(--bg) 70%);
-      -webkit-backdrop-filter: blur(18px);
-              backdrop-filter: blur(18px);
+      background: linear-gradient(180deg, rgba(13, 9, 7, .25), rgba(13, 9, 7, .6) 75%, var(--bg));
+      -webkit-backdrop-filter: blur(3px);
+              backdrop-filter: blur(3px);
     }
     @keyframes grow { from { transform: scaleX(0); } }
 
@@ -240,22 +240,21 @@
       position: relative; min-width: 0;
       border-top: 1px solid var(--line);
       overflow: hidden;
-      padding-block: clamp(8px, 1.6vh, 16px);
+      padding-block: 12px;
       -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
               mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
       animation: fade 1.2s 1.3s ease both;
     }
-    .track { display: flex; width: max-content; animation: scroll 38s linear infinite; }
+    .track { display: flex; width: max-content; animation: scroll 60s linear infinite; }
     .track span {
-      font-family: var(--f-display); font-weight: 500; text-transform: uppercase;
-      font-size: clamp(2.2rem, 7vw, 5.4rem); line-height: 1;
-      letter-spacing: .04em; white-space: nowrap;
-      color: var(--cal);
-      padding-right: .6em;
-      display: inline-flex; align-items: center; gap: .6em;
+      font-family: var(--f-data); font-weight: 400; text-transform: uppercase;
+      font-size: .72rem; line-height: 1;
+      letter-spacing: .42em; white-space: nowrap;
+      color: var(--cal-dim);
+      padding-right: 2.2em;
+      display: inline-flex; align-items: center; gap: 2.2em;
     }
-    .track span:nth-child(even) { color: transparent; -webkit-text-stroke: 1px rgba(242, 230, 208, .5); }
-    .track span::after { content: "✦"; font-size: .32em; color: var(--sol); -webkit-text-stroke: 0; }
+        .track span::after { content: "✦"; font-size: .9em; letter-spacing: 0; color: var(--sol); }
     @keyframes scroll { to { transform: translateX(-50%); } }
 
     .foot {
@@ -276,7 +275,6 @@
       .v { font-size: 62vh; }
       .name { font-size: 12vh; }
       .kicker { display: none; }
-      .track span { font-size: 9vh; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -317,8 +315,7 @@
     <div>
       <div class="marquee" aria-label="Próximamente">
         <div class="track" aria-hidden="true">
-          <span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span>
-          <span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span>
+          <span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span><span>Próximamente</span>
         </div>
       </div>
       <footer class="foot">
