@@ -285,6 +285,126 @@
     @keyframes scroll { to { transform: translateX(-50%); } }
 
 
+
+    /* ---------- Saga ---------- */
+    .saga {
+      position: fixed; inset: 0; z-index: 20;
+      display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr);
+      gap: clamp(14px, 3vh, 28px);
+      padding-top: max(20px, env(safe-area-inset-top, 0px));
+      padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+      background: rgba(13, 9, 7, .62);
+      -webkit-backdrop-filter: blur(26px) saturate(140%);
+              backdrop-filter: blur(26px) saturate(140%);
+      opacity: 0; visibility: hidden;
+      transition: opacity .5s var(--ease), visibility 0s .5s;
+    }
+    .saga.open { opacity: 1; visibility: visible; transition: opacity .5s var(--ease); }
+    .saga-head {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+      padding-inline: var(--gl) var(--gr);
+    }
+    .saga-head p { font-family: var(--f-data); font-size: .7rem; letter-spacing: .3em; text-transform: uppercase; color: var(--cal-dim); margin-bottom: 6px; }
+    .saga-head h2 {
+      font-family: var(--f-display); font-weight: 900; text-transform: uppercase;
+      font-size: clamp(2.6rem, 7vw, 5.5rem); line-height: .85; letter-spacing: .02em;
+      color: rgba(255, 243, 214, .14);
+      -webkit-text-stroke: 2px rgba(255, 246, 228, .95);
+    }
+    .saga-head h2 em { font-style: normal; color: var(--sol); -webkit-text-stroke: 0; }
+    .close {
+      flex: none; width: 46px; height: 46px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: rgba(242, 230, 208, .08); border: 1px solid var(--line); color: var(--cal);
+      cursor: pointer; transition: background .3s, transform .5s var(--ease);
+    }
+    .close:hover { background: rgba(242, 230, 208, .16); transform: rotate(90deg); }
+    .close:focus-visible, .cap:focus-visible { outline: 2px solid var(--sol); outline-offset: 4px; }
+    .close svg { width: 16px; height: 16px; }
+
+    .caps {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+      width: 100%; max-width: min(1500px, calc((100vh - 230px) * 1.9));
+      justify-self: center;
+      padding-inline: var(--gl) var(--gr);
+      min-height: 0; align-content: center;
+    }
+    .cap {
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      aspect-ratio: 16 / 9; width: 100%;
+      border-radius: 22px;
+      border: 1px solid rgba(242, 230, 208, .16);
+      background: #1b120c;
+      color: var(--cal); text-decoration: none;
+      isolation: isolate;
+      transform: translateY(24px); opacity: 0;
+      transition: transform .9s var(--ease), opacity .9s var(--ease), border-color .4s;
+    }
+    .saga.open .cap { transform: none; opacity: 1; }
+    .saga.open .cap:nth-child(2) { transition-delay: .06s; }
+    .saga.open .cap:nth-child(3) { transition-delay: .12s; }
+    .saga.open .cap:nth-child(4) { transition-delay: .18s; }
+    .saga.open .cap:nth-child(5) { transition-delay: .24s; }
+    .cap img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2;
+      filter: saturate(.55) contrast(1.05) brightness(.8);
+      transform: scale(1.02);
+      transition: transform 1.2s var(--ease), filter .6s;
+    }
+    .cap::before { /* degradado para leer el texto */
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      background: linear-gradient(180deg, rgba(13, 9, 7, .1) 0%, rgba(13, 9, 7, 0) 35%, rgba(13, 9, 7, .85) 100%);
+    }
+    a.cap:hover { border-color: rgba(255, 178, 61, .6); }
+    a.cap:hover img { transform: scale(1.09); filter: saturate(1.05) contrast(1.05) brightness(.9); }
+    .cap-num {
+      position: absolute; top: 14px; left: 18px;
+      font-family: var(--f-display); font-weight: 900; font-size: clamp(3rem, 6vw, 5rem); line-height: 1;
+      color: transparent; -webkit-text-stroke: 1.6px rgba(255, 246, 228, .9);
+    }
+    .cap-yt {
+      position: absolute; top: 16px; right: 16px;
+      display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(242, 230, 208, .12); border: 1px solid rgba(242, 230, 208, .25);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      transition: background .3s, transform .5s var(--ease);
+    }
+    .cap-yt svg { width: 14px; height: 14px; }
+    a.cap:hover .cap-yt { background: var(--sol); color: #1a0f06; transform: rotate(-45deg); }
+    .cap-body { padding: 18px; display: grid; gap: 6px; }
+    .cap-type { font-family: var(--f-data); font-size: .64rem; letter-spacing: .22em; text-transform: uppercase; color: var(--sol); }
+    .cap-title { font-family: var(--f-display); font-weight: 900; text-transform: uppercase; font-size: clamp(1.4rem, 2vw, 1.9rem); line-height: .95; }
+    .cap-meta { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-family: var(--f-data); font-size: .68rem; letter-spacing: .1em; color: var(--cal-dim); }
+    .cap-meta b {
+      font-weight: 400; color: var(--cal);
+      padding: 4px 9px; border-radius: 999px;
+      background: rgba(242, 230, 208, .1); border: 1px solid rgba(242, 230, 208, .18);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    }
+    .cap:nth-child(4) { grid-column: span 2; aspect-ratio: auto; }
+    .cap.next { border-style: dashed; border-color: rgba(255, 178, 61, .45); background:
+      radial-gradient(circle at 50% 38%, rgba(255, 178, 61, .45), rgba(224, 84, 31, .18) 40%, transparent 70%), #160d08; }
+    .cap.next .cap-num { -webkit-text-stroke: 0; background: linear-gradient(180deg, var(--sol-blanco), var(--sol) 45%, var(--oxido)); -webkit-background-clip: text; background-clip: text; }
+    .cap.next .cap-meta b { color: var(--sol); border-color: rgba(255, 178, 61, .4); }
+
+    .saga-foot {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding-inline: var(--gl) var(--gr);
+      font-family: var(--f-data); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--cal-dim);
+    }
+    .saga-foot a { color: var(--cal); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+    .saga-foot a:hover { color: var(--sol); border-color: var(--sol); }
+    .saga-foot b { color: var(--cal); font-weight: 400; }
+
+    @media (max-width: 900px) {
+      .saga { overflow-y: auto; grid-template-rows: auto auto auto; }
+      .caps { grid-template-columns: minmax(0, 1fr); max-width: none; }
+      .cap, .cap:nth-child(4) { grid-column: auto; aspect-ratio: auto; min-height: 230px; }
+      .cap.next { min-height: 170px; }
+      .cap-num { font-size: 2.8rem; }
+    }
+
     @media (max-width: 640px) {
       .brand span, .nav-mid, .sound-label { display: none; }
       .hero { margin-top: -2vh; }
@@ -312,7 +432,7 @@
 
   <main class="ui">
     <nav class="nav" aria-label="Principal">
-      <a class="brand" href="https://area69studios.github.io/JOHN-JOHNSON-IV/" aria-label="Área 69 Studios">
+      <a class="brand" href="./" aria-label="Área 69 Studios, inicio">
         <img src="img/a69.png" alt="" width="300" height="409">
         <span>Área 69 Studios</span>
       </a>
@@ -321,8 +441,8 @@
       <button class="sound" id="soundBtn" type="button" aria-pressed="false" aria-label="Activar música">
         <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-label">Música</span>
       </button>
-      <a class="btn" id="sagaBtn" href="https://area69studios.github.io/JOHN-JOHNSON-IV/">
-        Ver la saga
+      <a class="btn" id="sagaBtn" href="#saga" aria-controls="saga">
+        Saga
         <i><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5"/></svg></i>
       </a>
       </div>
@@ -344,6 +464,72 @@
       </div>
     </div>
   </main>
+
+  <section class="saga" id="saga" aria-label="La saga" aria-hidden="true">
+    <header class="saga-head">
+      <div>
+        <p>Área 69 Studios · 2024 – 2026</p>
+        <h2>La saga <em>I–V</em></h2>
+      </div>
+      <button class="close" id="sagaClose" type="button" aria-label="Cerrar la saga">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg>
+      </button>
+    </header>
+    <div class="caps">
+        <a class="cap" href="https://youtu.be/kE6sGM5buLs" target="_blank" rel="noopener" aria-label="Ver John Johnson 1, el documental, en YouTube">
+          <img src="img/cap1.webp" alt="" loading="lazy">
+          <span class="cap-num" aria-hidden="true">I</span>
+          <span class="cap-yt" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></span>
+          <span class="cap-body">
+            <span class="cap-type">Capítulo 1 · El Documental</span>
+            <span class="cap-title">John Johnson 1</span>
+            <span class="cap-meta"><b>8:44</b>YouTube</span>
+          </span>
+        </a>
+        <a class="cap" href="https://www.youtube.com/watch?v=knUqyG9GDU4" target="_blank" rel="noopener" aria-label="Ver John Johnson 2, el documental, en YouTube">
+          <img src="img/cap2.webp" alt="" loading="lazy">
+          <span class="cap-num" aria-hidden="true">II</span>
+          <span class="cap-yt" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></span>
+          <span class="cap-body">
+            <span class="cap-type">Capítulo 2 · El Documental</span>
+            <span class="cap-title">John Johnson 2</span>
+            <span class="cap-meta"><b>11:52</b>YouTube</span>
+          </span>
+        </a>
+        <a class="cap" href="https://www.youtube.com/watch?v=rvQgZ6pyjV0" target="_blank" rel="noopener" aria-label="Ver John Johnson 3, la película, en YouTube">
+          <img src="img/cap3.webp" alt="" loading="lazy">
+          <span class="cap-num" aria-hidden="true">III</span>
+          <span class="cap-yt" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></span>
+          <span class="cap-body">
+            <span class="cap-type">Capítulo 3 · La Película</span>
+            <span class="cap-title">John Johnson 3</span>
+            <span class="cap-meta"><b>26:25</b>YouTube</span>
+          </span>
+        </a>
+        <a class="cap" href="https://youtu.be/4auuwvGpFg4" target="_blank" rel="noopener" aria-label="Ver John Johnson 4, la película, en YouTube">
+          <img src="img/cap4.webp" alt="" loading="lazy">
+          <span class="cap-num" aria-hidden="true">IV</span>
+          <span class="cap-yt" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></span>
+          <span class="cap-body">
+            <span class="cap-type">Capítulo 4 · La Película</span>
+            <span class="cap-title">John Johnson 4</span>
+            <span class="cap-meta"><b>48:00</b>YouTube</span>
+          </span>
+        </a>
+        <div class="cap next">
+          <span class="cap-num" aria-hidden="true">V</span>
+          <span class="cap-body">
+            <span class="cap-type">Capítulo 5</span>
+            <span class="cap-title">John Johnson 5</span>
+            <span class="cap-meta"><b>Próximamente</b></span>
+          </span>
+        </div>
+    </div>
+    <footer class="saga-foot">
+      <span><b>4 capítulos</b> · 95:01 de saga</span>
+      <a href="https://area69studios.github.io/JOHN-JOHNSON-IV/">Web del capítulo 4 ↗</a>
+    </footer>
+  </section>
 
   <script>
     (function () {
@@ -378,6 +564,34 @@
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
         b.setAttribute('aria-label', on ? 'Silenciar música' : 'Activar música');
       });
+    })();
+  </script>
+  <script>
+    (function () {
+      var panel = document.getElementById('saga');
+      var openBtn = document.getElementById('sagaBtn');
+      var closeBtn = document.getElementById('sagaClose');
+      var main = document.querySelector('main');
+      function setOpen(open) {
+        panel.classList.toggle('open', open);
+        panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+        if ('inert' in main) main.inert = open;
+        if (open) setTimeout(function () { closeBtn.focus(); }, 50);
+      }
+      function sync() { setOpen(location.hash === '#saga'); }
+      openBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (location.hash !== '#saga') location.hash = 'saga'; else setOpen(true);
+      });
+      closeBtn.addEventListener('click', function () {
+        history.pushState('', document.title, location.pathname + location.search);
+        setOpen(false); openBtn.focus();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && panel.classList.contains('open')) closeBtn.click();
+      });
+      window.addEventListener('hashchange', sync);
+      sync();
     })();
   </script>
 </body>
