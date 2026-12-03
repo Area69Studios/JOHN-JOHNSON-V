@@ -252,10 +252,10 @@
       font-family: var(--f-display); font-weight: 900; text-transform: uppercase;
       font-size: clamp(2.8rem, 9.5vw, 7.8rem);
       line-height: .9; letter-spacing: .035em; white-space: nowrap;
-      /* cromo cálido: brillo arriba, línea de horizonte en el centro */
-      background: linear-gradient(180deg, #fffdf6 0%, var(--cal) 46%, #b89a74 50%, #f6ead4 56%, #fff3d6 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-      filter: drop-shadow(0 2px 0 rgba(90, 30, 8, .55)) drop-shadow(0 12px 28px rgba(13, 9, 7, .55));
+      /* letras de cristal: contorno nítido y relleno translúcido que deja ver la V */
+      color: rgba(255, 243, 214, .18);
+      -webkit-text-stroke: 2.4px rgba(255, 246, 228, .95);
+      text-shadow: 0 0 24px rgba(255, 178, 61, .25);
       animation: name-in 1.4s .6s var(--ease) both;
     }
 
