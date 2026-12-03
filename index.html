@@ -374,7 +374,7 @@
 
 
     /* ---------- Al deslizar: la portada se despide (--p va de 0 a 1 en la primera pantalla) ---------- */
-    .bg, .hero, .ui-foot { --p: 0; } .saga-head h2 { --q: 0; }
+    .bg, .hero, .ui-foot { --p: 0; }
     .kicker { opacity: calc(1 - var(--p) * 2.5); }
     .v-move { opacity: calc(1 - var(--p) * 1.4); }
     .scrolled .v-move { filter: blur(calc(var(--p) * 10px)); } /* el desenfoque solo existe mientras se desliza */
@@ -526,6 +526,17 @@
     .pv-txt > * { transition: opacity 1s var(--ease), transform 1.1s var(--ease); }
     .pv-txt > :nth-child(2) { transition-delay: .08s; } .pv-txt > :nth-child(3) { transition-delay: .16s; }
     .js .pv:not(.in) .pv-txt > * { opacity: 0; transform: translateY(26px); }
+    .pv-shot { text-decoration: none; }
+    .pv-v { display: grid; place-items: center; background: radial-gradient(circle at 50% 70%, rgba(255, 178, 61, .35), rgba(224, 84, 31, .14) 40%, transparent 70%), #140c08; }
+    .pv-v::after { background: none; }
+    .pv-vbig {
+      font-family: var(--f-display); font-weight: 900; line-height: .8; font-size: clamp(8rem, 16vw, 14rem); padding-top: .08em;
+      background: linear-gradient(180deg, var(--sol-blanco), var(--sol) 40%, var(--oxido) 75%, var(--brasa));
+      -webkit-background-clip: text; background-clip: text; color: transparent; transition: transform 1.2s var(--ease);
+    }
+    .pv-v:hover .pv-vbig { transform: scale(1.05); }
+    .pv-next .pv-dot { border-style: dashed; }
+    .pv-next.in .pv-dot { background: var(--oxido); border-color: var(--sol); }
     @media (max-width: 760px) {
       .prev-line { left: 6px; }
       .pv { grid-template-columns: minmax(0, 1fr); row-gap: 18px; padding-left: 30px; }
@@ -744,158 +755,7 @@
       .bs-rec { top: 26px; left: 28px; font-size: .58rem; }
     }
 
-    /* ---------- Saga: fila de capítulos al hacer scroll ---------- */
-    .saga {
-      position: relative; z-index: 3;
-      background: var(--bg);
-      padding-top: clamp(56px, 11vh, 120px);
-      padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
-      min-height: 100vh; min-height: 100svh;
-      display: flex; flex-direction: column; justify-content: center;
-    }
-    .saga::before { /* la portada se funde con la sección */
-      content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 2px); /* solapa 2px: sin rendija entre la portada y la Saga */
-      height: 30vh; pointer-events: none;
-      /* degradado suavizado (sin línea visible donde acaba) */
-      background: linear-gradient(180deg, rgba(13, 9, 7, 0) 0%, rgba(13, 9, 7, .19) 25%, rgba(13, 9, 7, .5) 50%, rgba(13, 9, 7, .81) 75%, rgba(13, 9, 7, .96) 90%, var(--bg) 100%);
-    }
-    .saga-head {
-      text-align: center;
-      padding-inline: var(--gl) var(--gr);
-      margin-bottom: clamp(22px, 4.5vh, 40px);
-    }
-    .saga-head p { font-family: var(--f-data); font-size: .7rem; letter-spacing: .3em; text-transform: uppercase; color: var(--cal-dim); margin-bottom: 10px;
-      transition: opacity 1s var(--ease), letter-spacing 1.4s var(--ease); }
-    .js .saga:not(.in) .saga-head p { opacity: 0; letter-spacing: .9em; }
-    .saga-mask { /* el título sube desde detrás de una línea; con holgura para no recortar la parte de arriba de las letras */
-      display: block; overflow: hidden; font-size: clamp(3rem, 9vw, 8rem);
-      padding: .3em 0 .12em; margin: -.3em 0 -.12em;
-    }
-    .saga-head h2 {
-      font-family: var(--f-display); font-weight: 900; text-transform: uppercase;
-      font-size: clamp(3rem, 9vw, 8rem); line-height: .82; letter-spacing: .02em;
-      /* se va rellenando de izquierda a derecha según bajas */
-      color: transparent;
-      background: linear-gradient(90deg, rgba(255, 243, 214, .9) calc(var(--q) * 100% - 8%), rgba(255, 243, 214, .14) calc(var(--q) * 100% + 8%));
-      -webkit-background-clip: text; background-clip: text;
-      -webkit-text-stroke: 2px rgba(255, 246, 228, .95);
-      transition: transform 1.3s .1s var(--ease);
-    }
-    .js .saga:not(.in) .saga-head h2 { transform: translateY(140%); }
-    .saga-head h2 em {
-      font-style: normal; -webkit-text-stroke: 0;
-      background: linear-gradient(180deg, var(--sol-blanco), var(--sol) 45%, var(--oxido));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .arrows { display: flex; justify-content: center; gap: 10px; margin-top: clamp(18px, 3.5vh, 30px); transition: opacity 1s .7s var(--ease), transform 1s .7s var(--ease); }
-    .js .saga:not(.in) .arrows, .js .saga:not(.in) .saga-foot { opacity: 0; transform: translateY(20px); }
-    .arrow {
-      width: 48px; height: 48px; border-radius: 50%;
-      display: grid; place-items: center;
-      background: rgba(242, 230, 208, .06); border: 1px solid var(--line); color: var(--cal);
-      cursor: pointer; transition: background .3s, color .3s, opacity .3s, border-color .3s;
-    }
-    .arrow:hover:not(:disabled) { background: var(--cal); color: #1a0f06; border-color: var(--cal); }
-    .arrow:disabled { opacity: .3; cursor: default; }
-    .arrow:focus-visible, .cap:focus-visible { outline: 2px solid var(--sol); outline-offset: 4px; }
-    .arrow svg { width: 14px; height: 14px; }
-
-    .caps {
-      --gap: clamp(12px, 1.4vw, 20px);
-      display: flex; gap: var(--gap);
-      overflow-x: auto; overscroll-behavior-x: contain;
-      scroll-snap-type: x mandatory;
-      padding: 4px var(--gr) 8px var(--gl);
-      scroll-padding-inline: var(--gl);
-      scrollbar-width: none;
-    }
-    .caps::-webkit-scrollbar { display: none; }
-    .cap {
-      /* tres tarjetas exactas por pantalla, con el mismo margen a cada lado */
-      position: relative; overflow: hidden; flex: 0 0 calc((100% - 2 * var(--gap)) / 3);
-      scroll-snap-align: start;
-      display: flex; flex-direction: column; justify-content: flex-end;
-      aspect-ratio: 16 / 9;
-      border-radius: 22px;
-      border: 1px solid rgba(242, 230, 208, .16);
-      background: #1b120c;
-      color: var(--cal); text-decoration: none;
-      isolation: isolate;
-      transition: transform 1.2s var(--ease), opacity 1s var(--ease), clip-path 1.3s var(--ease), border-color .4s;
-      transition-delay: calc(.25s + var(--i, 0) * .1s);
-      clip-path: inset(0 round 22px);
-    }
-    .js .saga:not(.in) .cap { transform: translateY(80px) scale(.94); opacity: 0; clip-path: inset(30% 0 0 0 round 22px); }
-    .cap:nth-child(2) { --i: 1; } .cap:nth-child(3) { --i: 2; } .cap:nth-child(4) { --i: 3; } .cap:nth-child(5) { --i: 4; }
-    .js .saga:not(.in) .cap img { transform: scale(1.3); }
-    .js .saga:not(.in) .cap-num { transform: translateY(-30%); opacity: 0; }
-    .cap-num { transition: transform 1.2s var(--ease), opacity 1s var(--ease); transition-delay: calc(.45s + var(--i, 0) * .1s); }
-    .saga.settled .cap, .saga.settled .cap-num { transition-delay: 0s; } /* tras la entrada, el hover responde al instante */
-    .cap img {
-      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2;
-      filter: saturate(.55) contrast(1.05) brightness(.8);
-      transform: scale(1.02);
-      transition: transform 1.6s var(--ease), filter .6s;
-    }
-    .cap::before { /* degradado para leer el texto */
-      content: ""; position: absolute; inset: 0; z-index: -1;
-      background: linear-gradient(180deg, rgba(13, 9, 7, .1) 0%, rgba(13, 9, 7, 0) 35%, rgba(13, 9, 7, .85) 100%);
-    }
-    a.cap:hover { border-color: rgba(255, 178, 61, .6); }
-    a.cap:hover img { transform: scale(1.09); filter: saturate(1.05) contrast(1.05) brightness(.9); }
-    .cap-num {
-      position: absolute; top: 14px; left: 18px;
-      font-family: var(--f-display); font-weight: 900; font-size: clamp(3rem, 5.5vw, 5rem); line-height: 1;
-      color: transparent; -webkit-text-stroke: 1.6px rgba(255, 246, 228, .9);
-    }
-    .cap-yt {
-      position: absolute; top: 16px; right: 16px;
-      display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
-      background: rgba(242, 230, 208, .12); border: 1px solid rgba(242, 230, 208, .25);
-      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-      transition: background .3s, transform .5s var(--ease);
-    }
-    .cap-yt svg { width: 14px; height: 14px; }
-    a.cap:hover .cap-yt { background: var(--sol); color: #1a0f06; transform: rotate(-45deg); }
-    .cap-body { padding: 18px 20px; display: grid; gap: 6px; }
-    .cap-type { font-family: var(--f-data); font-size: .64rem; letter-spacing: .22em; text-transform: uppercase; color: var(--sol); }
-    .cap-title { font-family: var(--f-display); font-weight: 900; text-transform: uppercase; font-size: clamp(1.5rem, 2.2vw, 2.2rem); line-height: .95; }
-    .cap-meta { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-family: var(--f-data); font-size: .68rem; letter-spacing: .1em; color: var(--cal-dim); }
-    .cap-meta b {
-      font-weight: 400; color: var(--cal);
-      padding: 4px 9px; border-radius: 999px;
-      background: rgba(242, 230, 208, .1); border: 1px solid rgba(242, 230, 208, .18);
-      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-    }
-    .cap.next { border-style: dashed; border-color: rgba(255, 178, 61, .45); background:
-      radial-gradient(circle at 50% 38%, rgba(255, 178, 61, .45), rgba(224, 84, 31, .18) 40%, transparent 70%), #160d08; }
-    .cap.next .cap-num { -webkit-text-stroke: 0; background: linear-gradient(180deg, var(--sol-blanco), var(--sol) 45%, var(--oxido)); -webkit-background-clip: text; background-clip: text; }
-    .cap.next .cap-meta b { color: var(--sol); border-color: rgba(255, 178, 61, .4); }
-
-    .saga-foot { /* tres columnas: el enlace del centro queda centrado de verdad */
-      display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px 20px;
-      margin: clamp(24px, 5vh, 48px) var(--gr) 0 var(--gl);
-      padding-top: 18px; border-top: 1px solid var(--line);
-      transition: opacity 1s .85s var(--ease), transform 1s .85s var(--ease);
-      font-family: var(--f-data); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--cal-dim);
-    }
-    .saga-foot > :first-child { justify-self: start; }
-    .saga-foot > :last-child { justify-self: end; }
-    .saga-foot a { color: var(--cal); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
-    .saga-foot a:hover { color: var(--sol); border-color: var(--sol); }
-    .saga-foot b { color: var(--cal); font-weight: 400; }
-
-    @media (max-width: 1100px) {
-      .cap { flex-basis: calc((100% - var(--gap)) / 2); }
-    }
-    @media (max-width: 640px) {
-      .cap { flex-basis: 84vw; aspect-ratio: 4 / 3; }
-      .cap-num { font-size: 2.8rem; }
-      .arrows { display: none; }
-      .saga-foot { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
-      .saga-foot > :first-child, .saga-foot > :last-child { justify-self: center; }
-    }
-
+    /* ---------- Portada en pantallas pequeñas ---------- */
     @media (max-width: 900px) {
       .hero-char { height: min(70vh, 640px); bottom: -16vh; left: -8vw; }
       .crew-b { height: min(40vh, 460px); bottom: -6vh; left: 40vw; }
@@ -1078,7 +938,7 @@
       <button class="sound" id="soundBtn" data-music-toggle type="button" aria-pressed="false" aria-label="Activar música">
         <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-label">Música</span>
       </button>
-      <a class="btn" id="sagaBtn" href="#saga">
+      <a class="btn" id="sagaBtn" href="#previamente">
         Saga
         <i><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5"/></svg></i>
       </a>
@@ -1149,7 +1009,7 @@
     </header>
     <div class="prev-wrap">
       <span class="prev-line" aria-hidden="true"><i></i></span>
-      <ol class="prev-list"><li class="pv"><a class="pv-shot" href="https://youtu.be/kE6sGM5buLs" target="_blank" rel="noopener" aria-label="Ver John Johnson 1 en YouTube"><img src="img/cap1.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">I</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 8:44</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 1 · El Documental</p><h3>John Johnson 1</h3><p class="pv-sum">En San Dennis, Tomás encontró a Johnson. Iba a ser una entrevista más. Johnson hablaba lo justo, midiendo cada palabra. Había cosas que no pensaba contar.</p></div></li><li class="pv"><a class="pv-shot" href="https://www.youtube.com/watch?v=knUqyG9GDU4" target="_blank" rel="noopener" aria-label="Ver John Johnson 2 en YouTube"><img src="img/cap2.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">II</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 11:52</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 2 · El Documental</p><h3>John Johnson 2</h3><p class="pv-sum">Siguieron viéndose. La conversación dejó de ser trabajo. El divorcio apareció entre frases cortas. Algo se había roto antes de todo lo demás. Pero aún no era el momento de entenderlo.</p></div></li><li class="pv"><a class="pv-shot" href="https://www.youtube.com/watch?v=rvQgZ6pyjV0" target="_blank" rel="noopener" aria-label="Ver John Johnson 3 en YouTube"><img src="img/cap3.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">III</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 26:25</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 3 · La Película</p><h3>John Johnson 3</h3><p class="pv-sum">Apareció Emilio. El plan era rápido. Un banco, entrar y salir. Durante un momento, parecía que funcionaba. Luego llegaron los Muslacos. Y Johnson desapareció.</p></div></li><li class="pv"><a class="pv-shot" href="https://youtu.be/4auuwvGpFg4" target="_blank" rel="noopener" aria-label="Ver John Johnson 4 en YouTube"><img src="img/cap4.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">IV</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 48:00</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 4 · La Película</p><h3>John Johnson 4</h3><p class="pv-sum">Johnson fue abandonado en el mar. Llegó a una isla sin nombre. Algo en él desapareció. Cuando Tomás y Emilio parten a buscarlo, los Muslacos van detrás. Lo que encuentran no es un rescate.</p></div></li></ol>
+      <ol class="prev-list"><li class="pv"><a class="pv-shot" href="https://youtu.be/kE6sGM5buLs" target="_blank" rel="noopener" aria-label="Ver John Johnson 1 en YouTube"><img src="img/cap1.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">I</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 8:44</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 1 · El Documental</p><h3>John Johnson 1</h3><p class="pv-sum">En San Dennis, Tomás encontró a Johnson. Iba a ser una entrevista más. Johnson hablaba lo justo, midiendo cada palabra. Había cosas que no pensaba contar.</p></div></li><li class="pv"><a class="pv-shot" href="https://www.youtube.com/watch?v=knUqyG9GDU4" target="_blank" rel="noopener" aria-label="Ver John Johnson 2 en YouTube"><img src="img/cap2.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">II</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 11:52</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 2 · El Documental</p><h3>John Johnson 2</h3><p class="pv-sum">Siguieron viéndose. La conversación dejó de ser trabajo. El divorcio apareció entre frases cortas. Algo se había roto antes de todo lo demás. Pero aún no era el momento de entenderlo.</p></div></li><li class="pv"><a class="pv-shot" href="https://www.youtube.com/watch?v=rvQgZ6pyjV0" target="_blank" rel="noopener" aria-label="Ver John Johnson 3 en YouTube"><img src="img/cap3.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">III</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 26:25</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 3 · La Película</p><h3>John Johnson 3</h3><p class="pv-sum">Apareció Emilio. El plan era rápido. Un banco, entrar y salir. Durante un momento, parecía que funcionaba. Luego llegaron los Muslacos. Y Johnson desapareció.</p></div></li><li class="pv"><a class="pv-shot" href="https://youtu.be/4auuwvGpFg4" target="_blank" rel="noopener" aria-label="Ver John Johnson 4 en YouTube"><img src="img/cap4.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">IV</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 48:00</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 4 · La Película</p><h3>John Johnson 4</h3><p class="pv-sum">Johnson fue abandonado en el mar. Llegó a una isla sin nombre. Algo en él desapareció. Cuando Tomás y Emilio parten a buscarlo, los Muslacos van detrás. Lo que encuentran no es un rescate.</p></div></li><li class="pv pv-next"><a class="pv-shot pv-v" href="#sinopsis" aria-label="Leer la sinopsis del capítulo 5"><span class="pv-vbig" aria-hidden="true">V</span><span class="pv-play">Próximamente</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 5 · Drift</p><h3>John Johnson 5</h3><p class="pv-sum">Costa Sur se mete en carreras clandestinas, apuestas ilegales y un golpe a los Krüger. Lo que viene ahora todavía no se ha contado.</p></div></li></ol>
     </div>
   </section>
 
@@ -1169,75 +1029,6 @@
     </div>
   </section>
 
-  <section class="saga" id="saga" aria-labelledby="sagaTitle">
-    <header class="saga-head">
-      <p>Área 69 Studios · 2024 – 2026</p>
-      <div class="saga-mask"><h2 id="sagaTitle">La saga <em>I–V</em></h2></div>
-    </header>
-    <div class="caps" id="caps">
-        <a class="cap" href="https://youtu.be/kE6sGM5buLs" target="_blank" rel="noopener" aria-label="Ver John Johnson 1, el documental, en YouTube">
-          <img src="img/cap1.webp" alt="" loading="lazy">
-          <span class="cap-num" aria-hidden="true">I</span>
-          <span class="cap-yt" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></span>
-          <span class="cap-body">
-            <span class="cap-type">Capítulo 1 · El Documental</span>
-            <span class="cap-title">John Johnson 1</span>
-            <span class="cap-meta"><b>8:44</b>YouTube</span>
-          </span>
-        </a>
-        <a class="cap" href="https://www.youtube.com/watch?v=knUqyG9GDU4" target="_blank" rel="noopener" aria-label="Ver John Johnson 2, el documental, en YouTube">
-          <img src="img/cap2.webp" alt="" loading="lazy">
-          <span class="cap-num" aria-hidden="true">II</span>
-          <span class="cap-yt" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></span>
-          <span class="cap-body">
-            <span class="cap-type">Capítulo 2 · El Documental</span>
-            <span class="cap-title">John Johnson 2</span>
-            <span class="cap-meta"><b>11:52</b>YouTube</span>
-          </span>
-        </a>
-        <a class="cap" href="https://www.youtube.com/watch?v=rvQgZ6pyjV0" target="_blank" rel="noopener" aria-label="Ver John Johnson 3, la película, en YouTube">
-          <img src="img/cap3.webp" alt="" loading="lazy">
-          <span class="cap-num" aria-hidden="true">III</span>
-          <span class="cap-yt" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></span>
-          <span class="cap-body">
-            <span class="cap-type">Capítulo 3 · La Película</span>
-            <span class="cap-title">John Johnson 3</span>
-            <span class="cap-meta"><b>26:25</b>YouTube</span>
-          </span>
-        </a>
-        <a class="cap" href="https://youtu.be/4auuwvGpFg4" target="_blank" rel="noopener" aria-label="Ver John Johnson 4, la película, en YouTube">
-          <img src="img/cap4.webp" alt="" loading="lazy">
-          <span class="cap-num" aria-hidden="true">IV</span>
-          <span class="cap-yt" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></span>
-          <span class="cap-body">
-            <span class="cap-type">Capítulo 4 · La Película</span>
-            <span class="cap-title">John Johnson 4</span>
-            <span class="cap-meta"><b>48:00</b>YouTube</span>
-          </span>
-        </a>
-        <div class="cap next">
-          <span class="cap-num" aria-hidden="true">V</span>
-          <span class="cap-body">
-            <span class="cap-type">Capítulo 5</span>
-            <span class="cap-title">John Johnson 5</span>
-            <span class="cap-meta"><b>Próximamente</b></span>
-          </span>
-        </div>
-    </div>
-    <div class="arrows">
-      <button class="arrow" id="capsPrev" type="button" aria-label="Capítulos anteriores">
-        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 7H2M6 3 2 7l4 4"/></svg>
-      </button>
-      <button class="arrow" id="capsNext" type="button" aria-label="Capítulos siguientes">
-        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg>
-      </button>
-    </div>
-    <footer class="saga-foot">
-      <span><b>4 capítulos</b> · 95:01 de saga · El 5, próximamente</span>
-      <a href="https://area69studios.github.io/JOHN-JOHNSON-IV/">Web del capítulo 4 ↗</a>
-      <span>© 2026 Área 69 Studios</span>
-    </footer>
-  </section>
   </main>
 
   <script>
@@ -1246,9 +1037,9 @@
       var root = document.documentElement;
 
       if (!reduce) {
-        var lockup = document.querySelector('.lockup'), sagaEl = document.getElementById('saga');
+        var lockup = document.querySelector('.lockup');
         var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, lastP = '', lastQ = '', isPast = false, isSc = false;
-        var pEls = document.querySelectorAll('.bg, .hero, .ui-foot'), sagaH2 = document.querySelector('.saga-head h2');
+        var pEls = document.querySelectorAll('.bg, .hero, .ui-foot');
         var spot = document.querySelector('.spot'), sx = 0, sy = 0, spotRaf = 0;
         var sinoEl = document.getElementById('sinopsis'), drift = document.querySelector('.sino-drift-move'), lastS = '';
         var fine = window.matchMedia('(hover: hover) and (pointer: fine)'); // solo con ratón
@@ -1262,12 +1053,10 @@
             lockup.style.setProperty('--px', cx.toFixed(4));
             lockup.style.setProperty('--py', cy.toFixed(4));
           }
-          // progreso del scroll: la portada se va (--p) y el título de la Saga se rellena (--q)
+          // progreso del scroll: la portada se va (--p)
           var h = innerHeight, y = scrollY;
           var pv = Math.min(1.2, y / h).toFixed(3);
           if (pv !== lastP) { lastP = pv; for (var i = 0; i < pEls.length; i++) pEls[i].style.setProperty('--p', pv); }
-          var qv = clamp((h - (sagaEl.offsetTop - y)) / (h * .8)).toFixed(3);
-          if (qv !== lastQ) { lastQ = qv; sagaH2.style.setProperty('--q', qv); }
           var past = y >= sinoEl.offsetTop - 2; // la Sinopsis ya cubre toda la pantalla
           var sv = clamp((y + h - sinoEl.offsetTop) / (h + sinoEl.offsetHeight)).toFixed(3);
           if (sv !== lastS) { lastS = sv; drift.style.setProperty('--s', sv); }
@@ -1428,10 +1217,6 @@
   </script>
   <script>
     (function () {
-      var saga = document.getElementById('saga');
-      var caps = document.getElementById('caps');
-      var prev = document.getElementById('capsPrev');
-      var next = document.getElementById('capsNext');
       var nav = document.querySelector('.nav');
 
       // La sinopsis entra al llegar a ella
@@ -1442,30 +1227,7 @@
         }, { threshold: .25 }).observe(sino);
       } else sino.classList.add('in');
 
-      // Las tarjetas entran al llegar a la sección
-      if ('IntersectionObserver' in window) {
-        new IntersectionObserver(function (es, o) {
-          es.forEach(function (e) { if (e.isIntersecting) { saga.classList.add('in'); o.disconnect(); setTimeout(function () { saga.classList.add('settled'); }, 2400); } });
-        }, { threshold: .2 }).observe(saga);
-      } else saga.classList.add('in', 'settled');
-
-      // Flechas: avanzan una tarjeta
-      function step(dir) {
-        var card = caps.querySelector('.cap');
-        var gap = parseFloat(getComputedStyle(caps).columnGap) || 16;
-        caps.scrollBy({ left: dir * (card.getBoundingClientRect().width + gap), behavior: 'smooth' });
-      }
-      function update() {
-        prev.disabled = caps.scrollLeft < 4;
-        next.disabled = caps.scrollLeft + caps.clientWidth >= caps.scrollWidth - 4;
-      }
-      prev.addEventListener('click', function () { step(-1); });
-      next.addEventListener('click', function () { step(1); });
-      caps.addEventListener('scroll', update, { passive: true });
-      window.addEventListener('resize', update);
-      update();
-
-      // La barra se oscurece un poco al bajar, para leerse sobre la Saga
+      // La barra se oscurece un poco al bajar, para leerse sobre las secciones
       function solid() { nav.classList.toggle('solid', window.scrollY > window.innerHeight * .5); }
       window.addEventListener('scroll', solid, { passive: true });
       solid();
