@@ -374,7 +374,10 @@
     .saga-head p { font-family: var(--f-data); font-size: .7rem; letter-spacing: .3em; text-transform: uppercase; color: var(--cal-dim); margin-bottom: 10px;
       transition: opacity 1s var(--ease), letter-spacing 1.4s var(--ease); }
     .js .saga:not(.in) .saga-head p { opacity: 0; letter-spacing: .9em; }
-    .saga-mask { display: block; overflow: hidden; padding: .06em 0 .04em; } /* el título sube desde detrás de una línea */
+    .saga-mask { /* el título sube desde detrás de una línea; con holgura para no recortar la parte de arriba de las letras */
+      display: block; overflow: hidden; font-size: clamp(3rem, 9vw, 8rem);
+      padding: .3em 0 .12em; margin: -.3em 0 -.12em;
+    }
     .saga-head h2 {
       font-family: var(--f-display); font-weight: 900; text-transform: uppercase;
       font-size: clamp(3rem, 9vw, 8rem); line-height: .82; letter-spacing: .02em;
@@ -385,7 +388,7 @@
       -webkit-text-stroke: 2px rgba(255, 246, 228, .95);
       transition: transform 1.3s .1s var(--ease);
     }
-    .js .saga:not(.in) .saga-head h2 { transform: translateY(105%); }
+    .js .saga:not(.in) .saga-head h2 { transform: translateY(140%); }
     .saga-head h2 em {
       font-style: normal; -webkit-text-stroke: 0;
       background: linear-gradient(180deg, var(--sol-blanco), var(--sol) 45%, var(--oxido));
@@ -653,7 +656,7 @@
     <div class="orb-2"></div>
     <div class="orb"></div>
     <div class="spot"></div>
-    <img class="hero-char" src="img/johnson.webp?v=3" alt="John Johnson con sombrero de paja y bandana roja" width="1150" height="1246" fetchpriority="high">
+    <img class="hero-char" src="img/johnson.webp?v=4" alt="John Johnson con sombrero de paja y bandana roja" width="1150" height="1246" fetchpriority="high">
     <div class="grain"></div>
   </div>
 
