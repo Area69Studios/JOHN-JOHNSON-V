@@ -64,13 +64,14 @@
     .bg { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
 
     /* Foto: columna de humo sobre los olivares, virada a los tonos de la web */
-    .photo { position: absolute; inset: 0; animation: photo-in 3s ease both; }
+    /* la foto ya no hace zoom lento: cualquier movimiento a pantalla completa obliga a recomponer todo el fondo
+       (con el virado mix-blend-mode y el cristal de la barra y del título) en cada fotograma */
+    .photo { position: absolute; inset: 0; isolation: isolate; animation: photo-in 3s ease both; }
     .photo img {
       position: absolute; inset: 0; width: 100%; height: 100%;
       object-fit: cover;
       object-position: 50% 60%;
       /* el filtro de siempre (blanco y negro, contraste 1.25, brillo .85) va ya aplicado en la imagen: no se recalcula en cada fotograma */
-      animation: kenburns 30s ease-in-out infinite alternate;
     }
     .photo::before { /* virado a fuego: negro → óxido → sol */
       content: ""; position: absolute; inset: 0; z-index: 1;
@@ -84,7 +85,6 @@
         radial-gradient(130% 90% at 50% 45%, transparent 55%, rgba(13, 9, 7, .55) 100%);
     }
     @keyframes photo-in { from { opacity: 0; } }
-    @keyframes kenburns { to { transform: scale(1.08) translateY(-1.5%); } }
 
     .orb {
       position: absolute;
@@ -94,12 +94,12 @@
       transform: translate(-50%, -50%);
       background:
         radial-gradient(circle calc(min(80vmax, 1100px) * .743) at 50% 46.15%, #ffd999 0%, #ffc66b 7%, var(--sol) 15%, var(--oxido) 32%, rgba(140, 42, 16, .55) 48%, rgba(140, 42, 16, .2) 57%, transparent 66%);
-      will-change: transform;
       opacity: .75;
       mix-blend-mode: screen;
-      animation: breathe 9s ease-in-out infinite alternate, in-orb 2.6s var(--ease) both;
+      z-index: 3; /* dentro de .photo, por encima del virado y de las sombras */
+      /* quieto y dentro de la capa de la foto: su fusión (screen) se pinta una vez y no se recompone en cada fotograma */
+      animation: in-orb 2.6s var(--ease) both;
     }
-    @keyframes breathe { to { transform: translate(-50%, -52%) scale(1.06); } }
     @keyframes in-orb { from { opacity: 0; top: 75%; } }
 
     .orb-2 {
@@ -109,9 +109,8 @@
       border-radius: 50%;
       background: radial-gradient(circle, rgba(79, 209, 217, .16), transparent 64%);
       will-change: transform;
-      animation: drift 16s ease-in-out infinite alternate;
+      /* quieto: moverse obligaba a recalcular el cristal de la barra y del título en cada fotograma */
     }
-    @keyframes drift { to { transform: translate(-6vmax, 4vmax); } }
 
     .spot { /* luz que sigue al cursor: un círculo que se desplaza, sin repintar la pantalla */
       position: absolute; left: 0; top: 0; width: 1200px; height: 1200px; margin: -600px 0 0 -600px;
@@ -125,7 +124,7 @@
       position: absolute; inset: -6%;
       opacity: .08; will-change: transform;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-      animation: grain 1s steps(6) infinite;
+      /* grano fijo: el parpadeo obligaba a recalcular el cristal de la barra y del título 6 veces por segundo */
     }
     @keyframes grain {
       0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); }
@@ -172,8 +171,8 @@
       border-radius: 999px;
       background: rgba(242, 230, 208, .05);
       border: 1px solid var(--line);
-      -webkit-backdrop-filter: blur(20px) saturate(150%);
-              backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+              backdrop-filter: blur(14px) saturate(150%);
       transition: background .5s;
       animation: down 1.2s .8s var(--ease) both;
     }
@@ -186,7 +185,7 @@
     .dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--sol); }
     .dot::after { /* onda con transform y opacidad: no obliga a repintar la barra */
       content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(255, 178, 61, .6);
-      animation: ping 2s infinite;
+      animation: ping 2s 2s 6; /* late unas cuantas veces y para: dentro de la barra de cristal, cada fotograma la volvía a desenfocar */
     }
     @keyframes ping { 70%, 100% { transform: scale(3.6); opacity: 0; } }
 
@@ -317,9 +316,9 @@
       position: absolute; top: -20%; bottom: -20%; left: 0; width: 16%;
       background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .42), rgba(255, 255, 255, 0));
       transform: translateX(-130%) skewX(-18deg);
-      animation: jj-sheen 7s 2.6s ease-in-out infinite;
+      animation: jj-sheen 12s 2.6s ease-in-out infinite; /* pasa de vez en cuando; mientras pasa, el cristal se recalcula */
     }
-    @keyframes jj-sheen { 0% { transform: translateX(-130%) skewX(-18deg); } 40%, 100% { transform: translateX(720%) skewX(-18deg); } }
+    @keyframes jj-sheen { 0% { transform: translateX(-130%) skewX(-18deg); } 24%, 100% { transform: translateX(720%) skewX(-18deg); } }
     @keyframes name-in { from { scale: 1.07; } }
     @keyframes name-fade { from { opacity: 0; } }
     .v-move { /* al bajar, la V se aleja hacia arriba y crece un poco: nunca te sigue.
@@ -344,7 +343,7 @@
     .cue i::after {
       content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 45%;
       background: var(--sol);
-      animation: cue 1.8s var(--ease) infinite;
+      animation: cue 1.8s 2s var(--ease) 6 backwards; /* avisa unas cuantas veces y se queda quieta */
     }
     @keyframes cue { from { transform: translateY(-100%); } to { transform: translateY(240%); } }
     .cue:hover { color: var(--cal); }
@@ -357,11 +356,10 @@
       overflow: hidden;
       padding-top: 10px;
       padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
-      -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-              mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+      /* sin máscara de fundido: con el texto moviéndose debajo, la máscara se recalculaba en cada fotograma */
       animation: fade 1.2s 1.3s ease both;
     }
-    .track { display: flex; width: max-content; animation: scroll 60s linear infinite; }
+    .track { display: flex; width: max-content; } /* quieta: al desplazarse obligaba a recomponer toda la franja de abajo en cada fotograma */
     .track span {
       font-family: var(--f-data); font-weight: 400; text-transform: uppercase;
       font-size: .72rem; line-height: 1;
@@ -382,7 +380,7 @@
     .scrolled .v-move { filter: blur(calc(var(--p) * 10px)); } /* el desenfoque solo existe mientras se desliza */
     /* en capa propia también para translate/scale/opacity: así moverlos con el ratón o al deslizar no repinta nada
        (will-change: transform no cubre las propiedades translate y scale) */
-    .v-move, .hero-char, .photo, .orb, .crew { will-change: transform, translate, scale, opacity; }
+    .v-move, .hero-char, .photo, .crew { will-change: transform, translate, scale, opacity; }
     .name { will-change: transform, translate, scale; } /* sin opacity: rompería el cristal esmerilado de las letras */
     .kicker, .ui-foot, .lockup::before { will-change: opacity, translate; }
     /* cuando la Saga tapa la portada, el fondo deja de dibujarse y sus animaciones se paran */
@@ -391,7 +389,6 @@
     .ui-foot { opacity: calc(1 - var(--p) * 3); translate: 0 calc(var(--p) * 6vh); }
     .photo { scale: calc(1 + var(--p) * .1); }
     .dim { position: absolute; inset: 0; background: #0d0907; opacity: calc(var(--p) * .55); pointer-events: none; }
-    .orb { translate: 0 calc(var(--p) * 32vh); } /* el sol se pone */
     .hero-char { translate: 0 calc(var(--p) * 14vh); }
     .crew { translate: 0 calc(var(--p) * 10vh); }
 
@@ -768,9 +765,8 @@
     <div class="intro-bar"><i></i></div>
   </div>
   <div class="bg" aria-hidden="true">
-    <div class="photo"><img src="img/humo-bn.webp" alt="" width="1080" height="1920" fetchpriority="high"></div>
+    <div class="photo"><img src="img/humo-bn.webp" alt="" width="1080" height="1920" fetchpriority="high"><div class="orb"></div></div>
     <div class="orb-2"></div>
-    <div class="orb"></div>
     <div class="spot"></div>
     <img class="crew crew-a" src="img/pj-a.webp?v=2" alt="Personaje nuevo con camiseta de tirantes, gafas rojas y pistola" width="609" height="929">
     <img class="crew crew-b" src="img/pj-b.webp?v=2" alt="Personaje nuevo con rastas, gorra y gafas" width="621" height="739">
