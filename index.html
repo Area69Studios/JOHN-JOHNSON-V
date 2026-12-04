@@ -136,8 +136,8 @@
     .hero-char {
       position: absolute; pointer-events: none;
       /* plano detalle: más grande y cortado por abajo, como un póster */
-      left: -3vh; bottom: -25vh;
-      height: 95vh; width: auto;
+      left: -4vh; bottom: -30vh;
+      height: 106vh; width: auto;
       /* el codo que faltaba en la ilustración está redibujado en la imagen: ya no hay corte que disimular */
       /* sin drop-shadow: con máscara se vería un recuadro */
       animation: char-in 1.8s .5s var(--ease) both;
@@ -242,7 +242,7 @@
       :root { --u: min(1vh, .5625vw); }
       .hero { padding-left: calc(var(--u) * 117); }
       .lockup .name { font-size: min(8.2rem, calc((100vw - var(--u) * 117 - 56px) / 6.2)); }
-      .hero-char { height: calc(var(--u) * 100); bottom: calc(100vh - var(--u) * 124); left: calc(var(--u) * -3); }
+      .hero-char { height: calc(var(--u) * 120); bottom: calc(100vh - var(--u) * 142); left: calc(var(--u) * -5); }
     }
     .kicker {
       font-family: var(--f-data); font-size: .72rem; letter-spacing: .3em; text-transform: uppercase;
@@ -381,6 +381,22 @@
     .photo { scale: calc(1 + var(--p) * .1); }
     .dim { position: absolute; inset: 0; background: #0d0907; opacity: calc(var(--p) * .55); pointer-events: none; }
     .hero-char { translate: 0 calc(var(--p) * 14vh); }
+
+    /* brillo de la V: halo cálido detrás (se pinta una vez) y un destello que la cruza al aparecer */
+    .v-move { position: relative; }
+    .v-glow, .v-shine {
+      position: absolute; inset: 0; pointer-events: none;
+      font-family: var(--f-display); font-weight: 900; font-size: clamp(16rem, 52vh, 34rem); line-height: .78; letter-spacing: -.02em;
+    }
+    .v-glow { z-index: -1; color: rgba(70, 18, 4, .5); filter: blur(26px); translate: 0 3%; animation: v-in 1.6s .2s var(--ease) backwards, glow-in 2.4s .6s ease backwards; }
+    @keyframes glow-in { from { color: rgba(70, 18, 4, 0); } }
+    .v-shine {
+      background: linear-gradient(105deg, transparent 38%, rgba(255, 250, 235, .85) 48%, rgba(255, 250, 235, .2) 54%, transparent 62%);
+      background-size: 300% 100%; background-position: 100% 0;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: v-shine 1.5s 1.7s cubic-bezier(.4, 0, .2, 1) both;
+    }
+    @keyframes v-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
     /* ---------- Sinopsis: se queda fija mientras bajas; el sol se pone y el texto se ilumina palabra a palabra ---------- */
     .sino { position: relative; z-index: 3; background: var(--bg); height: 340vh; }
@@ -764,12 +780,12 @@
     @media (max-width: 640px) {
       .brand span, .nav-mid, .sound-label { display: none; }
       .hero { margin-top: -2vh; }
-      .v { font-size: clamp(13rem, 72vw, 22rem); }
+      .v, .v-glow, .v-shine { font-size: clamp(13rem, 72vw, 22rem); }
       .name { font-size: clamp(2.6rem, 14vw, 4.5rem); --sw: 1.4px; }
       /* en móvil asoman a los lados de John Johnson, detrás de él */
     }
     @media (max-height: 560px) and (orientation: landscape) {
-      .v { font-size: 62vh; }
+      .v, .v-glow, .v-shine { font-size: 62vh; }
       .name { font-size: 13vh; }
       .kicker { display: none; }
     }
@@ -821,6 +837,46 @@
     .bf-stats { padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(255, 246, 228, .12); background: rgba(255, 246, 228, .025); }
     .bs-nav .bs-arrow, .bf-mas summary { border-color: rgba(255, 246, 228, .2); }
 
+    /* ---------- Estilo cristal: fondos desenfocados con parallax y paneles de cristal ---------- */
+    .gbg-w { /* fondo de la sección: se funde arriba y abajo, sin cortes */
+      position: absolute; inset: 0; z-index: -3; pointer-events: none;
+      -webkit-mask: linear-gradient(180deg, transparent, #000 min(30vh, 22%), #000 calc(100% - min(30vh, 22%)), transparent);
+              mask: linear-gradient(180deg, transparent, #000 min(30vh, 22%), #000 calc(100% - min(30vh, 22%)), transparent);
+    }
+    .gbg { /* se queda quieto mientras el panel pasa por encima: parallax sin JS */
+      position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden;
+    }
+    .gbg i { position: absolute; inset: -6%; background: center / cover no-repeat; transform: translateZ(0); }
+    .gbg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 45%, transparent 35%, rgba(13, 9, 7, .72)); }
+    .sino-pin > .gbg-w { /* la sección está fijada: el fundido va sobre la pantalla, así no hay corte al entrar ni al salir */
+      -webkit-mask: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent);
+              mask: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent);
+    }
+    .sino-pin .gbg i { will-change: transform; }
+    .glass {
+      position: relative; border-radius: 30px;
+      background: linear-gradient(155deg, rgba(255, 246, 228, .11), rgba(255, 246, 228, .035) 38%, rgba(16, 10, 7, .38));
+      border: 1px solid rgba(255, 246, 228, .14);
+      box-shadow: inset 0 1px 0 rgba(255, 246, 228, .24), inset 0 -1px 0 rgba(255, 246, 228, .05), 0 50px 110px -40px rgba(0, 0, 0, .8);
+    }
+    .glass::before { /* brillo líquido en el borde: más fuerte arriba a la izquierda */
+      content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+      background: linear-gradient(140deg, rgba(255, 246, 228, .55), rgba(255, 246, 228, .06) 30%, transparent 55%, rgba(255, 178, 61, .22) 100%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+              mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    }
+    .sino-in.glass {
+      width: min(1240px, 100% - var(--gl) - var(--gr)); margin-top: clamp(40px, 6vh, 70px);
+      padding: clamp(34px, 7vh, 80px) clamp(28px, 4.6vw, 76px);
+    }
+    .prev-glass { width: min(1320px, 100%); margin-inline: auto; padding: clamp(50px, 9vh, 100px) clamp(22px, 4vw, 70px) clamp(50px, 9vh, 100px); }
+    .banda-glass { width: min(1400px, 100%); margin-inline: auto; padding: clamp(34px, 6vh, 64px) clamp(22px, 3.6vw, 60px) clamp(34px, 6vh, 64px); }
+    @media (max-width: 900px) {
+      .glass { border-radius: 22px; }
+      .sino-in.glass { width: calc(100% - 24px); margin-top: 64px; padding: 26px 20px; }
+      .prev-glass { padding: 40px 16px; }
+      .banda-glass { padding: 26px 16px; }
+    }
     /* ---------- Intro: aparece el logo de Área 69, luego la V de cristal y se abre la portada ---------- */
     .intro {
       position: fixed; inset: 0; z-index: 100;
@@ -976,7 +1032,7 @@
         <img src="img/a69.webp?v=2" alt="" width="192" height="192">
         <span>Área 69 Studios</span>
       </a>
-      <div class="nav-mid"><span class="dot"></span>En producción</div>
+      <div class="nav-mid"><span class="dot"></span>En preproducción</div>
       <div class="nav-actions">
       <button class="sound" id="soundBtn" data-music-toggle type="button" aria-pressed="false" aria-label="Activar música">
         <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-label">Música</span>
@@ -991,7 +1047,7 @@
     <section class="hero">
       <p class="kicker">Capítulo 05</p>
       <h1 class="lockup" aria-label="John Johnson V">
-        <span class="v-move" aria-hidden="true"><span class="v">V</span></span>
+        <span class="v-move" aria-hidden="true"><span class="v-glow">V</span><span class="v">V</span><span class="v-shine">V</span></span>
         <span class="name" aria-hidden="true">
           <span class="name-frost"></span>
           <span class="name-sheen"><i></i></span>
@@ -1031,8 +1087,9 @@
 
   <section class="sino" id="sinopsis" aria-labelledby="sinoTitle">
     <div class="sino-pin">
+      <div class="gbg-w" aria-hidden="true"><div class="gbg"><i id="sinoBg" style="background-image:url(img/bg-sino.webp)"></i></div></div>
       <div class="sino-sky" aria-hidden="true"><span class="sino-sun"></span><span class="sino-ember"></span></div>
-      <div class="sino-in">
+      <div class="sino-in glass">
         <header class="sino-head">
           <p class="eyebrow">Sinopsis · Capítulo 05</p>
           <h2 class="sino-title" id="sinoTitle" aria-label="John Johnson V"><span class="sino-vw" aria-hidden="true"><span class="sino-v">V</span></span><span class="sino-jj" aria-hidden="true">John Johnson</span></h2>
@@ -1051,6 +1108,8 @@
   </section>
 
   <section class="prev" id="previamente" aria-labelledby="prevTitle">
+    <div class="gbg-w" aria-hidden="true"><div class="gbg"><i style="background-image:url(img/bg-prev.webp)"></i></div></div>
+    <div class="prev-glass glass">
     <header class="prev-head">
       <p class="prev-rew" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M11 6v12L2.5 12zM21.5 6v12L13 12z" fill="currentColor"/></svg>Rebobinando</p>
       <h2 class="prev-title" id="prevTitle"><span>Previamente en</span> John Johnson</h2>
@@ -1059,10 +1118,13 @@
       <span class="prev-line" aria-hidden="true"><i></i></span>
       <ol class="prev-list"><li class="pv"><a class="pv-shot" href="https://youtu.be/kE6sGM5buLs" target="_blank" rel="noopener" aria-label="Ver John Johnson 1 en YouTube"><img src="img/cap1.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">I</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 8:44</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 1 · El Documental</p><h3>John Johnson 1</h3><p class="pv-sum">En San Dennis, Tomás encontró a Johnson. Iba a ser una entrevista más. Johnson hablaba lo justo, midiendo cada palabra. Había cosas que no pensaba contar.</p></div></li><li class="pv"><a class="pv-shot" href="https://www.youtube.com/watch?v=knUqyG9GDU4" target="_blank" rel="noopener" aria-label="Ver John Johnson 2 en YouTube"><img src="img/cap2.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">II</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 11:52</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 2 · El Documental</p><h3>John Johnson 2</h3><p class="pv-sum">Siguieron viéndose. La conversación dejó de ser trabajo. El divorcio apareció entre frases cortas. Algo se había roto antes de todo lo demás. Pero aún no era el momento de entenderlo.</p></div></li><li class="pv"><a class="pv-shot" href="https://www.youtube.com/watch?v=rvQgZ6pyjV0" target="_blank" rel="noopener" aria-label="Ver John Johnson 3 en YouTube"><img src="img/cap3.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">III</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 26:25</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 3 · La Película</p><h3>John Johnson 3</h3><p class="pv-sum">Apareció Emilio. El plan era rápido. Un banco, entrar y salir. Durante un momento, parecía que funcionaba. Luego llegaron los Muslacos. Y Johnson desapareció.</p></div></li><li class="pv"><a class="pv-shot" href="https://youtu.be/4auuwvGpFg4" target="_blank" rel="noopener" aria-label="Ver John Johnson 4 en YouTube"><img src="img/cap4.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">IV</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 48:00</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 4 · La Película</p><h3>John Johnson 4</h3><p class="pv-sum">Johnson fue abandonado en el mar. Llegó a una isla sin nombre. Algo en él desapareció. Cuando Tomás y Emilio parten a buscarlo, los Muslacos van detrás. Lo que encuentran no es un rescate.</p></div></li><li class="pv pv-next"><a class="pv-shot pv-v" href="#sinopsis" aria-label="Leer la sinopsis del capítulo 5"><span class="pv-vbig" aria-hidden="true">V</span><span class="pv-play">Próximamente</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 5 · Próximamente</p><h3>John Johnson 5</h3><p class="pv-sum">Costa Sur se mete en carreras clandestinas, apuestas ilegales y un golpe a los Krüger. Lo que viene ahora todavía no se ha contado.</p></div></li></ol>
     </div>
+    </div>
   </section>
 
   <section class="banda" id="personajes" aria-labelledby="bandaTitle">
+    <div class="gbg-w" aria-hidden="true"><div class="gbg"><i style="background-image:url(img/bg-banda.webp)"></i></div></div>
     <div class="banda-ghost" aria-hidden="true"><span>John</span></div>
+    <div class="banda-glass glass">
     <header class="banda-head">
       <p class="eyebrow">Costa Sur · Personajes</p>
       <div class="banda-mask"><h2 class="banda-title" id="bandaTitle">La banda</h2></div>
@@ -1074,6 +1136,7 @@
         <div class="bs-nav"><button class="bs-arrow" type="button" data-dir="-1" aria-label="Personaje anterior"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><span class="bs-count"><b>01</b> / 06</span><button class="bs-arrow" type="button" data-dir="1" aria-label="Personaje siguiente"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
       </div>
       <div class="banda-ficha"><article class="bf" id="bf-jj" role="tabpanel" aria-labelledby="bl-jj"><dl class="bf-data"><div><dt>Origen</dt><dd>Suva, Fiyi</dd></div><div><dt>Especialidad</dt><dd>Ex piloto de rally · pistolero</dd></div></dl><ul class="bf-stats" aria-label="Atributos"><li><span>Caos</span><b style="--v:0.99"><i></i></b><em>99</em></li><li><span>Combate</span><b style="--v:0.78"><i></i></b><em>78</em></li><li><span>Sigilo</span><b style="--v:0.12"><i></i></b><em>12</em></li><li><span>Ingenio</span><b style="--v:0.35"><i></i></b><em>35</em></li></ul><p class="bf-bio">Forajido moderno nacido en Suva, Fiyi. Antiguo piloto de rally y superviviente de un naufragio, es un hombre excéntrico, temerario e imprevisible que combina la mentalidad de un pistolero del viejo oeste con la de un delincuente callejero. Su personalidad mezcla el descaro, la violencia, el humor absurdo y una confianza en sí mismo que roza lo irracional.</p><details class="bf-mas"><summary>Leer más</summary><p>No es un héroe convencional ni pretende serlo. Se mueve por sus propios intereses, sus lealtades y su particular manera de entender la vida. Actualmente está casado con Shima Asuka, aunque eso no parece haber reducido demasiado su afición por meterse en problemas.</p></details></article><article class="bf" id="bf-tomas" role="tabpanel" aria-labelledby="bl-tomas" hidden><dl class="bf-data"><div><dt>Origen</dt><dd>España</dd></div><div><dt>Especialidad</dt><dd>Ex militar · reportero</dd></div></dl><ul class="bf-stats" aria-label="Atributos"><li><span>Caos</span><b style="--v:0.3"><i></i></b><em>30</em></li><li><span>Combate</span><b style="--v:0.82"><i></i></b><em>82</em></li><li><span>Sigilo</span><b style="--v:0.6"><i></i></b><em>60</em></li><li><span>Ingenio</span><b style="--v:0.92"><i></i></b><em>92</em></li></ul><p class="bf-bio">Antiguo militar español que, tras abandonar las fuerzas armadas, ha empezado una nueva etapa como reportero. Serio, disciplinado y metódico, es un hombre racional y calculador que prefiere analizar una situación antes de actuar. Su experiencia militar le ha dado conocimientos tácticos, capacidad de adaptación y habilidad para desenvolverse en situaciones de riesgo.</p><details class="bf-mas"><summary>Leer más</summary><p>A diferencia de John Johnson, Tomás no suele dejarse llevar por los impulsos. Es el contrapunto sensato del grupo, alguien que intenta mantener el control incluso cuando todo a su alrededor parece estar fuera de lugar. Sin embargo, su carácter reservado no significa que carezca de iniciativa o sentido del humor.</p></details></article><article class="bf" id="bf-emilio" role="tabpanel" aria-labelledby="bl-emilio" hidden><dl class="bf-data"><div><dt>Origen</dt><dd>Hong Kong · criado en Ceuta</dd></div><div><dt>Especialidad</dt><dd>Explosivos</dd></div></dl><ul class="bf-stats" aria-label="Atributos"><li><span>Caos</span><b style="--v:0.95"><i></i></b><em>95</em></li><li><span>Combate</span><b style="--v:0.45"><i></i></b><em>45</em></li><li><span>Sigilo</span><b style="--v:0.25"><i></i></b><em>25</em></li><li><span>Ingenio</span><b style="--v:0.7"><i></i></b><em>70</em></li></ul><p class="bf-bio">Joven de origen hongkonés criado en Ceuta, con una vida marcada por los cambios culturales y una particular familiaridad con situaciones poco convencionales. Especialista en explosivos y de personalidad extremadamente imprevisible, es ingenioso, creativo y poco ortodoxo a la hora de resolver problemas. Su manera de actuar desafía cualquier lógica y convierte lo más sencillo en un espectáculo de caos.</p><details class="bf-mas"><summary>Leer más</summary><p>Dentro del grupo es el elemento más imprevisible. No es un estratega convencional ni destaca por seguir instrucciones, pero tiene una habilidad especial para encontrar soluciones donde otros solo ven problemas. Su carácter despreocupado contrasta con su capacidad para desenvolverse en circunstancias peligrosas.</p></details></article><article class="bf" id="bf-shima" role="tabpanel" aria-labelledby="bl-shima" hidden><dl class="bf-data"><div><dt>Origen</dt><dd>Kalima</dd></div><div><dt>Especialidad</dt><dd>Kenjutsu · silat · infiltración</dd></div></dl><ul class="bf-stats" aria-label="Atributos"><li><span>Caos</span><b style="--v:0.2"><i></i></b><em>20</em></li><li><span>Combate</span><b style="--v:0.9"><i></i></b><em>90</em></li><li><span>Sigilo</span><b style="--v:0.97"><i></i></b><em>97</em></li><li><span>Ingenio</span><b style="--v:0.85"><i></i></b><em>85</em></li></ul><p class="bf-bio">Joven originaria de Kalima, reservada e independiente, con una forma de vida marcada por la autosuficiencia. Fría, observadora e inteligente, prefiere analizar su entorno antes de actuar y rara vez deja que sus emociones decidan por ella. Especializada en kenjutsu, silat e infiltración, destaca por su agilidad, su sigilo y su precisión.</p><details class="bf-mas"><summary>Leer más</summary><p>Su estilo de combate se basa en esquivar, anticiparse y aprovechar los errores del adversario en lugar de enfrentarse a la fuerza. Su katana es uno de sus elementos más característicos, aunque sus habilidades van mucho más allá de la espada.</p><p>A pesar de su apariencia tranquila, tiene convicciones y lealtades muy firmes. Su manera de actuar contrasta con la personalidad mucho más impulsiva y extravagante de John Johnson, con quien está casada.</p></details></article><article class="bf" id="bf-mere" role="tabpanel" aria-labelledby="bl-mere" hidden><dl class="bf-data"><div><dt>Origen</dt><dd>Castries, Santa Lucía</dd></div><div><dt>Especialidad</dt><dd>Cualquier cosa (nadie sabe cómo)</dd></div></dl><ul class="bf-stats" aria-label="Atributos"><li class="q"><span>Caos</span><b style="--v:1"><i></i></b><em>???</em></li><li class="q"><span>Combate</span><b style="--v:1"><i></i></b><em>???</em></li><li class="q"><span>Sigilo</span><b style="--v:1"><i></i></b><em>???</em></li><li class="q"><span>Ingenio</span><b style="--v:1"><i></i></b><em>???</em></li></ul><p class="bf-bio">Su existencia es uno de los mayores misterios de su entorno: un esqueleto humano de apenas un metro de altura. Tomás lo encontró en una casa abandonada y, por motivos que nadie llega a comprender, acabó formando parte del grupo. Nunca habla ni se mueve delante de la cámara, pero aparece constantemente en sitios distintos haciendo tareas que nadie le ha visto hacer.</p><details class="bf-mas"><summary>Leer más</summary><p>Puede conducir, vigilar, transportar material o participar en operaciones sin que nadie cuestione cómo lo consigue. Lo más curioso es que sus compañeros lo tratan con absoluta normalidad.</p><p>A pesar de su apariencia, es un integrante más del equipo y participa en situaciones de auténtico riesgo. Aporta humor surrealista e imprevisibilidad, aunque sus intervenciones pueden tener consecuencias tan reales como las de cualquier otro.</p></details></article><article class="bf" id="bf-kaia" role="tabpanel" aria-labelledby="bl-kaia" hidden><dl class="bf-data"><div><dt>Origen</dt><dd>Serbia · Croacia</dd></div><div><dt>Especialidad</dt><dd>Cuerpo a cuerpo · armas · cuchillos</dd></div></dl><ul class="bf-stats" aria-label="Atributos"><li><span>Caos</span><b style="--v:0.45"><i></i></b><em>45</em></li><li><span>Combate</span><b style="--v:0.96"><i></i></b><em>96</em></li><li><span>Sigilo</span><b style="--v:0.55"><i></i></b><em>55</em></li><li><span>Ingenio</span><b style="--v:0.75"><i></i></b><em>75</em></li></ul><p class="bf-bio">Joven de origen serbio-croata con un pasado ligado a unidades de élite y operaciones especiales. Fuerte, decidida y segura de sí misma, destaca por su carácter directo y su escasa tolerancia a la incompetencia. Combina formación militar con artes marciales mixtas: cuerpo a cuerpo, armas de fuego y combate con cuchillos.</p><details class="bf-mas"><summary>Leer más</summary><p>No busca evitar los enfrentamientos, aunque tampoco entra en ellos sin tener claro qué pretende conseguir. Dentro del grupo es la figura más militar y contundente: puede resultar intimidante y sus métodos no siempre coinciden con los del resto, pero mantiene la cabeza fría cuando todo se complica.</p></details></article></div>
+    </div>
     </div>
   </section>
 
@@ -1159,7 +1222,7 @@
     (function () { // Sinopsis: los planos cambian y las palabras se encienden según bajas
       var sec = document.getElementById('sinopsis'); if (!sec) return;
       var words = sec.querySelectorAll('.w'), sun = sec.querySelector('.sino-sun'), ember = sec.querySelector('.sino-ember');
-      var bar = sec.querySelector('.sino-prog i');
+      var bar = sec.querySelector('.sino-prog i'), bg = document.getElementById('sinoBg');
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduce) { [].forEach.call(words, function (w) { w.classList.add('on'); }); sec.classList.add('end'); return; }
       var raf = 0, lastW = -1, isEnd = false;
@@ -1168,6 +1231,7 @@
         var r = sec.getBoundingClientRect(), span = sec.offsetHeight - innerHeight;
         var p = span > 0 ? -r.top / span : 0; p = p < 0 ? 0 : p > 1 ? 1 : p;
         sun.style.transform = 'translate(' + (-p * 14).toFixed(2) + 'vmax,' + (p * 52).toFixed(2) + 'vmax) scale(' + (1 - p * .25).toFixed(3) + ')';
+        bg.style.transform = 'translate3d(0,' + ((.5 - p) * 8).toFixed(2) + 'vh,0) scale(' + (1.04 + p * .08).toFixed(3) + ')';
         ember.style.transform = 'translate(' + (p * 10).toFixed(2) + 'vmax,' + (-p * 16).toFixed(2) + 'vmax)';
         var n = Math.round(Math.min(1, p / .78) * words.length);
         if (n !== lastW) {
