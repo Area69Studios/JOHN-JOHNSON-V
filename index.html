@@ -263,8 +263,10 @@
       background-size: 100% 160%;
       -webkit-background-clip: text; background-clip: text; color: transparent;
       background-position: 0 30%;
-      animation: v-in 1.6s .2s var(--ease) backwards;
+      animation: v-in 1.6s .2s var(--ease) backwards, heat 6s 1.8s ease-in-out infinite alternate;
     }
+    @keyframes heat { to { background-position: 0 100%; } } /* el degradado de la V va cambiando como el calor */
+    .scrolled .v { animation-play-state: running, paused; } /* al deslizar se para: así no da tirones */
     @keyframes v-in { from { opacity: 0; transform: translateY(12%) scale(.96); filter: blur(14px); } }
     /* brillo cálido detrás de la V: un degradado fijo en lugar de drop-shadow (que se recalculaba en cada fotograma) */
     .lockup::before {
