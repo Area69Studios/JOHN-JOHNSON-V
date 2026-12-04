@@ -419,19 +419,25 @@
       display: flex; align-items: center; gap: 12px;
     }
     .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--sol); }
-    .sino-title { /* JOHN JOHNSON V en una línea, todas las letras del mismo alto */
-      --t: clamp(2.6rem, 5.4vw, 5.6rem);
-      font-family: var(--f-display); font-weight: 900; text-transform: uppercase; line-height: .9; font-size: var(--t);
-      letter-spacing: .02em; white-space: nowrap;
+    .sino-head { container-type: inline-size; }
+    .sino-title { /* como en la portada: V grande y JOHN JOHNSON cruzándola por el centro */
+      --t: min(5.4rem, 14.5cqi);
+      position: relative; display: grid; align-items: center; justify-items: start;
+      font-family: var(--f-display); font-weight: 900; text-transform: uppercase; line-height: .82;
+      letter-spacing: .02em; white-space: nowrap; margin-top: clamp(4px, 1vh, 10px);
     }
-    .sino-jj { color: transparent; -webkit-text-stroke: 1.6px rgba(255, 246, 228, .92); }
+    .sino-title > span { grid-area: 1 / 1; }
+    .sino-vw { justify-self: start; margin-left: calc(var(--t) * 2.55); transition: transform 1.3s var(--ease), opacity 1.1s var(--ease); }
     .sino-v {
-      display: inline-block; padding: .06em .04em 0 .02em;
+      display: block; font-size: calc(var(--t) * 3.1); line-height: .8; padding: .04em .02em 0;
       background: linear-gradient(180deg, var(--sol-blanco) 0%, var(--sol) 40%, var(--oxido) 80%, var(--brasa) 110%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
-      transition: transform 1.3s var(--ease), opacity 1.1s var(--ease);
     }
-    .js .sino:not(.in) .sino-v { transform: translateY(18%); opacity: 0; }
+    .sino-jj {
+      position: relative; font-size: var(--t);
+      color: rgba(13, 9, 7, .28); -webkit-text-stroke: 1.6px rgba(255, 246, 228, .95);
+    }
+    .js .sino:not(.in) .sino-vw { transform: translateY(14%); opacity: 0; }
     .sino-body { display: grid; gap: clamp(14px, 2.4vh, 22px); }
     .sino-body p { font-family: var(--f-text); color: var(--cal); font-size: clamp(1rem, 1.2vw, 1.16rem); line-height: 1.6; max-width: 56ch; }
     .sino-body .sino-lead { font-size: clamp(1.1rem, 1.55vw, 1.42rem); line-height: 1.48; font-weight: 500; }
@@ -464,7 +470,7 @@
     @media (max-width: 900px) {
       .sino { height: 300vh; }
       .sino-in { grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: center; padding-top: 84px; padding-bottom: 40px; }
-      .sino-title { --t: clamp(2.2rem, 11.5vw, 3.6rem); }
+      .sino-title { --t: min(3.6rem, 14.5cqi); }
       .sino-body p { font-size: .95rem; line-height: 1.5; }
       .sino-body .sino-lead { font-size: 1.02rem; line-height: 1.45; }
       .sino-tags { display: none; }
@@ -1028,7 +1034,7 @@
       <div class="sino-in">
         <header class="sino-head">
           <p class="eyebrow">Sinopsis · Capítulo 05</p>
-          <h2 class="sino-title" id="sinoTitle"><span class="sino-jj">John Johnson</span> <span class="sino-v">V</span></h2>
+          <h2 class="sino-title" id="sinoTitle" aria-label="John Johnson V"><span class="sino-vw" aria-hidden="true"><span class="sino-v">V</span></span><span class="sino-jj" aria-hidden="true">John Johnson</span></h2>
         </header>
         <div class="sino-body">
           <p class="sino-lead"><span class="w">En</span> <em><span class="w">John</span> <span class="w">Johnson</span> <span class="w">V</span></em><span class="w">,</span> <span class="w">Costa</span> <span class="w">Sur</span> <span class="w">se</span> <span class="w">adentra</span> <span class="w">en</span> <span class="w">el</span> <span class="w">peligroso</span> <span class="w">mundo</span> <span class="w">de</span> <span class="w">las</span> <span class="w">carreras</span> <span class="w">clandestinas,</span> <span class="w">las</span> <span class="w">apuestas</span> <span class="w">ilegales</span> <span class="w">y</span> <span class="w">las</span> <span class="w">organizaciones</span> <span class="w">criminales.</span> <span class="w">Cuando</span> <span class="w">surge</span> <span class="w">la</span> <span class="w">oportunidad</span> <span class="w">de</span> <span class="w">golpear</span> <span class="w">a</span> <span class="w">una</span> <span class="w">poderosa</span> <span class="w">familia</span> <span class="w">que</span> <span class="w">atraviesa</span> <span class="w">un</span> <span class="w">momento</span> <span class="w">delicado,</span> <span class="w">Johnson</span> <span class="w">y</span> <span class="w">los</span> <span class="w">suyos</span> <span class="w">se</span> <span class="w">ven</span> <span class="w">envueltos</span> <span class="w">en</span> <span class="w">una</span> <span class="w">operación</span> <span class="w">que</span> <span class="w">pondrá</span> <span class="w">a</span> <span class="w">prueba</span> <span class="w">sus</span> <span class="w">habilidades,</span> <span class="w">su</span> <span class="w">lealtad</span> <span class="w">y</span> <span class="w">su</span> <span class="w">capacidad</span> <span class="w">para</span> <span class="w">trabajar</span> <span class="w">juntos.</span></p>
