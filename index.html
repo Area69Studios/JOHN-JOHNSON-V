@@ -392,6 +392,15 @@
     }
     .v-glow { z-index: -1; color: rgba(70, 18, 4, .5); filter: blur(26px); translate: 0 3%; animation: v-in 1.6s .2s var(--ease) backwards, glow-in 2.4s .6s ease backwards; }
     @keyframes glow-in { from { color: rgba(70, 18, 4, 0); } }
+    /* mismo efecto que la V del cierre, sin llamas: resplandor que late detrás y brasas que suben (se paran al deslizar) */
+    .v-heat {
+      position: absolute; z-index: -2; left: 50%; top: 52%; width: 150%; aspect-ratio: 1 / 1.1; translate: -50% -50%; pointer-events: none; border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(255, 150, 50, .42), rgba(224, 84, 31, .2) 45%, rgba(140, 42, 16, .06) 70%, transparent);
+      will-change: transform; animation: fade 2s 1.2s ease backwards, fin-flicker 2.6s 1.2s ease-in-out infinite alternate;
+    }
+    .scrolled .v-heat { animation-play-state: running, paused; }
+    .v-embers { position: absolute; z-index: -1; left: 50%; top: 50%; width: 200%; height: 170%; translate: -50% -62%; pointer-events: none; }
+    @media (prefers-reduced-motion: reduce) { .v-heat { animation: none; } .v-embers { display: none; } }
     .v-shine {
       background: linear-gradient(105deg, transparent 38%, rgba(255, 250, 235, .85) 48%, rgba(255, 250, 235, .2) 54%, transparent 62%);
       background-size: 300% 100%; background-position: 100% 0;
@@ -1123,7 +1132,7 @@
     <section class="hero">
       <p class="kicker"><span class="dot"></span>Capítulo 05 · En preproducción</p>
       <h1 class="lockup" aria-label="John Johnson V">
-        <span class="v-move" aria-hidden="true"><span class="v-glow">V</span><span class="v">V</span><span class="v-shine">V</span></span>
+        <span class="v-move" aria-hidden="true"><span class="v-heat"></span><canvas class="v-embers"></canvas><span class="v-glow">V</span><span class="v">V</span><span class="v-shine">V</span></span>
         <span class="name" aria-hidden="true">
           <span class="name-frost"></span>
           <span class="name-sheen"><i></i></span>
@@ -1474,6 +1483,49 @@
       if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { inView = es[0].isIntersecting; kick(); }).observe(cv);
       else inView = true;
       window.addEventListener('resize', function () { if (raf) size(); });
+    })();
+  </script>
+  <script>
+    (function () { // brasas que suben desde la V de la portada (sin llamas); se paran al deslizar o si no se ve
+      var cv = document.querySelector('.v-embers'), v = document.querySelector('.hero .v') || document.querySelector('.v');
+      if (!cv || !v || !cv.getContext || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var root = document.documentElement, ctx = cv.getContext('2d'), W = 0, H = 0, dpr = 1, ps = [], raf = 0, last = 0, acc = 0, inView = true;
+      var vx = 0, vy = 0, vw = 0, vh = 0;
+      function size() {
+        var r = cv.getBoundingClientRect(), b = v.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+        vw = b.width * .78; vh = b.height * .8; vx = b.left - r.left + (b.width - vw) / 2; vy = b.top - r.top + b.height * .1;
+      }
+      function spawn() {
+        var t = Math.pow(Math.random(), 2.4), side = Math.random() < .5 ? 0 : 1, w = vw * .2, s = vw / 300;
+        var x0 = side ? vx + vw - w * .5 : vx + w * .5, x1 = vx + vw / 2;
+        ps.push({ x: x0 + (x1 - x0) * t + (Math.random() - .5) * w, y: vy + vh * t, vx: (Math.random() - .5) * 50 * s, vy: -(50 + Math.random() * 130) * s,
+          r: (1 + Math.random() * 2.2) * Math.max(1, s * .8), life: 0, max: 1.8 + Math.random() * 2.6, w: Math.random() * 6.28 });
+      }
+      function active() { return inView && !root.classList.contains('scrolled') && !root.classList.contains('intro-on') && !document.hidden; }
+      function frame(now) {
+        raf = 0;
+        var dt = Math.min(.05, (now - (last || now)) / 1000); last = now; var on = active();
+        if (on) { acc += dt * 30; while (acc >= 1) { spawn(); acc--; } }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
+        for (var i = ps.length - 1; i >= 0; i--) {
+          var p = ps[i]; p.life += dt;
+          if (p.life >= p.max) { ps.splice(i, 1); continue; }
+          var k = p.life / p.max, al = (k < .1 ? k * 10 : 1 - (k - .1) / .9) * .95;
+          p.w += dt * 3; p.x += (p.vx + Math.sin(p.w) * 16) * dt; p.y += p.vy * dt;
+          ctx.fillStyle = 'rgba(255,' + Math.round(220 - 110 * k) + ',' + Math.round(140 - 110 * k) + ',' + al + ')';
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+          ctx.fillStyle = 'rgba(255,120,30,' + al * .18 + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4, 0, 6.283); ctx.fill();
+        }
+        if (on || ps.length) raf = requestAnimationFrame(frame); else last = 0;
+      }
+      function kick() { if (!raf && active()) { size(); raf = requestAnimationFrame(frame); } }
+      new MutationObserver(kick).observe(root, { attributes: true, attributeFilter: ['class'] });
+      document.addEventListener('visibilitychange', kick);
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { inView = es[0].isIntersecting; kick(); }).observe(cv);
+      window.addEventListener('resize', function () { if (raf) size(); });
+      kick();
     })();
   </script>
   <script src="audio.js?v=12"></script>
