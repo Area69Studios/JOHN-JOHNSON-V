@@ -600,15 +600,14 @@
       background: linear-gradient(180deg, rgba(13, 9, 7, .25), transparent 22%, transparent 58%, rgba(13, 9, 7, .78));
     }
     .sa { position: absolute; inset: 0; opacity: 0; } /* las ocultas se pintan igual (a 0) para que estén listas al elegirlas */
-    .sa.on, .sa.prev { opacity: 1; }
+    .sa.on { opacity: 1; }
     .sa.on { z-index: 1; }
     /* la foto va un poco más grande que el marco para que al moverse nunca se vea su borde */
     .sa img { position: absolute; inset: -4% -6%; width: 112%; height: 108%; max-width: none; object-fit: cover; display: block; }
-    .sa.on.go { animation: sa-in .28s ease-out both; } /* la nueva aparece fundiéndose encima de la anterior, que sigue entera debajo */
-    .sa.on.go img { animation: sa-zoom .8s var(--ease) both; }
-    .sa.prev img { animation: sa-out .3s var(--ease) both; }
+    .sa.on.go { animation: none; } /* cambio instantáneo: la anterior se quita en el mismo clic */ /* la nueva aparece fundiéndose encima de la anterior, que sigue entera debajo */
+    .sa.on.go img { animation: sa-zoom .6s var(--ease) both; }
     @keyframes sa-in { from { opacity: 0; } }
-    @keyframes sa-zoom { from { transform: translateX(4%) scale(1.04); } }
+    @keyframes sa-zoom { from { transform: translateX(2.5%) scale(1.03); } }
     @keyframes sa-out { to { transform: translateX(-3%); } }
     .sa-q { /* hueco por confirmar: señal perdida */
       position: absolute; inset: 0; display: grid; place-items: center;
@@ -1371,7 +1370,7 @@
       var fine = window.matchMedia('(hover: hover) and (pointer: fine)');
       tabs.forEach(function (t, i) {
         t.addEventListener('click', function () { pick(i); });
-        t.addEventListener('pointerenter', function () { if (!fine.matches) return; clearTimeout(hoverT); hoverT = setTimeout(function () { pick(i); }, 160); });
+        t.addEventListener('pointerenter', function () { if (!fine.matches) return; clearTimeout(hoverT); hoverT = setTimeout(function () { pick(i); }, 80); });
         t.addEventListener('pointerleave', function () { clearTimeout(hoverT); });
         t.addEventListener('keydown', function (e) {
           var k = e.key;
