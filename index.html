@@ -599,14 +599,14 @@
       content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
       background: linear-gradient(180deg, rgba(13, 9, 7, .25), transparent 22%, transparent 58%, rgba(13, 9, 7, .78));
     }
-    .sa { position: absolute; inset: 0; visibility: hidden; }
-    .sa.on, .sa.prev { visibility: visible; }
+    .sa { position: absolute; inset: 0; opacity: 0; } /* las ocultas se pintan igual (a 0) para que estén listas al elegirlas */
+    .sa.on, .sa.prev { opacity: 1; }
     .sa.on { z-index: 1; }
     /* la foto va un poco más grande que el marco para que al moverse nunca se vea su borde */
     .sa img { position: absolute; inset: -4% -6%; width: 112%; height: 108%; max-width: none; object-fit: cover; display: block; }
-    .sa.on.go { animation: sa-in .6s ease both; } /* la nueva aparece fundiéndose encima de la anterior, que sigue entera debajo */
-    .sa.on.go img { animation: sa-zoom 1.1s var(--ease) both; }
-    .sa.prev img { animation: sa-out .7s var(--ease) both; }
+    .sa.on.go { animation: sa-in .28s ease-out both; } /* la nueva aparece fundiéndose encima de la anterior, que sigue entera debajo */
+    .sa.on.go img { animation: sa-zoom .8s var(--ease) both; }
+    .sa.prev img { animation: sa-out .3s var(--ease) both; }
     @keyframes sa-in { from { opacity: 0; } }
     @keyframes sa-zoom { from { transform: translateX(4%) scale(1.04); } }
     @keyframes sa-out { to { transform: translateX(-3%); } }
@@ -1359,7 +1359,7 @@
         arts[old].classList.add('prev');
         restart(arts[i], 'go'); arts[i].classList.add('on');
         restart(flash, 'go');
-        clearTimeout(prevT); prevT = setTimeout(function () { arts[old].classList.remove('prev'); }, 650);
+        clearTimeout(prevT); prevT = setTimeout(function () { arts[old].classList.remove('prev'); }, 300);
         for (j = 0; j < fichas.length; j++) { fichas[j].hidden = j !== i; fichas[j].classList.remove('go'); }
         restart(fichas[i], 'go');
         num.textContent = (i < 9 ? '0' : '') + (i + 1); restart(num, 'go');
@@ -1400,7 +1400,7 @@
       });
       art.addEventListener('pointercancel', function () { sx = null; });
       if ('IntersectionObserver' in window) {
-        new IntersectionObserver(function (es, o) { es.forEach(function (e) { if (e.isIntersecting) { sec.classList.add('in'); restart(fichas[cur], 'go'); o.disconnect(); } }); }, { threshold: .15 }).observe(sec);
+        new IntersectionObserver(function (es, o) { es.forEach(function (e) { if (e.isIntersecting) { [].forEach.call(sec.querySelectorAll('.sa img'), function (im) { if (im.decode) im.decode().catch(function () {}); }); sec.classList.add('in'); restart(fichas[cur], 'go'); o.disconnect(); } }); }, { threshold: .15 }).observe(sec);
         new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: .45 }).observe(sec.querySelector('.sel'));
       } else { sec.classList.add('in'); visible = true; }
     })();
