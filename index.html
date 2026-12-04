@@ -143,13 +143,6 @@
       animation: char-in 1.8s .5s var(--ease) both;
     }
     @keyframes char-in { from { opacity: 0; transform: translateY(6%); } }
-    /* la banda: dos personajes más en segundo plano, detrás del título */
-    .crew {
-      position: absolute; pointer-events: none; width: auto;
-      animation: char-in 1.8s var(--d, .8s) var(--ease) both;
-    }
-    .crew-a { --d: .75s; height: 64vh; bottom: -22vh; left: 52vw; }
-    .crew-b { --d: .95s; height: 56vh; bottom: -16vh; right: -2vw; }
 
     /* ---------- Interfaz ---------- */
     /* Póster: la portada ocupa la primera pantalla entera */
@@ -250,8 +243,6 @@
       .hero { padding-left: calc(var(--u) * 117); }
       .lockup .name { font-size: min(8.2rem, calc((100vw - var(--u) * 117 - 56px) / 6.2)); }
       .hero-char { height: calc(var(--u) * 100); bottom: calc(100vh - var(--u) * 124); left: calc(var(--u) * -3); }
-      .crew-b { height: calc(var(--u) * 80); bottom: calc(100vh - var(--u) * 92.4); left: calc(var(--u) * -26); right: auto; }
-      .crew-a { height: max(calc(var(--u) * 88), calc(100vh - var(--u) * 12)); bottom: calc(var(--u) * -6); left: calc(var(--u) * 42); }
     }
     .kicker {
       font-family: var(--f-data); font-size: .72rem; letter-spacing: .3em; text-transform: uppercase;
@@ -380,7 +371,7 @@
     .scrolled .v-move { filter: blur(calc(var(--p) * 10px)); } /* el desenfoque solo existe mientras se desliza */
     /* en capa propia también para translate/scale/opacity: así moverlos con el ratón o al deslizar no repinta nada
        (will-change: transform no cubre las propiedades translate y scale) */
-    .v-move, .hero-char, .photo, .crew { will-change: transform, translate, scale, opacity; }
+    .v-move, .hero-char, .photo { will-change: transform, translate, scale, opacity; }
     .name { will-change: transform, translate, scale; } /* sin opacity: rompería el cristal esmerilado de las letras */
     .kicker, .ui-foot, .lockup::before { will-change: opacity, translate; }
     /* cuando la Saga tapa la portada, el fondo deja de dibujarse y sus animaciones se paran */
@@ -390,7 +381,6 @@
     .photo { scale: calc(1 + var(--p) * .1); }
     .dim { position: absolute; inset: 0; background: #0d0907; opacity: calc(var(--p) * .55); pointer-events: none; }
     .hero-char { translate: 0 calc(var(--p) * 14vh); }
-    .crew { translate: 0 calc(var(--p) * 10vh); }
 
     /* ---------- Sinopsis ---------- */
     .sino {
@@ -758,8 +748,6 @@
     /* ---------- Portada en pantallas pequeñas ---------- */
     @media (max-width: 900px) {
       .hero-char { height: min(70vh, 640px); bottom: -16vh; left: -8vw; }
-      .crew-b { height: min(40vh, 460px); bottom: -6vh; left: 40vw; }
-      .crew-a { height: min(46vh, 540px); bottom: -12vh; left: auto; right: -8vw; }
     }
     @media (max-width: 640px) {
       .brand span, .nav-mid, .sound-label { display: none; }
@@ -767,8 +755,6 @@
       .v { font-size: clamp(13rem, 72vw, 22rem); }
       .name { font-size: clamp(2.6rem, 14vw, 4.5rem); --sw: 1.4px; }
       /* en móvil asoman a los lados de John Johnson, detrás de él */
-      .crew-b { height: 34vh; bottom: 10vh; left: -23vw; }
-      .crew-a { height: 36vh; bottom: 8vh; right: -11vw; }
     }
     @media (max-height: 560px) and (orientation: landscape) {
       .v { font-size: 62vh; }
@@ -919,8 +905,6 @@
     <div class="photo"><img src="img/humo-bn.webp" alt="" width="1080" height="1920" fetchpriority="high"><div class="orb"></div></div>
     <div class="orb-2"></div>
     <div class="spot"></div>
-    <img class="crew crew-a" src="img/pj-a.webp?v=2" alt="Personaje nuevo con camiseta de tirantes, gafas rojas y pistola" width="609" height="929">
-    <img class="crew crew-b" src="img/pj-b.webp?v=2" alt="Personaje nuevo con rastas, gorra y gafas" width="621" height="739">
     <img class="hero-char" src="img/johnson.webp?v=4" alt="John Johnson con sombrero de paja y bandana roja" width="1150" height="1246" fetchpriority="high">
     <div class="dim"></div>
     <div class="grain"></div>
