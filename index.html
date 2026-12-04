@@ -497,7 +497,7 @@
     }
 
     /* ---------- Previamente: lo que pasó en I–IV, en una línea temporal ---------- */
-    .prev { position: relative; z-index: 3; background: var(--bg); padding: clamp(70px, 12vh, 130px) var(--gr) clamp(50px, 8vh, 90px) var(--gl); overflow: clip; }
+    .prev { position: relative; z-index: 3; background: var(--bg); padding: clamp(70px, 12vh, 130px) var(--gr) clamp(50px, 8vh, 90px) var(--gl); overflow-x: clip; }
     .prev-head { width: min(1180px, 100%); margin: 0 auto clamp(40px, 8vh, 80px); text-align: center; display: grid; justify-items: center; gap: 16px; }
     .prev-rew {
       display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border: 1px solid rgba(255, 178, 61, .45); border-radius: 999px;
@@ -569,7 +569,7 @@
     .banda {
       position: relative; z-index: 3; background: var(--bg);
       padding: clamp(84px, 12vh, 130px) var(--gr) clamp(60px, 10vh, 110px) var(--gl);
-      overflow: clip;
+      overflow-x: clip;
     }
     .banda::after { /* resplandor que sigue al personaje elegido */
       content: ""; position: absolute; z-index: -1; pointer-events: none;
@@ -840,19 +840,24 @@
     .bs-nav .bs-arrow, .bf-mas summary { border-color: rgba(255, 246, 228, .2); }
 
     /* ---------- Estilo cristal: fondos desenfocados con parallax y paneles de cristal ---------- */
-    .gbg-w { /* fondo de la sección: se funde arriba y abajo, sin cortes */
-      position: absolute; inset: 0; z-index: -3; pointer-events: none;
-      -webkit-mask: linear-gradient(180deg, transparent, #000 min(30vh, 22%), #000 calc(100% - min(30vh, 22%)), transparent);
-              mask: linear-gradient(180deg, transparent, #000 min(30vh, 22%), #000 calc(100% - min(30vh, 22%)), transparent);
+    .gbg-w { /* fondo de la sección: aparece fundiéndose sobre la prolongación del fondo anterior (sin pasar por negro)
+      y se prolonga 45vh por debajo, bajo la sección siguiente, para que ésta haga lo mismo */
+      position: absolute; inset: 0 0 -45vh; z-index: -3; pointer-events: none;
+      -webkit-mask: linear-gradient(180deg, transparent, #000 45vh); mask: linear-gradient(180deg, transparent, #000 45vh);
     }
+    .sino-ext { -webkit-mask: linear-gradient(180deg, transparent, #000 25vh); mask: linear-gradient(180deg, transparent, #000 25vh); } /* se funde sobre la portada */
+    .sino-ext .gbg i { will-change: transform; }
+    .sino { background: transparent !important; }
+    .sino::before { display: none; }
+    .fin > .gbg-w { bottom: 0; }
+    .prev, .banda, .fin { background: transparent !important; }
     .gbg { /* se queda quieto mientras el panel pasa por encima: parallax sin JS */
       position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden;
     }
     .gbg i { position: absolute; inset: -6%; background: center / cover no-repeat; transform: translateZ(0); }
     .gbg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 45%, transparent 35%, rgba(13, 9, 7, .72)); }
     .sino-pin > .gbg-w { /* la sección está fijada: el fundido va sobre la pantalla, así no hay corte al entrar ni al salir */
-      -webkit-mask: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent);
-              mask: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent);
+      inset: 0; -webkit-mask: linear-gradient(180deg, transparent, #000 16%); mask: linear-gradient(180deg, transparent, #000 16%);
     }
     .sino-pin .gbg i { will-change: transform; }
     .glass {
@@ -871,6 +876,14 @@
       width: min(1240px, 100% - var(--gl) - var(--gr)); margin-top: clamp(40px, 6vh, 70px);
       padding: clamp(34px, 7vh, 80px) clamp(28px, 4.6vw, 76px);
     }
+    .sino-in.glass { /* la foto de la autovía va dentro del propio marco; más oscura donde está el texto */
+      background:
+        linear-gradient(100deg, rgba(13, 9, 7, .3) 0%, rgba(13, 9, 7, .55) 42%, rgba(13, 9, 7, .82) 62%, rgba(13, 9, 7, .86) 100%),
+        url(img/bg-carretera.webp) 30% 62% / cover no-repeat;
+    }
+    @media (max-width: 900px) {
+      .sino-in.glass { background: linear-gradient(180deg, rgba(13, 9, 7, .35), rgba(13, 9, 7, .8) 40%, rgba(13, 9, 7, .88)), url(img/bg-carretera.webp) 28% 50% / cover no-repeat; }
+    }
     .prev-glass { width: min(1320px, 100%); margin-inline: auto; padding: clamp(50px, 9vh, 100px) clamp(22px, 4vw, 70px) clamp(50px, 9vh, 100px); }
     .banda-glass { width: min(1400px, 100%); margin-inline: auto; padding: clamp(34px, 6vh, 64px) clamp(22px, 3.6vw, 60px) clamp(34px, 6vh, 64px); }
     @media (max-width: 900px) {
@@ -882,7 +895,7 @@
     /* ---------- Final: créditos que suben como en el cine y cierre con la V ---------- */
     .fin { position: relative; z-index: 3; background: var(--bg); height: 300vh; }
     .fin-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
-    .fin-pin > .gbg-w { -webkit-mask: linear-gradient(180deg, transparent, #000 30%, #000 80%, transparent); mask: linear-gradient(180deg, transparent, #000 30%, #000 80%, transparent); opacity: .7; }
+    .fin > .gbg-w i { opacity: .75; }
     .fin-view { /* los créditos aparecen y se van con un fundido arriba y abajo */
       position: absolute; inset: 90px 0 0; overflow: hidden;
       -webkit-mask: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
@@ -1176,8 +1189,8 @@
   </div>
 
   <section class="sino" id="sinopsis" aria-labelledby="sinoTitle">
+    <div class="gbg-w sino-ext" aria-hidden="true"><div class="gbg"><i id="sinoBg" style="background-image:url(img/bg-sino.webp)"></i></div></div>
     <div class="sino-pin">
-      <div class="gbg-w" aria-hidden="true"><div class="gbg"><i id="sinoBg" style="background-image:url(img/bg-carretera.webp);background-position:30% 60%"></i></div></div>
       <div class="sino-sky" aria-hidden="true"><span class="sino-sun"></span><span class="sino-ember"></span></div>
       <div class="sino-in glass">
         <header class="sino-head">
@@ -1231,8 +1244,8 @@
   </section>
 
   <section class="fin" id="final" aria-label="Créditos">
+    <div class="gbg-w" aria-hidden="true"><div class="gbg"><i style="background-image:url(img/bg-sino.webp)"></i></div></div>
     <div class="fin-pin">
-      <div class="gbg-w" aria-hidden="true"><div class="gbg"><i style="background-image:url(img/bg-sino.webp)"></i></div></div>
       <div class="fin-view" aria-hidden="true">
         <div class="fin-roll" id="finRoll">
           <div><p class="fin-small">Área 69 Studios presenta</p></div>
