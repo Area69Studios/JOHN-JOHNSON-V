@@ -1540,6 +1540,10 @@
       function ray(x, y) { // cuánto cae dentro del haz de luz diagonal
         var d = (x / W) - (y / H) * .4 - .42; return Math.max(0, 1 - Math.abs(d) / .2);
       }
+      function face(x, y) { // 0 sobre la cara y el cuerpo del personaje (centro del marco), 1 en los bordes
+        var dx = (x / W - .6) / .3, dy = (y / H - .48) / .5, d = Math.sqrt(dx * dx + dy * dy);
+        return Math.max(0, Math.min(1, (d - .85) / .45));
+      }
       function make(big) {
         return big ? { b: 1, x: Math.random() * W, y: Math.random() * H, r: 6 + Math.random() * 38, vx: (Math.random() - .5) * 6, vy: -2 - Math.random() * 6, a: .1 + Math.random() * .2, t: Math.random() * 6.28 }
                    : { b: 0, x: Math.random() * W, y: Math.random() * H, r: .5 + Math.random() * 1.5, vx: (Math.random() - .5) * 8, vy: -3 - Math.random() * 10, a: .45 + Math.random() * .55, t: Math.random() * 6.28 };
@@ -1555,14 +1559,14 @@
         for (var i = 0; i < ps.length; i++) {
           var p = ps[i]; p.t += dt; p.x += (p.vx + Math.sin(p.t * .7) * 3) * dt; p.y += p.vy * dt;
           if (p.y < -40) { p.y = H + 30; p.x = Math.random() * W; } if (p.x < -40) p.x = W + 30; else if (p.x > W + 40) p.x = -30;
-          var L = ray(p.x, p.y);
+          var L = ray(p.x, p.y), F = face(p.x, p.y); if (F <= 0) continue;
           if (p.b) {
-            var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r), al = p.a * (.5 + L);
-            g.addColorStop(0, 'rgba(255,226,180,' + al + ')'); g.addColorStop(.6, 'rgba(255,200,140,' + al * .6 + ')'); g.addColorStop(1, 'rgba(255,190,120,0)');
+            var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r), al = p.a * (.5 + L) * F;
+            g.addColorStop(0, 'rgba(255,178,61,' + al + ')'); g.addColorStop(.6, 'rgba(224,84,31,' + al * .5 + ')'); g.addColorStop(1, 'rgba(140,42,16,0)');
             ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
           } else {
             var tw = .55 + .45 * Math.sin(p.t * 2.3);
-            ctx.fillStyle = 'rgba(255,240,215,' + Math.min(1, p.a * (.35 + L * 1.4) * tw) + ')';
+            ctx.fillStyle = 'rgba(255,' + (L > .4 ? 200 : 170) + ',' + (L > .4 ? 110 : 70) + ',' + Math.min(1, p.a * (.35 + L * 1.4) * tw * F) + ')';
             ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 + L * .6), 0, 6.283); ctx.fill();
           }
         }
