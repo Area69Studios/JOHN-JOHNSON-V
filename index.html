@@ -240,8 +240,8 @@
       /* los tres personajes juntos a la izquierda y el título con la V en el hueco de la derecha.
          --u es 1vh en 16:9 y se encoge en pantallas más estrechas para que quepan los tres */
       :root { --u: min(1vh, .5625vw); }
-      .hero { padding-left: calc(var(--u) * 117); }
-      .lockup .name { font-size: min(8.2rem, calc((100vw - var(--u) * 117 - 56px) / 6.2)); }
+      .hero { padding-left: calc(var(--u) * 117); padding-right: calc(var(--gr) + var(--fx)); }
+      .lockup .name { font-size: min(8.2rem, calc((100vw - var(--u) * 117 - 56px - var(--fx) * 2) / 6.2)); }
       .hero-char { height: calc(var(--u) * 120); bottom: calc(100vh - var(--u) * 142); left: calc(var(--u) * -5); }
     }
     .kicker {
@@ -938,6 +938,34 @@
     }
     @media (prefers-reduced-motion: reduce) { .fin { height: auto; } .fin-pin { position: relative; } .fin-view { display: none; } }
 
+    /* ---------- Mezcla de ejemplos: marco con Johnson saliéndose, barra en píldora, títulos en dos tonos ---------- */
+    .frame { /* la portada va dentro de una tarjeta; Johnson está por encima y se sale del borde */
+      position: absolute; top: 92px; left: var(--fx); right: var(--fx); bottom: clamp(16px, 3.4vh, 40px);
+      border-radius: clamp(22px, 2.4vw, 36px); pointer-events: none;
+      border: 1px solid rgba(255, 246, 228, .3);
+      box-shadow: 0 0 0 200vmax rgba(13, 9, 7, .7), inset 0 1px 0 rgba(255, 246, 228, .35), inset 0 0 90px rgba(13, 9, 7, .35);
+      opacity: calc(1 - var(--p, 0) * 2); animation: fade 1.4s .6s ease both;
+    }
+    :root { --fx: clamp(16px, 2.6vw, 48px); }
+    .stats { right: calc(var(--fx) + 24px) !important; bottom: calc(clamp(16px, 3.4vh, 40px) + 24px) !important; }
+    .nav-mid { position: relative; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(13, 9, 7, .28); border: 1px solid rgba(255, 246, 228, .1); }
+    .nav-mid a {
+      position: relative; z-index: 1; padding: 8px 16px; border-radius: 999px; text-decoration: none;
+      font-family: var(--f-text); font-size: .82rem; letter-spacing: .01em; text-transform: none; color: var(--cal-dim); transition: color .3s;
+    }
+    .nav-mid a:hover, .nav-mid a.on { color: var(--cal); }
+    .nav-ind { /* la píldora que marca la sección en la que estás */
+      position: absolute; left: 0; top: 4px; bottom: 4px; width: 60px; border-radius: 999px;
+      background: linear-gradient(155deg, rgba(255, 246, 228, .2), rgba(255, 246, 228, .07)); box-shadow: inset 0 1px 0 rgba(255, 246, 228, .3), 0 0 0 1px rgba(255, 246, 228, .1);
+      transition: transform .5s var(--ease), width .5s var(--ease), opacity .3s;
+    }
+    .nav-mid.none .nav-ind { opacity: 0; }
+    .kicker { display: inline-flex; align-items: center; gap: 10px; }
+    @media (max-width: 1180px) { .brand span { display: none; } }
+    .prev-title em, .banda-title em { font-style: normal; color: rgba(242, 230, 208, .34); -webkit-text-stroke: 0; }
+    .banda-title { color: var(--cal); -webkit-text-stroke: 0; }
+    @media (max-width: 900px) { .frame { top: 84px; } }
+
     /* ---------- Intro: aparece el logo de Área 69, luego la V de cristal y se abre la portada ---------- */
     .intro {
       position: fixed; inset: 0; z-index: 100;
@@ -1081,6 +1109,7 @@
     <div class="photo"><img src="img/humo-bn.webp" alt="" width="1080" height="1920" fetchpriority="high"><div class="orb"></div></div>
     <div class="orb-2"></div>
     <div class="spot"></div>
+    <div class="frame"></div>
     <img class="hero-char" src="img/johnson.webp?v=4" alt="John Johnson con sombrero de paja y bandana roja" width="1150" height="1246" fetchpriority="high">
     <div class="dim"></div>
     <div class="grain"></div>
@@ -1093,7 +1122,7 @@
         <img src="img/a69.webp?v=2" alt="" width="192" height="192">
         <span>Área 69 Studios</span>
       </a>
-      <div class="nav-mid"><span class="dot"></span>En preproducción</div>
+      <div class="nav-mid" id="navMid"><i class="nav-ind" aria-hidden="true"></i><a href="#top" data-s="top" class="on">Inicio</a><a href="#sinopsis" data-s="sinopsis">Sinopsis</a><a href="#personajes" data-s="personajes">La banda</a><a href="#final" data-s="final">Créditos</a></div>
       <div class="nav-actions">
       <button class="sound" id="soundBtn" data-music-toggle type="button" aria-pressed="false" aria-label="Activar música">
         <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-label">Música</span>
@@ -1106,7 +1135,7 @@
     </nav>
 
     <section class="hero">
-      <p class="kicker">Capítulo 05</p>
+      <p class="kicker"><span class="dot"></span>Capítulo 05 · En preproducción</p>
       <h1 class="lockup" aria-label="John Johnson V">
         <span class="v-move" aria-hidden="true"><span class="v-glow">V</span><span class="v">V</span><span class="v-shine">V</span></span>
         <span class="name" aria-hidden="true">
@@ -1173,7 +1202,7 @@
     <div class="prev-glass glass">
     <header class="prev-head">
       <p class="prev-rew" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M11 6v12L2.5 12zM21.5 6v12L13 12z" fill="currentColor"/></svg>Rebobinando</p>
-      <h2 class="prev-title" id="prevTitle"><span>Previamente en</span> John Johnson</h2>
+      <h2 class="prev-title" id="prevTitle"><span>Previamente en</span> John <em>Johnson</em></h2>
     </header>
     <div class="prev-wrap">
       <span class="prev-line" aria-hidden="true"><i></i></span>
@@ -1188,7 +1217,7 @@
     <div class="banda-glass glass">
     <header class="banda-head">
       <p class="eyebrow">Costa Sur · Personajes</p>
-      <div class="banda-mask"><h2 class="banda-title" id="bandaTitle">La banda</h2></div>
+      <div class="banda-mask"><h2 class="banda-title" id="bandaTitle">La <em>banda</em></h2></div>
     </header>
     <div class="banda-grid">
       <ol class="banda-list" role="tablist" aria-label="Personajes"><li><button class="bl" type="button" role="tab" id="bl-jj" aria-controls="bf-jj" aria-selected="true" tabindex="0" data-i="0" data-name="John" style="--d:0"><span class="bl-n">01</span><span class="bl-name">John Johnson</span><span class="bl-rol">El forajido</span></button></li><li><button class="bl" type="button" role="tab" id="bl-tomas" aria-controls="bf-tomas" aria-selected="false" tabindex="-1" data-i="1" data-name="Tomás" style="--d:1"><span class="bl-n">02</span><span class="bl-name">Tomás Carreta</span><span class="bl-rol">El sensato</span></button></li><li><button class="bl" type="button" role="tab" id="bl-emilio" aria-controls="bf-emilio" aria-selected="false" tabindex="-1" data-i="2" data-name="Emilio" style="--d:2"><span class="bl-n">03</span><span class="bl-name">Emilio Shuang-Ye</span><span class="bl-rol">El imprevisible</span></button></li><li><button class="bl" type="button" role="tab" id="bl-shima" aria-controls="bf-shima" aria-selected="false" tabindex="-1" data-i="3" data-name="Shima" style="--d:3"><span class="bl-n">04</span><span class="bl-name">Shima Asuka</span><span class="bl-rol">La sombra</span></button></li><li><button class="bl" type="button" role="tab" id="bl-mere" aria-controls="bf-mere" aria-selected="false" tabindex="-1" data-i="4" data-name="Meregildo" style="--d:4"><span class="bl-n">05</span><span class="bl-name">Meregildo Smith</span><span class="bl-rol">El inexplicable</span></button></li><li><button class="bl" type="button" role="tab" id="bl-kaia" aria-controls="bf-kaia" aria-selected="false" tabindex="-1" data-i="5" data-name="Kaia" style="--d:5"><span class="bl-n">06</span><span class="bl-name">Kaia Vuković</span><span class="bl-rol">La soldado</span></button></li></ol>
@@ -1468,6 +1497,30 @@
       }
       addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
       addEventListener('resize', upd); upd();
+    })();
+  </script>
+  <script>
+    (function () { // barra: la píldora sigue a la sección en la que estás
+      var mid = document.getElementById('navMid'); if (!mid) return;
+      var ind = mid.querySelector('.nav-ind'), links = mid.querySelectorAll('a'), cur = '';
+      function place() {
+        var a = mid.querySelector('a.on'); mid.classList.toggle('none', !a); if (!a) return;
+        ind.style.width = a.offsetWidth + 'px'; ind.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+      }
+      function set(id) {
+        if (id === cur) return; cur = id;
+        for (var i = 0; i < links.length; i++) links[i].classList.toggle('on', links[i].getAttribute('data-s') === id);
+        place();
+      }
+      var ids = ['sinopsis', 'previamente', 'personajes', 'final'], raf = 0;
+      function upd() {
+        raf = 0; var mid2 = innerHeight * .5, id = 'top';
+        for (var i = 0; i < ids.length; i++) { var el = document.getElementById(ids[i]); if (el && el.getBoundingClientRect().top < mid2) id = ids[i]; }
+        set(id);
+      }
+      addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
+      addEventListener('resize', place); if (document.fonts) document.fonts.ready.then(place);
+      upd(); place();
     })();
   </script>
 </body>
