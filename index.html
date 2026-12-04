@@ -891,6 +891,20 @@
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
     .fin-jj { position: relative; font-size: var(--t); color: rgba(13, 9, 7, .28); -webkit-text-stroke: 1.6px rgba(255, 246, 228, .95); }
+    /* fuego en la V del cierre: degradado que hierve, resplandor que late y brasas que suben (solo mientras se ve el cierre) */
+    .fin-title { position: relative; }
+    .fin-fire { position: absolute; z-index: -1; left: 50%; top: 50%; width: 260%; height: 190%; translate: -50% -58%; pointer-events: none; }
+    .fin-glow {
+      position: absolute; z-index: -2; left: 50%; top: 55%; width: calc(var(--t) * 5.2); aspect-ratio: 1 / 1.1; translate: -50% -50%; pointer-events: none; border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(255, 150, 50, .5), rgba(224, 84, 31, .24) 45%, rgba(140, 42, 16, .08) 70%, transparent);
+      opacity: 0; transition: opacity 1.6s var(--ease);
+    }
+    .fin.end .fin-glow { opacity: 1; animation: fin-flicker 2.6s ease-in-out infinite alternate; }
+    @keyframes fin-flicker { 0% { transform: scale(1); } 30% { transform: scale(1.05) translateY(-1%); } 55% { transform: scale(.97); } 80% { transform: scale(1.04) translateY(-2%); } 100% { transform: scale(1); } }
+    .fin-v { background-size: 100% 180%; background-position: 0 20%; }
+    .fin.end .fin-v { animation: heat 3.2s ease-in-out infinite alternate; }
+    .fin-v { filter: drop-shadow(0 0 calc(var(--t) * .2) rgba(255, 120, 30, .5)); }
+    @media (prefers-reduced-motion: reduce) { .fin.end .fin-glow, .fin.end .fin-v { animation: none; } .fin-fire { display: none; } }
     .fin-soon { font-family: var(--f-data); font-size: .8rem; letter-spacing: .5em; text-transform: uppercase; color: var(--sol); padding-left: .5em; }
     .fin-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
     .fin-btns a {
@@ -1210,7 +1224,7 @@
         </div>
       </div>
       <div class="fin-end">
-        <h2 class="fin-title" aria-label="John Johnson V"><span class="fin-v" aria-hidden="true">V</span><span class="fin-jj" aria-hidden="true">John Johnson</span></h2>
+        <h2 class="fin-title" aria-label="John Johnson V"><span class="fin-glow" aria-hidden="true"></span><canvas class="fin-fire" aria-hidden="true"></canvas><span class="fin-v" aria-hidden="true">V</span><span class="fin-jj" aria-hidden="true">John Johnson</span></h2>
         <p class="fin-soon">Próximamente</p>
         <div class="fin-btns"><a href="#previamente">Ver la saga desde el principio</a><a href="#top">Volver arriba ↑</a></div>
       </div>
@@ -1402,6 +1416,64 @@
         new IntersectionObserver(function (es, o) { es.forEach(function (e) { if (e.isIntersecting) { [].forEach.call(sec.querySelectorAll('.sa img'), function (im) { if (im.decode) im.decode().catch(function () {}); }); sec.classList.add('in'); restart(fichas[cur], 'go'); o.disconnect(); } }); }, { threshold: .15 }).observe(sec);
         new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: .45 }).observe(sec.querySelector('.sel'));
       } else { sec.classList.add('in'); visible = true; }
+    })();
+  </script>
+  <script>
+    (function () { // fuego y brasas alrededor de la V del cierre
+      var sec = document.getElementById('final'); if (!sec) return;
+      var cv = sec.querySelector('.fin-fire'), v = sec.querySelector('.fin-v');
+      if (!cv || !cv.getContext || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var accF = 0, accS = 0, ctx = cv.getContext('2d'), W = 0, H = 0, dpr = 1, ps = [], raf = 0, last = 0, inView = false;
+      var vx = 0, vy = 0, vw = 0, vh = 0;
+      function size() {
+        var r = cv.getBoundingClientRect(), b = v.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+        // la V real ocupa más o menos el 80 % central de su caja y baja hasta el 92 %
+        vw = b.width * .78; vh = b.height * .8; vx = b.left - r.left + (b.width - vw) / 2; vy = b.top - r.top + b.height * .1;
+      }
+      function onV() { // un punto en uno de los dos trazos de la V
+        var t = Math.pow(Math.random(), 1.7), side = Math.random() < .5 ? 0 : 1, w = vw * .2;
+        var x0 = side ? vx + vw - w * .5 : vx + w * .5, x1 = vx + vw / 2;
+        return [x0 + (x1 - x0) * t + (Math.random() - .5) * w * (1 - t * .6), vy + vh * t];
+      }
+      function spawn(kind) {
+        var p = onV(), s = vw / 300;
+        if (kind) ps.push({ k: 1, x: p[0], y: p[1], vx: (Math.random() - .5) * 18 * s, vy: -(40 + Math.random() * 70) * s, r: (30 + Math.random() * 50) * s, life: 0, max: .8 + Math.random() * .8 });
+        else ps.push({ k: 0, x: p[0], y: p[1] + Math.random() * vh * .15, vx: (Math.random() - .5) * 60 * s, vy: -(60 + Math.random() * 150) * s, r: (1 + Math.random() * 2.2) * Math.max(1, s), life: 0, max: 1.6 + Math.random() * 2.4, w: Math.random() * 6.28 });
+      }
+      function frame(now) {
+        raf = 0;
+        var dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+        var on = sec.classList.contains('end') && inView;
+        if (on) { accF += dt * 80; accS += dt * 34; while (accF >= 1) { spawn(1); accF--; } while (accS >= 1) { spawn(0); accS--; } }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
+        for (var i = ps.length - 1; i >= 0; i--) {
+          var p = ps[i]; p.life += dt;
+          if (p.life >= p.max) { ps.splice(i, 1); continue; }
+          var k = p.life / p.max;
+          if (p.k) { // llama: mancha blanda que sube, se encoge y pasa de amarillo a rojo
+            p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 30 * dt;
+            var r = p.r * (1 - k * .5), a = Math.sin(k * Math.PI) * .42;
+            var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+            g.addColorStop(0, 'rgba(255,' + Math.round(200 - 120 * k) + ',' + Math.round(90 - 70 * k) + ',' + a + ')');
+            g.addColorStop(1, 'rgba(140,42,16,0)');
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.fill();
+          } else { // brasa: chispa que sube haciendo eses y se apaga
+            p.w += dt * 3; p.x += (p.vx + Math.sin(p.w) * 16) * dt; p.y += p.vy * dt;
+            var al = (k < .1 ? k * 10 : 1 - (k - .1) / .9) * .95;
+            ctx.fillStyle = 'rgba(255,' + Math.round(220 - 110 * k) + ',' + Math.round(140 - 110 * k) + ',' + al + ')';
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+            ctx.fillStyle = 'rgba(255,120,30,' + al * .18 + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4, 0, 6.283); ctx.fill();
+          }
+        }
+        if (on || ps.length) raf = requestAnimationFrame(frame); else last = 0;
+      }
+      function kick() { if (!raf && sec.classList.contains('end') && inView) { size(); raf = requestAnimationFrame(frame); } }
+      new MutationObserver(kick).observe(sec, { attributes: true, attributeFilter: ['class'] });
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { inView = es[0].isIntersecting; kick(); }).observe(cv);
+      else inView = true;
+      window.addEventListener('resize', function () { if (raf) size(); });
     })();
   </script>
   <script src="audio.js?v=12"></script>
