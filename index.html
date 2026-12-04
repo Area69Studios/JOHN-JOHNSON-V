@@ -382,29 +382,34 @@
     .dim { position: absolute; inset: 0; background: #0d0907; opacity: calc(var(--p) * .55); pointer-events: none; }
     .hero-char { translate: 0 calc(var(--p) * 14vh); }
 
-    /* ---------- Sinopsis ---------- */
-    .sino {
-      position: relative; z-index: 3;
-      background: var(--bg);
-      min-height: 100vh; min-height: 100svh;
-      display: grid; align-items: center;
-      padding: clamp(90px, 14vh, 150px) var(--gr) clamp(60px, 10vh, 110px) var(--gl);
-      overflow-x: clip; /* recorta a los lados sin tapar el fundido de arriba */
-    }
+    /* ---------- Sinopsis: se queda fija mientras bajas; cambian los planos y el texto se ilumina palabra a palabra ---------- */
+    .sino { position: relative; z-index: 3; background: var(--bg); height: 340vh; }
     .sino::before { /* la portada se funde con la sección */
       content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 2px);
       height: 30vh; pointer-events: none;
       background: linear-gradient(180deg, rgba(13, 9, 7, 0) 0%, rgba(13, 9, 7, .19) 25%, rgba(13, 9, 7, .5) 50%, rgba(13, 9, 7, .81) 75%, rgba(13, 9, 7, .96) 90%, var(--bg) 100%);
     }
-    .sino::after { /* un resto del atardecer al fondo de la sección */
-      content: ""; position: absolute; z-index: -1; pointer-events: none;
-      width: 70vmax; aspect-ratio: 1; left: -25vmax; top: 50%; translate: 0 -50%;
-      background: radial-gradient(closest-side, rgba(224, 84, 31, .16), rgba(140, 42, 16, .06) 55%, transparent);
+    .sino-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; align-items: center; isolation: isolate; }
+    .sino-frames { position: absolute; inset: 0; z-index: -2; background: #0b0806; }
+    .sino-frames img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      opacity: 0; transform: scale(1.12); transition: opacity 1.1s ease, transform 6s cubic-bezier(.2, .6, .2, 1);
     }
+    .sino-frames img.on { opacity: 1; transform: scale(1.02); }
+    .sino-pin::before { /* oscurece para leer: más a la izquierda, donde va el texto */
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(13, 9, 7, .94) 0%, rgba(13, 9, 7, .82) 38%, rgba(13, 9, 7, .45) 70%, rgba(13, 9, 7, .3) 100%),
+        linear-gradient(180deg, rgba(13, 9, 7, .2), rgba(13, 9, 7, 0) 30%, rgba(13, 9, 7, 0) 70%, rgba(13, 9, 7, .6));
+    }
+    .sino-bar { position: absolute; left: 0; right: 0; height: 6.5vh; background: #000; z-index: 1; pointer-events: none; transition: transform 1.2s var(--ease); }
+    .sino-bar-t { top: 0; } .sino-bar-b { bottom: 0; }
+    .js .sino:not(.in) .sino-bar-t { transform: translateY(-100%); }
+    .js .sino:not(.in) .sino-bar-b { transform: translateY(100%); }
     .sino-in {
-      position: relative; z-index: 1;
-      width: min(1240px, 100%); margin-inline: auto;
-      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 96px); align-items: center;
+      position: relative; z-index: 2;
+      width: min(1240px, 100%); margin-inline: auto; padding: 9vh var(--gr) 9vh var(--gl);
+      display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 6vw, 96px); align-items: center;
     }
     .sino-head { display: grid; gap: clamp(10px, 2vh, 18px); }
     .eyebrow {
@@ -412,58 +417,60 @@
       display: flex; align-items: center; gap: 12px;
     }
     .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--sol); }
-    .sino-title { font-family: var(--f-display); font-weight: 900; text-transform: uppercase; line-height: .8; }
+    .sino-title { font-family: var(--f-display); font-weight: 900; text-transform: uppercase; line-height: .82; display: grid; }
     .sino-jj {
-      display: block; font-size: clamp(1.6rem, 3.2vw, 2.8rem); letter-spacing: .06em;
-      color: transparent; -webkit-text-stroke: 1.4px rgba(255, 246, 228, .9);
+      font-size: clamp(2.6rem, 5.4vw, 5.2rem); letter-spacing: .02em;
+      color: transparent; -webkit-text-stroke: 1.6px rgba(255, 246, 228, .92);
     }
-    .sino-drift {
-      position: relative; display: inline-block;
-      font-size: clamp(6rem, 17vw, 15.5rem); letter-spacing: .01em;
-      padding-right: .08em; margin-left: -.04em;
+    .sino-v {
+      font-size: clamp(9rem, 19vw, 17rem); line-height: .78; padding-top: .06em;
       background: linear-gradient(180deg, var(--sol-blanco) 0%, var(--sol) 38%, var(--oxido) 72%, var(--brasa) 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
-      transform: skewX(-9deg);
+      transition: transform 1.3s var(--ease), opacity 1.1s var(--ease);
     }
-    .sino-drift-move { /* derrapa un poco al pasar por la sección (en un envoltorio para no repintar el degradado) */
-      display: inline-block;
-      translate: calc((.5 - var(--s, .5)) * 9vw) 0;
-      will-change: translate;
-    }
-    .sino-skid { /* marcas de derrape bajo la palabra */
-      display: block; height: 10px; width: min(560px, 80%); margin-top: clamp(10px, 2vh, 18px);
-      background: repeating-linear-gradient(90deg, rgba(242, 230, 208, .22) 0 34px, transparent 34px 46px);
-      -webkit-mask: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
-              mask: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
-      transform-origin: left; transform: skewX(-30deg);
-    }
-    .sino-body { display: grid; gap: clamp(16px, 2.6vh, 24px); }
-    .sino-body p { font-family: var(--f-text); color: var(--cal-dim); font-size: clamp(1rem, 1.15vw, 1.12rem); line-height: 1.65; max-width: 56ch; }
-    .sino-body .sino-lead { color: var(--cal); font-size: clamp(1.12rem, 1.5vw, 1.4rem); line-height: 1.5; font-weight: 500; }
+    .js .sino:not(.in) .sino-v { transform: translateY(18%); opacity: 0; }
+    .sino-body { display: grid; gap: clamp(14px, 2.4vh, 22px); }
+    .sino-body p { font-family: var(--f-text); color: var(--cal); font-size: clamp(1rem, 1.2vw, 1.16rem); line-height: 1.6; max-width: 56ch; }
+    .sino-body .sino-lead { font-size: clamp(1.1rem, 1.55vw, 1.42rem); line-height: 1.48; font-weight: 500; }
     .sino-body em { font-style: normal; color: var(--sol); }
-    .sino-body strong { font-weight: 500; color: var(--cal); }
+    .sino-body strong { font-weight: 500; color: var(--sol); }
+    .sino .w { opacity: .2; transition: opacity .45s ease; }
+    .sino .w.on { opacity: 1; }
+    .sino-outro { display: grid; gap: clamp(14px, 2.4vh, 22px); transition: opacity .9s var(--ease), transform 1s var(--ease); }
+    .sino:not(.end) .sino-outro { opacity: 0; transform: translateY(18px); }
     .sino-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
     .sino-tags li {
       font-family: var(--f-data); font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: var(--cal);
       padding: 8px 13px; border-radius: 999px;
-      background: rgba(242, 230, 208, .06); border: 1px solid var(--line);
+      background: rgba(13, 9, 7, .45); border: 1px solid rgba(242, 230, 208, .2);
     }
-    .sino-tags li:first-child { border-color: rgba(255, 178, 61, .45); color: var(--sol); }
-    .sino-end {
-      padding-top: clamp(14px, 2.4vh, 22px); border-top: 1px solid var(--line);
-      font-family: var(--f-display) !important; font-weight: 500; text-transform: uppercase;
-      font-size: clamp(1.3rem, 2.1vw, 1.9rem) !important; line-height: 1.08 !important; letter-spacing: .02em; color: var(--cal) !important;
+    .sino-tags li:first-child { border-color: rgba(255, 178, 61, .55); color: var(--sol); }
+    .sino-body .sino-end {
+      padding-top: clamp(12px, 2vh, 18px); border-top: 1px solid var(--line);
+      font-family: var(--f-display); font-weight: 500; text-transform: uppercase;
+      font-size: clamp(1.25rem, 2vw, 1.8rem); line-height: 1.08; letter-spacing: .02em; color: var(--cal);
     }
-    /* entrada al llegar a la sección */
-    .sino [data-r] { transition: opacity 1.1s var(--ease), transform 1.2s var(--ease), clip-path 1.3s var(--ease); transition-delay: calc(var(--d, 0) * .12s); }
-    .js .sino:not(.in) [data-r] { opacity: 0; transform: translateY(34px); }
-    .js .sino:not(.in) .sino-drift { clip-path: inset(0 100% 0 0); }
-    .sino-drift { clip-path: inset(-10% -10% -10% -10%); }
-    .js .sino:not(.in) .sino-skid { transform: skewX(-30deg) scaleX(0); }
-    .sino-skid { transition: transform 1.4s .5s var(--ease); }
+    .sino-hud {
+      position: absolute; z-index: 2; left: var(--gl); right: var(--gr); bottom: calc(6.5vh + 14px);
+      display: flex; align-items: center; gap: 18px;
+      font-family: var(--f-data); font-size: .64rem; letter-spacing: .2em; text-transform: uppercase; color: var(--cal-dim);
+    }
+    .sino-hud b { color: var(--cal); font-weight: 400; }
+    .sino-tc { color: var(--sol); }
+    .sino-prog { flex: 1; height: 1px; background: rgba(242, 230, 208, .18); position: relative; max-width: 360px; margin-left: auto; }
+    .sino-prog i { position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); background: var(--sol); }
     @media (max-width: 900px) {
-      .sino-in { grid-template-columns: minmax(0, 1fr); }
-      .sino { align-items: start; }
+      .sino { height: 300vh; }
+      .sino-in { grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: center; padding-top: calc(6.5vh + 64px); padding-bottom: calc(6.5vh + 40px); }
+      .sino-title { grid-auto-flow: column; justify-content: start; align-items: end; gap: 12px; }
+      .sino-jj { font-size: clamp(2rem, 9vw, 3.4rem); }
+      .sino-v { font-size: clamp(4.4rem, 20vw, 7rem); }
+      .sino-pin::before { background: linear-gradient(180deg, rgba(13, 9, 7, .85), rgba(13, 9, 7, .72) 50%, rgba(13, 9, 7, .9)); }
+      .sino-body p { font-size: .95rem; line-height: 1.5; }
+      .sino-body .sino-lead { font-size: 1.02rem; line-height: 1.45; }
+      .sino-tags { display: none; }
+      .sino-body .sino-end { font-size: 1.1rem; }
+      .sino-hud .sino-prog { display: none; }
     }
 
     /* ---------- Previamente: lo que pasó en I–IV, en una línea temporal ---------- */
@@ -966,23 +973,24 @@
   </div>
 
   <section class="sino" id="sinopsis" aria-labelledby="sinoTitle">
-    <div class="sino-in">
-      <header class="sino-head">
-        <p class="eyebrow" data-r>Sinopsis · Capítulo 05</p>
-        <h2 class="sino-title" id="sinoTitle">
-          <span class="sino-jj" data-r style="--d: 1">John Johnson V</span>
-          <span class="sino-drift-move"><span class="sino-drift">Drift</span></span>
-        </h2>
-        <span class="sino-skid" aria-hidden="true"></span>
-      </header>
-      <div class="sino-body">
-        <p class="sino-lead" data-r style="--d: 2">En <em>John Johnson V: Drift</em>, Costa Sur se adentra en el peligroso mundo de las carreras clandestinas, las apuestas ilegales y las organizaciones criminales. Cuando surge la oportunidad de golpear a una poderosa familia que atraviesa un momento delicado, Johnson y los suyos se ven envueltos en una operación que pondrá a prueba sus habilidades, su lealtad y su capacidad para trabajar juntos.</p>
-        <p data-r style="--d: 3">Entre persecuciones, enfrentamientos armados, rivalidades y situaciones completamente imprevisibles, Costa Sur descubrirá que meterse en los asuntos de <strong>los Krüger</strong> puede tener consecuencias mucho mayores de lo esperado.</p>
-        <ul class="sino-tags" data-r style="--d: 4" aria-label="Claves del capítulo">
-          <li>Carreras clandestinas</li><li>Apuestas ilegales</li><li>Los Krüger</li><li>Costa Sur</li>
-        </ul>
-        <p class="sino-end" data-r style="--d: 5">Una nueva entrega con más acción, coches, humor negro y el caos característico de John Johnson.</p>
+    <div class="sino-pin">
+      <div class="sino-frames" aria-hidden="true"><img class="sf on" src="img/sino-1.webp" alt="" loading="lazy" decoding="async"><img class="sf" src="img/sino-2.webp" alt="" loading="lazy" decoding="async"><img class="sf" src="img/sino-3.webp" alt="" loading="lazy" decoding="async"><img class="sf" src="img/sino-4.webp" alt="" loading="lazy" decoding="async"><img class="sf" src="img/sino-5.webp" alt="" loading="lazy" decoding="async"><img class="sf" src="img/sino-6.webp" alt="" loading="lazy" decoding="async"></div>
+      <span class="sino-bar sino-bar-t" aria-hidden="true"></span><span class="sino-bar sino-bar-b" aria-hidden="true"></span>
+      <div class="sino-in">
+        <header class="sino-head">
+          <p class="eyebrow">Sinopsis · Capítulo 05</p>
+          <h2 class="sino-title" id="sinoTitle"><span class="sino-jj">John Johnson</span> <span class="sino-v">V</span></h2>
+        </header>
+        <div class="sino-body">
+          <p class="sino-lead"><span class="w">En</span> <em><span class="w">John</span> <span class="w">Johnson</span> <span class="w">V</span></em><span class="w">,</span> <span class="w">Costa</span> <span class="w">Sur</span> <span class="w">se</span> <span class="w">adentra</span> <span class="w">en</span> <span class="w">el</span> <span class="w">peligroso</span> <span class="w">mundo</span> <span class="w">de</span> <span class="w">las</span> <span class="w">carreras</span> <span class="w">clandestinas,</span> <span class="w">las</span> <span class="w">apuestas</span> <span class="w">ilegales</span> <span class="w">y</span> <span class="w">las</span> <span class="w">organizaciones</span> <span class="w">criminales.</span> <span class="w">Cuando</span> <span class="w">surge</span> <span class="w">la</span> <span class="w">oportunidad</span> <span class="w">de</span> <span class="w">golpear</span> <span class="w">a</span> <span class="w">una</span> <span class="w">poderosa</span> <span class="w">familia</span> <span class="w">que</span> <span class="w">atraviesa</span> <span class="w">un</span> <span class="w">momento</span> <span class="w">delicado,</span> <span class="w">Johnson</span> <span class="w">y</span> <span class="w">los</span> <span class="w">suyos</span> <span class="w">se</span> <span class="w">ven</span> <span class="w">envueltos</span> <span class="w">en</span> <span class="w">una</span> <span class="w">operación</span> <span class="w">que</span> <span class="w">pondrá</span> <span class="w">a</span> <span class="w">prueba</span> <span class="w">sus</span> <span class="w">habilidades,</span> <span class="w">su</span> <span class="w">lealtad</span> <span class="w">y</span> <span class="w">su</span> <span class="w">capacidad</span> <span class="w">para</span> <span class="w">trabajar</span> <span class="w">juntos.</span></p>
+          <p><span class="w">Entre</span> <span class="w">persecuciones,</span> <span class="w">enfrentamientos</span> <span class="w">armados,</span> <span class="w">rivalidades</span> <span class="w">y</span> <span class="w">situaciones</span> <span class="w">completamente</span> <span class="w">imprevisibles,</span> <span class="w">Costa</span> <span class="w">Sur</span> <span class="w">descubrirá</span> <span class="w">que</span> <span class="w">meterse</span> <span class="w">en</span> <span class="w">los</span> <span class="w">asuntos</span> <span class="w">de</span> <strong><span class="w">los</span> <span class="w">Krüger</span></strong> <span class="w">puede</span> <span class="w">tener</span> <span class="w">consecuencias</span> <span class="w">mucho</span> <span class="w">mayores</span> <span class="w">de</span> <span class="w">lo</span> <span class="w">esperado.</span></p>
+          <div class="sino-outro">
+            <ul class="sino-tags" aria-label="Claves del capítulo"><li>Carreras clandestinas</li><li>Apuestas ilegales</li><li>Los Krüger</li><li>Costa Sur</li></ul>
+            <p class="sino-end">Una nueva entrega con más acción, coches, humor negro y el caos característico de John Johnson.</p>
+          </div>
+        </div>
       </div>
+      <div class="sino-hud" aria-hidden="true"><span class="sino-tc">00:00:00</span><span class="sino-fr">Plano <b>01</b> / 06</span><span class="sino-prog"><i></i></span></div>
     </div>
   </section>
 
@@ -993,7 +1001,7 @@
     </header>
     <div class="prev-wrap">
       <span class="prev-line" aria-hidden="true"><i></i></span>
-      <ol class="prev-list"><li class="pv"><a class="pv-shot" href="https://youtu.be/kE6sGM5buLs" target="_blank" rel="noopener" aria-label="Ver John Johnson 1 en YouTube"><img src="img/cap1.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">I</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 8:44</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 1 · El Documental</p><h3>John Johnson 1</h3><p class="pv-sum">En San Dennis, Tomás encontró a Johnson. Iba a ser una entrevista más. Johnson hablaba lo justo, midiendo cada palabra. Había cosas que no pensaba contar.</p></div></li><li class="pv"><a class="pv-shot" href="https://www.youtube.com/watch?v=knUqyG9GDU4" target="_blank" rel="noopener" aria-label="Ver John Johnson 2 en YouTube"><img src="img/cap2.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">II</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 11:52</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 2 · El Documental</p><h3>John Johnson 2</h3><p class="pv-sum">Siguieron viéndose. La conversación dejó de ser trabajo. El divorcio apareció entre frases cortas. Algo se había roto antes de todo lo demás. Pero aún no era el momento de entenderlo.</p></div></li><li class="pv"><a class="pv-shot" href="https://www.youtube.com/watch?v=rvQgZ6pyjV0" target="_blank" rel="noopener" aria-label="Ver John Johnson 3 en YouTube"><img src="img/cap3.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">III</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 26:25</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 3 · La Película</p><h3>John Johnson 3</h3><p class="pv-sum">Apareció Emilio. El plan era rápido. Un banco, entrar y salir. Durante un momento, parecía que funcionaba. Luego llegaron los Muslacos. Y Johnson desapareció.</p></div></li><li class="pv"><a class="pv-shot" href="https://youtu.be/4auuwvGpFg4" target="_blank" rel="noopener" aria-label="Ver John Johnson 4 en YouTube"><img src="img/cap4.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">IV</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 48:00</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 4 · La Película</p><h3>John Johnson 4</h3><p class="pv-sum">Johnson fue abandonado en el mar. Llegó a una isla sin nombre. Algo en él desapareció. Cuando Tomás y Emilio parten a buscarlo, los Muslacos van detrás. Lo que encuentran no es un rescate.</p></div></li><li class="pv pv-next"><a class="pv-shot pv-v" href="#sinopsis" aria-label="Leer la sinopsis del capítulo 5"><span class="pv-vbig" aria-hidden="true">V</span><span class="pv-play">Próximamente</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 5 · Drift</p><h3>John Johnson 5</h3><p class="pv-sum">Costa Sur se mete en carreras clandestinas, apuestas ilegales y un golpe a los Krüger. Lo que viene ahora todavía no se ha contado.</p></div></li></ol>
+      <ol class="prev-list"><li class="pv"><a class="pv-shot" href="https://youtu.be/kE6sGM5buLs" target="_blank" rel="noopener" aria-label="Ver John Johnson 1 en YouTube"><img src="img/cap1.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">I</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 8:44</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 1 · El Documental</p><h3>John Johnson 1</h3><p class="pv-sum">En San Dennis, Tomás encontró a Johnson. Iba a ser una entrevista más. Johnson hablaba lo justo, midiendo cada palabra. Había cosas que no pensaba contar.</p></div></li><li class="pv"><a class="pv-shot" href="https://www.youtube.com/watch?v=knUqyG9GDU4" target="_blank" rel="noopener" aria-label="Ver John Johnson 2 en YouTube"><img src="img/cap2.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">II</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 11:52</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 2 · El Documental</p><h3>John Johnson 2</h3><p class="pv-sum">Siguieron viéndose. La conversación dejó de ser trabajo. El divorcio apareció entre frases cortas. Algo se había roto antes de todo lo demás. Pero aún no era el momento de entenderlo.</p></div></li><li class="pv"><a class="pv-shot" href="https://www.youtube.com/watch?v=rvQgZ6pyjV0" target="_blank" rel="noopener" aria-label="Ver John Johnson 3 en YouTube"><img src="img/cap3.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">III</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 26:25</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 3 · La Película</p><h3>John Johnson 3</h3><p class="pv-sum">Apareció Emilio. El plan era rápido. Un banco, entrar y salir. Durante un momento, parecía que funcionaba. Luego llegaron los Muslacos. Y Johnson desapareció.</p></div></li><li class="pv"><a class="pv-shot" href="https://youtu.be/4auuwvGpFg4" target="_blank" rel="noopener" aria-label="Ver John Johnson 4 en YouTube"><img src="img/cap4.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">IV</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 48:00</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 4 · La Película</p><h3>John Johnson 4</h3><p class="pv-sum">Johnson fue abandonado en el mar. Llegó a una isla sin nombre. Algo en él desapareció. Cuando Tomás y Emilio parten a buscarlo, los Muslacos van detrás. Lo que encuentran no es un rescate.</p></div></li><li class="pv pv-next"><a class="pv-shot pv-v" href="#sinopsis" aria-label="Leer la sinopsis del capítulo 5"><span class="pv-vbig" aria-hidden="true">V</span><span class="pv-play">Próximamente</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 5 · Próximamente</p><h3>John Johnson 5</h3><p class="pv-sum">Costa Sur se mete en carreras clandestinas, apuestas ilegales y un golpe a los Krüger. Lo que viene ahora todavía no se ha contado.</p></div></li></ol>
     </div>
   </section>
 
@@ -1025,7 +1033,7 @@
         var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, lastP = '', lastQ = '', isPast = false, isSc = false;
         var pEls = document.querySelectorAll('.bg, .hero, .ui-foot');
         var spot = document.querySelector('.spot'), sx = 0, sy = 0, spotRaf = 0;
-        var sinoEl = document.getElementById('sinopsis'), drift = document.querySelector('.sino-drift-move'), lastS = '';
+        var sinoEl = document.getElementById('sinopsis');
         var fine = window.matchMedia('(hover: hover) and (pointer: fine)'); // solo con ratón
         function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
         function frame() {
@@ -1042,8 +1050,6 @@
           var pv = Math.min(1.2, y / h).toFixed(3);
           if (pv !== lastP) { lastP = pv; for (var i = 0; i < pEls.length; i++) pEls[i].style.setProperty('--p', pv); }
           var past = y >= sinoEl.offsetTop - 2; // la Sinopsis ya cubre toda la pantalla
-          var sv = clamp((y + h - sinoEl.offsetTop) / (h + sinoEl.offsetHeight)).toFixed(3);
-          if (sv !== lastS) { lastS = sv; drift.style.setProperty('--s', sv); }
           if (past !== isPast) { isPast = past; root.classList.toggle('past', past); }
           var sc = y > 2;
           if (sc !== isSc) { isSc = sc; root.classList.toggle('scrolled', sc); }
@@ -1091,6 +1097,37 @@
         intro.style.animation = 'intro-out .6s cubic-bezier(.7, 0, .2, 1) forwards';
         release(); setTimeout(remove, 650);
       });
+    })();
+  </script>
+  <script>
+    (function () { // Sinopsis: los planos cambian y las palabras se encienden según bajas
+      var sec = document.getElementById('sinopsis'); if (!sec) return;
+      var frames = sec.querySelectorAll('.sf'), words = sec.querySelectorAll('.w');
+      var fr = sec.querySelector('.sino-fr b'), tc = sec.querySelector('.sino-tc'), bar = sec.querySelector('.sino-prog i');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) { [].forEach.call(words, function (w) { w.classList.add('on'); }); sec.classList.add('end'); return; }
+      var raf = 0, lastF = -1, lastW = -1, isEnd = false;
+      function upd() {
+        raf = 0;
+        var r = sec.getBoundingClientRect(), span = sec.offsetHeight - innerHeight;
+        var p = span > 0 ? -r.top / span : 0; p = p < 0 ? 0 : p > 1 ? 1 : p;
+        var f = Math.min(frames.length - 1, Math.floor(p * frames.length));
+        if (f !== lastF) {
+          if (lastF >= 0) frames[lastF].classList.remove('on');
+          frames[f].classList.add('on'); lastF = f; fr.textContent = '0' + (f + 1);
+        }
+        var n = Math.round(Math.min(1, p / .78) * words.length);
+        if (n !== lastW) {
+          for (var i = Math.min(n, lastW < 0 ? 0 : lastW); i < Math.max(n, lastW); i++) words[i].classList.toggle('on', i < n);
+          lastW = n;
+        }
+        var end = p > .8; if (end !== isEnd) { isEnd = end; sec.classList.toggle('end', end); }
+        bar.style.transform = 'scaleX(' + p.toFixed(3) + ')';
+        var s = Math.floor(p * 154); tc.textContent = '00:0' + Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+      }
+      addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
+      addEventListener('resize', upd);
+      upd();
     })();
   </script>
   <script>
@@ -1208,7 +1245,7 @@
       if ('IntersectionObserver' in window) {
         new IntersectionObserver(function (es, o) {
           es.forEach(function (e) { if (e.isIntersecting) { sino.classList.add('in'); o.disconnect(); } });
-        }, { threshold: .25 }).observe(sino);
+        }, { threshold: .05 }).observe(sino);
       } else sino.classList.add('in');
 
       // La barra se oscurece un poco al bajar, para leerse sobre las secciones
