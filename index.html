@@ -399,7 +399,7 @@
       will-change: transform; animation: fade 1.6s .2s ease backwards, fin-flicker 2.6s 1.8s ease-in-out infinite alternate;
     }
     .scrolled .v-heat { animation-play-state: running, paused; }
-    .v-embers { position: absolute; z-index: -1; left: 50%; top: 50%; width: 200%; height: 170%; translate: -50% -62%; pointer-events: none; }
+    .v-embers { position: absolute; z-index: -1; left: 50%; top: 50%; width: 150%; height: 170%; translate: -50% -62%; pointer-events: none; }
     @media (prefers-reduced-motion: reduce) { .v-heat { animation: none; } .v-embers { display: none; } }
     .v-shine {
       background: linear-gradient(105deg, transparent 38%, rgba(255, 250, 235, .85) 48%, rgba(255, 250, 235, .2) 54%, transparent 62%);
@@ -1097,6 +1097,116 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
+
+    /* ===== Detalles de los ejemplos (2026-12-04): aviso y botón con brillo en la portada, tarjetas con mini ilustración,
+       anillos finos, puntos de sección y palabras gigantes de fondo ===== */
+    /* aviso tipo «● Nuevo · …» sobre la V */
+    .kicker .k-new { padding: 3px 8px 2px; margin-left: -8px; border-radius: 999px; background: var(--sol); color: #1a0f06; letter-spacing: .14em; font-size: .9em; box-shadow: 0 0 14px rgba(255, 178, 61, .55); }
+    .kicker .k-go { width: 9px; height: 9px; margin-right: -4px; opacity: .6; }
+    /* botón principal con brillo y datos con check */
+    .hero-cta { position: relative; z-index: 7; display: grid; justify-items: center; gap: 14px; margin-top: clamp(14px, 3.4vh, 34px); opacity: calc(1 - var(--p) * 2.5); animation: fade 1.2s 1.3s ease both; }
+    .cta {
+      display: inline-flex; align-items: center; gap: 12px; padding: 14px 18px 14px 26px; border-radius: 999px; text-decoration: none;
+      font-family: var(--f-text); font-weight: 500; font-size: .98rem; color: #1a0f06;
+      background: linear-gradient(180deg, #ffd58a, var(--sol) 55%, #f39a2c);
+      box-shadow: inset 0 1px 0 rgba(255, 250, 235, .8), 0 0 0 1px rgba(255, 214, 150, .5), 0 12px 36px -8px rgba(255, 140, 40, .7), 0 0 60px -6px rgba(255, 150, 50, .55);
+      transition: transform .35s var(--ease), box-shadow .35s var(--ease);
+    }
+    .cta i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(26, 15, 6, .12); transition: transform .35s var(--ease); }
+    .cta:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255, 250, 235, .8), 0 0 0 1px rgba(255, 214, 150, .6), 0 16px 44px -8px rgba(255, 140, 40, .85), 0 0 80px -4px rgba(255, 150, 50, .7); }
+    .cta:hover i { transform: translateX(3px); }
+    .checks { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; font-family: var(--f-text); font-size: .8rem; color: rgba(255, 246, 228, .82); text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+    .checks li { display: inline-flex; align-items: center; gap: 7px; }
+    .checks li::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255, 178, 61, .8);
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 7.2l2 2 4-4.4' fill='none' stroke='%23ffb23d' stroke-width='1.5'/%3E%3C/svg%3E") center / 100% no-repeat; }
+    @media (max-width: 640px) { .kicker { font-size: .6rem; letter-spacing: .14em; padding: 6px 12px; white-space: nowrap; } .kicker .k-go { display: none; } }
+    @media (max-width: 640px) { .cta { font-size: .92rem; padding: 12px 14px 12px 22px; } .checks { font-size: .74rem; gap: 6px 12px; } }
+    @media (max-height: 560px) and (orientation: landscape) { .hero-cta { display: none; } }
+
+    /* tarjetas «Lo que trae el capítulo V», con icono brillante y mini ilustración */
+    .feat { width: min(1180px, 100%); margin: clamp(70px, 12vh, 130px) auto 0; display: grid; gap: clamp(22px, 4vh, 36px); }
+    .feat-head { display: grid; justify-items: center; gap: 12px; text-align: center; }
+    .feat-head h3 { font-family: var(--f-display); font-weight: 900; text-transform: uppercase; font-size: clamp(2rem, 4vw, 3.4rem); line-height: .9; color: var(--cal); }
+    .feat-head h3 em { font-style: normal; color: rgba(242, 230, 208, .34); }
+    .feat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 22px); }
+    .fc {
+      position: relative; display: grid; grid-template-rows: auto auto 1fr; gap: 14px; padding: 22px 22px 0; border-radius: 22px; overflow: hidden; min-height: 360px;
+      background: linear-gradient(170deg, rgba(255, 246, 228, .08), rgba(13, 9, 7, .55) 55%);
+      border: 1px solid rgba(255, 246, 228, .14); box-shadow: inset 0 1px 0 rgba(255, 246, 228, .16), 0 30px 60px -30px rgba(0, 0, 0, .8);
+    }
+    .fc::after { /* luz cálida que sale de la ilustración */
+      content: ""; position: absolute; left: 50%; bottom: -30%; width: 120%; aspect-ratio: 1; translate: -50% 0; pointer-events: none; z-index: -1;
+      background: radial-gradient(closest-side, rgba(255, 140, 40, .16), transparent);
+    }
+    .fc-top { display: flex; align-items: center; gap: 14px; }
+    .fc-ico {
+      flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; color: var(--sol);
+      background: linear-gradient(160deg, rgba(255, 178, 61, .2), rgba(255, 178, 61, .04)); border: 1px solid rgba(255, 178, 61, .45);
+      box-shadow: 0 0 18px rgba(255, 150, 40, .25), inset 0 0 12px rgba(255, 178, 61, .15);
+    }
+    .fc-ico svg { width: 20px; height: 20px; }
+    .fc h4 { font-family: var(--f-text); font-weight: 500; font-size: 1.05rem; color: var(--cal); }
+    .fc p { font-family: var(--f-text); font-size: .9rem; line-height: 1.55; color: var(--cal-dim); max-width: 34ch; }
+    .fc-art { align-self: end; margin-inline: -22px; height: 190px; }
+    .fc-art svg { display: block; width: 100%; height: 100%; }
+    .fc-dash { stroke-dasharray: 3 5; }
+    .js .fc { opacity: 0; translate: 0 30px; transition: opacity .9s calc(var(--d, 0) * .12s) var(--ease), translate .9s calc(var(--d, 0) * .12s) var(--ease); }
+    .js .feat.in .fc { opacity: 1; translate: 0 0; }
+    .js .fc-line { stroke-dasharray: 600; stroke-dashoffset: 600; transition: stroke-dashoffset 1.8s .5s var(--ease); }
+    .js .feat.in .fc-line { stroke-dashoffset: 0; }
+    @media (max-width: 900px) { .feat-grid { grid-template-columns: minmax(0, 1fr); } .fc { min-height: 0; } }
+
+    /* anillos finos decorativos */
+    .rings { position: absolute; z-index: -1; pointer-events: none; aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(255, 246, 228, .07); }
+    .rings::before, .rings::after { content: ""; position: absolute; border-radius: 50%; border: 1px solid rgba(255, 246, 228, .06); }
+    .rings::before { inset: 14%; } .rings::after { inset: 30%; border-color: rgba(255, 178, 61, .1); }
+    .prev > .rings { width: min(90vmax, 1400px); right: -38vmax; top: 6%; }
+    .fin-title > .rings { width: calc(var(--t) * 8); left: 50%; top: 52%; translate: -50% -50%; z-index: -3; border-color: rgba(255, 246, 228, .08); }
+
+    /* puntos de sección en el lateral */
+    .sdots { position: fixed; z-index: 40; right: 18px; top: 50%; translate: 0 -50%; display: grid; gap: 12px; padding: 12px 8px; border-radius: 999px;
+      background: rgba(13, 9, 7, .28); border: 1px solid rgba(255, 246, 228, .08); transition: opacity .5s; }
+    .sdots a { position: relative; display: block; width: 6px; height: 6px; border-radius: 999px; background: rgba(255, 246, 228, .35); transition: height .45s var(--ease), background .3s, box-shadow .3s; }
+    .sdots a::before { content: ""; position: absolute; inset: -7px -8px; } /* zona de clic más grande */
+    .sdots a.on { height: 22px; background: var(--sol); box-shadow: 0 0 10px rgba(255, 178, 61, .7); }
+    .sdots a span { position: absolute; right: 20px; top: 50%; translate: 0 -50%; white-space: nowrap; padding: 5px 10px; border-radius: 999px; pointer-events: none;
+      font-family: var(--f-text); font-size: .76rem; color: var(--cal); background: rgba(13, 9, 7, .7); border: 1px solid rgba(255, 246, 228, .12); opacity: 0; translate: 6px -50%; transition: opacity .25s, translate .25s; }
+    .sdots a:hover span, .sdots a:focus-visible span { opacity: 1; translate: 0 -50%; }
+    .intro-on .sdots { opacity: 0; }
+    @media (max-width: 900px) { .sdots { display: none; } }
+
+    .fin { overflow-x: clip; }
+    /* palabras gigantes casi invisibles de fondo */
+    .bigword { position: absolute; z-index: -1; pointer-events: none; white-space: nowrap; user-select: none;
+      font-family: var(--f-display); font-weight: 900; text-transform: uppercase; line-height: .8; letter-spacing: .02em;
+      color: transparent; -webkit-text-stroke: 1px rgba(255, 246, 228, .09); }
+    .prev > .bigword { left: max(-2vw, -30px); top: 18vh; font-size: clamp(9rem, 19vw, 22rem); writing-mode: vertical-rl; rotate: 180deg; }
+    .banda > .bigword { right: max(-1vw, -20px); top: 50%; translate: 0 -50%; font-size: clamp(8rem, 15vw, 17rem); writing-mode: vertical-rl; }
+    .fin-end > .bigword { left: 50%; top: 50%; translate: -50% -50%; font-size: clamp(10rem, 30vw, 34rem); -webkit-text-stroke-color: rgba(255, 246, 228, .05); }
+    @media (max-width: 900px) { .bigword { -webkit-text-stroke-color: rgba(255, 246, 228, .06); } }
+
+    /* sombreado con volumen (como en los ejemplos): luz en el borde de arriba, sombra interior abajo y sombras en capas */
+    .glass, .fc {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 246, 228, .26), inset 1px 0 0 rgba(255, 246, 228, .05), inset 0 -1px 0 rgba(0, 0, 0, .35),
+        inset 0 -40px 60px -40px rgba(0, 0, 0, .55), inset 0 30px 60px -50px rgba(255, 220, 170, .14),
+        0 1px 2px rgba(0, 0, 0, .3), 0 8px 18px -6px rgba(0, 0, 0, .4), 0 30px 60px -20px rgba(0, 0, 0, .55), 0 70px 120px -40px rgba(0, 0, 0, .7);
+    }
+    .fc::before { /* brillo suave arriba a la izquierda, como luz de estudio */
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      background: radial-gradient(90% 60% at 10% 0%, rgba(255, 236, 205, .09), transparent 60%);
+    }
+    .nav-mid, .eyebrow, .kicker, .sf-data div, .sf-mas summary, .fin-btns a, .sel-arrow, .stats, .sdots {
+      box-shadow: inset 0 1px 0 rgba(255, 246, 228, .22), inset 0 -1px 0 rgba(0, 0, 0, .3), 0 2px 4px rgba(0, 0, 0, .25), 0 10px 24px -10px rgba(0, 0, 0, .55);
+    }
+    .kicker { box-shadow: inset 0 1px 0 #fff, inset 0 -2px 4px rgba(120, 70, 20, .18), 0 2px 4px rgba(0, 0, 0, .2), 0 12px 28px -10px rgba(0, 0, 0, .5); }
+    .fin-btns a:first-child { box-shadow: inset 0 1px 0 #fff, inset 0 -2px 4px rgba(120, 70, 20, .2), 0 2px 4px rgba(0, 0, 0, .25), 0 14px 30px -12px rgba(0, 0, 0, .6); }
+    .st { box-shadow: inset 0 1px 0 rgba(255, 246, 228, .2), 0 2px 4px rgba(0, 0, 0, .3), 0 14px 26px -12px rgba(0, 0, 0, .7); }
+    .sf-stats { box-shadow: inset 0 2px 10px rgba(0, 0, 0, .35), inset 0 -1px 0 rgba(255, 246, 228, .06); } /* hundido, como una pantalla */
+    .fc-ico { box-shadow: inset 0 1px 0 rgba(255, 236, 200, .35), inset 0 -2px 6px rgba(0, 0, 0, .3), 0 0 18px rgba(255, 150, 40, .25), 0 6px 14px -6px rgba(0, 0, 0, .6); }
+    /* títulos con peso: un filo de luz arriba y sombra profunda debajo */
+    .banda-title, .prev-title, .feat-head h3 { text-shadow: 0 -1px 0 rgba(255, 255, 255, .12), 0 2px 2px rgba(0, 0, 0, .35), 0 14px 34px rgba(0, 0, 0, .55); }
+    .sf-name { filter: drop-shadow(0 2px 1px rgba(60, 20, 5, .55)) drop-shadow(0 14px 22px rgba(0, 0, 0, .5)); }
   </style>
 </head>
 <body>
@@ -1133,9 +1243,10 @@
       </button>
       </div>
     </nav>
+    <nav class="sdots" id="sdots" aria-label="Secciones"><a href="#top" data-s="top"><span>Inicio</span></a><a href="#sinopsis" data-s="sinopsis"><span>Sinopsis</span></a><a href="#previamente" data-s="previamente"><span>Saga</span></a><a href="#personajes" data-s="personajes"><span>La banda</span></a><a href="#final" data-s="final"><span>Créditos</span></a></nav>
 
     <section class="hero">
-      <p class="kicker"><span class="dot"></span>Capítulo 05 · En preproducción</p>
+      <p class="kicker"><span class="k-new">Nuevo</span>Capítulo 05 · En preproducción<svg class="k-go" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5l3.5 3.5L3 8.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></p>
       <h1 class="lockup" aria-label="John Johnson V">
         <span class="v-move" aria-hidden="true"><span class="v-heat"></span><canvas class="v-embers"></canvas><span class="v-glow">V</span><span class="v">V</span><span class="v-shine">V</span></span>
         <span class="name" aria-hidden="true">
@@ -1158,6 +1269,10 @@
           </svg></span>
         </span>
       </h1>
+      <div class="hero-cta">
+        <a class="cta" href="#previamente">Ver la saga desde el principio<i aria-hidden="true"><svg viewBox="0 0 14 14" width="13" height="13"><path d="M2 7h9M7.5 3.5L11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></i></a>
+        <ul class="checks"><li>4 capítulos en YouTube</li><li>95 min de saga</li><li>Gratis</li></ul>
+      </div>
     </section>
 
     <div class="stats" aria-label="Datos del capítulo">
@@ -1199,6 +1314,7 @@
 
   <section class="prev" id="previamente" aria-labelledby="prevTitle">
     <div class="gbg-w" aria-hidden="true"><div class="gbg"><i style="background-image:url(img/bg-prev.webp)"></i></div></div>
+    <span class="rings" aria-hidden="true"></span><span class="bigword" aria-hidden="true">Saga</span>
     <div class="prev-glass glass">
     <header class="prev-head">
       <p class="prev-rew" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M11 6v12L2.5 12zM21.5 6v12L13 12z" fill="currentColor"/></svg>Rebobinando</p>
@@ -1208,11 +1324,40 @@
       <span class="prev-line" aria-hidden="true"><i></i></span>
       <ol class="prev-list"><li class="pv"><a class="pv-shot" href="https://youtu.be/kE6sGM5buLs" target="_blank" rel="noopener" aria-label="Ver John Johnson 1 en YouTube"><img src="img/cap1.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">I</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 8:44</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 1 · El Documental</p><h3>John Johnson 1</h3><p class="pv-sum">En San Dennis, Tomás encontró a Johnson. Iba a ser una entrevista más. Johnson hablaba lo justo, midiendo cada palabra. Había cosas que no pensaba contar.</p></div></li><li class="pv"><a class="pv-shot" href="https://www.youtube.com/watch?v=knUqyG9GDU4" target="_blank" rel="noopener" aria-label="Ver John Johnson 2 en YouTube"><img src="img/cap2.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">II</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 11:52</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 2 · El Documental</p><h3>John Johnson 2</h3><p class="pv-sum">Siguieron viéndose. La conversación dejó de ser trabajo. El divorcio apareció entre frases cortas. Algo se había roto antes de todo lo demás. Pero aún no era el momento de entenderlo.</p></div></li><li class="pv"><a class="pv-shot" href="https://www.youtube.com/watch?v=rvQgZ6pyjV0" target="_blank" rel="noopener" aria-label="Ver John Johnson 3 en YouTube"><img src="img/cap3.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">III</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 26:25</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 3 · La Película</p><h3>John Johnson 3</h3><p class="pv-sum">Apareció Emilio. El plan era rápido. Un banco, entrar y salir. Durante un momento, parecía que funcionaba. Luego llegaron los Muslacos. Y Johnson desapareció.</p></div></li><li class="pv"><a class="pv-shot" href="https://youtu.be/4auuwvGpFg4" target="_blank" rel="noopener" aria-label="Ver John Johnson 4 en YouTube"><img src="img/cap4.webp" alt="" loading="lazy" decoding="async"><span class="pv-num" aria-hidden="true">IV</span><span class="pv-play"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Ver · 48:00</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 4 · La Película</p><h3>John Johnson 4</h3><p class="pv-sum">Johnson fue abandonado en el mar. Llegó a una isla sin nombre. Algo en él desapareció. Cuando Tomás y Emilio parten a buscarlo, los Muslacos van detrás. Lo que encuentran no es un rescate.</p></div></li><li class="pv pv-next"><a class="pv-shot pv-v" href="#sinopsis" aria-label="Leer la sinopsis del capítulo 5"><span class="pv-vbig" aria-hidden="true">V</span><span class="pv-play">Próximamente</span></a><span class="pv-dot" aria-hidden="true"></span><div class="pv-txt"><p class="pv-type">Capítulo 5 · Próximamente</p><h3>John Johnson 5</h3><p class="pv-sum">Costa Sur se mete en carreras clandestinas, apuestas ilegales y un golpe a los Krüger. Lo que viene ahora todavía no se ha contado.</p></div></li></ol>
     </div>
+    <div class="feat">
+      <header class="feat-head"><p class="eyebrow">Lo que trae el capítulo 05</p><h3>Nuevo <em>capítulo</em></h3></header>
+      <div class="feat-grid">
+        <article class="fc" style="--d:0"><div class="fc-top"><span class="fc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.4.1 4.3 1.7 4.9 4.3"/></svg></span><h4>Costa Sur, al completo</h4></div><p>Johnson, Tomás y Emilio, y tres huecos más que todavía no podemos desvelar.</p><div class="fc-art"><svg viewBox="0 0 360 190" aria-hidden="true"><defs><linearGradient id="fcg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd58a"/><stop offset="1" stop-color="#e0541f"/></linearGradient><filter id="fcb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter></defs>
+<g font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle">
+<g fill="rgba(255,246,228,.06)" stroke="rgba(255,246,228,.18)"><rect x="34" y="8" width="34" height="24" rx="8"/><rect x="34" y="36" width="34" height="24" rx="8"/><rect x="34" y="64" width="34" height="24" rx="8"/><rect x="34" y="92" width="34" height="24" rx="8" stroke-dasharray="3 3"/><rect x="34" y="120" width="34" height="24" rx="8" stroke-dasharray="3 3"/><rect x="34" y="148" width="34" height="24" rx="8" stroke-dasharray="3 3"/></g>
+<g fill="rgba(255,246,228,.8)"><text x="51" y="24">JJ</text><text x="51" y="52">TC</text><text x="51" y="80">ES</text></g><g fill="#ffb23d"><text x="51" y="108">?</text><text x="51" y="136">?</text><text x="51" y="164">?</text></g>
+<g class="fc-dash" fill="none" stroke="rgba(255,178,61,.55)" stroke-width="1.2"><path d="M70 20C150 20 150 90 232 90"/><path d="M70 48C150 48 150 90 232 90"/><path d="M70 76C150 76 150 90 232 90"/><path d="M70 104C150 104 150 90 232 90"/><path d="M70 132C150 132 150 90 232 90"/><path d="M70 160C150 160 150 90 232 90"/></g>
+<g fill="#ffb23d"><circle cx="232" cy="90" r="2.5"/></g></g>
+<rect x="246" y="58" width="64" height="64" rx="18" fill="#ff9a2e" opacity=".55" filter="url(#fcb)"/>
+<rect x="246" y="58" width="64" height="64" rx="18" fill="rgba(40,22,10,.9)" stroke="url(#fcg1)" stroke-width="1.5"/>
+<text x="278" y="99" text-anchor="middle" font-family="Big Shoulders Display, Impact, sans-serif" font-weight="900" font-size="34" fill="url(#fcg1)">V</text></svg></div></article>
+        <article class="fc" style="--d:1"><div class="fc-top"><span class="fc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 17l5.5-5.5 4 4L21 7"/><path d="M15 7h6v6"/></svg></span><h4>Carreras clandestinas</h4></div><p>Coches, apuestas ilegales y dinero que cambia de manos demasiado rápido.</p><div class="fc-art"><svg viewBox="0 0 360 190" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fcg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb23d" stop-opacity=".45"/><stop offset="1" stop-color="#ffb23d" stop-opacity="0"/></linearGradient><linearGradient id="fcg3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e0541f"/><stop offset="1" stop-color="#ffd58a"/></linearGradient></defs>
+<g stroke="rgba(255,246,228,.06)"><path d="M0 60H360M0 100H360M0 140H360"/><path d="M60 30V190M120 30V190M180 30V190M240 30V190M300 30V190"/></g>
+<path d="M0 170C40 162 60 150 90 152S140 128 170 122S220 112 236 74S290 70 320 50S350 42 360 36V190H0Z" fill="url(#fcg2)"/>
+<path class="fc-line" d="M0 170C40 162 60 150 90 152S140 128 170 122S220 112 236 74S290 70 320 50S350 42 360 36" fill="none" stroke="url(#fcg3)" stroke-width="2.4"/>
+<path d="M0 178C50 174 80 166 120 164S180 150 220 146S290 128 360 116" fill="none" stroke="rgba(255,246,228,.25)" stroke-width="1.2"/>
+<line x1="236" y1="74" x2="236" y2="190" stroke="rgba(255,178,61,.35)" stroke-dasharray="3 4"/>
+<circle cx="236" cy="74" r="9" fill="#ffb23d" opacity=".25"/><circle cx="236" cy="74" r="4.5" fill="#fff3d6"/></svg></div></article>
+        <article class="fc" style="--d:2"><div class="fc-top"><span class="fc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><h4>Objetivo: los Krüger</h4></div><p>Un golpe a una de las familias más poderosas. ¿Qué podría salir mal?</p><div class="fc-art"><svg viewBox="0 0 360 190" aria-hidden="true"><defs><radialGradient id="fcg4"><stop offset="0" stop-color="#ffb23d" stop-opacity=".35"/><stop offset="1" stop-color="#ffb23d" stop-opacity="0"/></radialGradient><linearGradient id="fcg5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd58a"/><stop offset="1" stop-color="#e0541f"/></linearGradient></defs>
+<circle cx="180" cy="104" r="80" fill="url(#fcg4)"/>
+<g fill="none" stroke="rgba(255,246,228,.16)"><circle cx="180" cy="104" r="84"/><circle cx="180" cy="104" r="62" stroke="rgba(255,178,61,.3)"/><circle cx="180" cy="104" r="40"/></g>
+<g fill="#ffb23d"><circle cx="105" cy="66" r="3.5"/><circle cx="262" cy="86" r="3.5"/><circle cx="236" cy="150" r="3"/><circle cx="118" cy="160" r="3"/></g>
+<rect x="160" y="84" width="40" height="40" rx="12" fill="rgba(40,22,10,.9)" stroke="url(#fcg5)" stroke-width="1.4"/>
+<path d="M180 94l8 3v6c0 5-3.6 8-8 9.5-4.4-1.5-8-4.5-8-9.5v-6z" fill="none" stroke="#ffb23d" stroke-width="1.5"/>
+<text x="268" y="70" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="1.5" fill="rgba(255,246,228,.55)">KRÜGER</text></svg></div></article>
+      </div>
+    </div>
     </div>
   </section>
 
   <section class="banda" id="personajes" aria-labelledby="bandaTitle">
     <div class="gbg-w" aria-hidden="true"><div class="gbg"><i style="background-image:url(img/bg-banda.webp)"></i></div></div>
+    <span class="bigword" aria-hidden="true">Costa Sur</span>
     <div class="banda-glass glass sel">
       <header class="sel-head">
         <p class="eyebrow">Selecciona tu personaje</p>
@@ -1238,7 +1383,7 @@
         </div>
       </div>
       <div class="fin-end">
-        <h2 class="fin-title" aria-label="John Johnson V"><span class="fin-glow" aria-hidden="true"></span><canvas class="fin-fire" aria-hidden="true"></canvas><span class="fin-v" aria-hidden="true">V</span><span class="fin-jj" aria-hidden="true">John Johnson</span></h2>
+        <h2 class="fin-title" aria-label="John Johnson V"><span class="fin-glow" aria-hidden="true"></span><span class="rings" aria-hidden="true"></span><canvas class="fin-fire" aria-hidden="true"></canvas><span class="fin-v" aria-hidden="true">V</span><span class="fin-jj" aria-hidden="true">John Johnson</span></h2>
         <p class="fin-soon">Próximamente</p>
         <div class="fin-btns"><a href="#previamente">Ver la saga desde el principio</a><a href="#top">Volver arriba ↑</a></div>
       </div>
@@ -1579,6 +1724,13 @@
       var rt = 0; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { W = 0; if (inView) size(); }, 200); });
     })();
   </script>
+  <script>
+    (function () { // tarjetas del capítulo 05: entran al llegar
+      var f = document.querySelector('.feat'); if (!f) return;
+      if (!('IntersectionObserver' in window)) { f.classList.add('in'); return; }
+      new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { f.classList.add('in'); o.disconnect(); } }, { threshold: .2 }).observe(f);
+    })();
+  </script>
   <script src="audio.js?v=12"></script>
   <script>
     (function () {
@@ -1644,6 +1796,7 @@
         if (id === cur) return; cur = id;
         for (var i = 0; i < links.length; i++) links[i].classList.toggle('on', links[i].getAttribute('data-s') === id);
         place();
+        var dl = document.querySelectorAll('#sdots a'); for (i = 0; i < dl.length; i++) dl[i].classList.toggle('on', dl[i].getAttribute('data-s') === id);
       }
       var ids = ['sinopsis', 'previamente', 'personajes', 'final'], raf = 0;
       function upd() {
