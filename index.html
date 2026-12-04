@@ -518,10 +518,16 @@
     }
     .pv.in .pv-dot { background: var(--sol); border-color: var(--sol-blanco); box-shadow: 0 0 0 6px rgba(255, 178, 61, .14), 0 0 18px rgba(255, 178, 61, .7); transform: scale(1.15); }
     .pv-shot {
-      position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 4px; isolation: isolate;
+      position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--pvr); isolation: isolate;
       box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .9), 0 0 0 1px rgba(242, 230, 208, .1);
-      clip-path: inset(0 0 0 0); transition: clip-path 1.2s var(--ease);
+      clip-path: inset(0 0 0 0 round var(--pvr)); transition: clip-path 1.2s var(--ease);
     }
+    .pv { --pvr: clamp(18px, 1.8vw, 28px); }
+    .pv-shot::before { /* borde de cristal: brillo arriba, como el resto de tarjetas */
+      content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+      box-shadow: inset 0 0 0 1px rgba(255, 246, 228, .16), inset 0 1px 0 rgba(255, 246, 228, .38);
+    }
+    .pv-play { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
     .pv-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease); }
     .pv-shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13, 9, 7, 0) 45%, rgba(13, 9, 7, .75)); }
     .pv-shot:hover img { transform: scale(1.06); }
@@ -541,7 +547,7 @@
     .pv-txt h3 { font-family: var(--f-display); font-weight: 900; text-transform: uppercase; font-size: clamp(2rem, 3.4vw, 3.2rem); line-height: .9; color: var(--sol-blanco); }
     .pv-sum { font-family: var(--f-text); font-size: clamp(1rem, 1.1vw, 1.08rem); line-height: 1.65; color: var(--cal-dim); max-width: 46ch; }
     /* entrada de cada capítulo */
-    .js .pv:not(.in) .pv-shot { clip-path: inset(12% 12% 12% 12%); }
+    .js .pv:not(.in) .pv-shot { clip-path: inset(12% 12% 12% 12% round var(--pvr)); }
     .js .pv:not(.in) .pv-shot img { transform: scale(1.25); }
     .pv-txt > * { transition: opacity 1s var(--ease), transform 1.1s var(--ease); }
     .pv-txt > :nth-child(2) { transition-delay: .08s; } .pv-txt > :nth-child(3) { transition-delay: .16s; }
