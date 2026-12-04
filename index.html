@@ -786,7 +786,9 @@
       .hero-char { height: min(70vh, 640px); bottom: -16vh; left: -8vw; }
     }
     @media (max-width: 640px) {
-      .brand span, .nav-mid, .sound-label { display: none; }
+      .brand span, .sound-label { display: none; }
+      .nav-mid a { padding: 7px 10px; font-size: .76rem; white-space: nowrap; }
+      .nav-mid a[data-s="top"], .nav-mid a[data-s="final"] { display: none; }
       .hero { margin-top: -2vh; }
       .v, .v-glow, .v-shine { font-size: clamp(13rem, 72vw, 22rem); }
       .name { font-size: clamp(2.6rem, 14vw, 4.5rem); --sw: 1.4px; }
@@ -1141,15 +1143,11 @@
         <img src="img/a69.webp?v=2" alt="" width="192" height="192">
         <span>Área 69 Studios</span>
       </a>
-      <div class="nav-mid" id="navMid"><i class="nav-ind" aria-hidden="true"></i><a href="#top" data-s="top" class="on">Inicio</a><a href="#sinopsis" data-s="sinopsis">Sinopsis</a><a href="#personajes" data-s="personajes">La banda</a><a href="#final" data-s="final">Créditos</a></div>
+      <div class="nav-mid" id="navMid"><i class="nav-ind" aria-hidden="true"></i><a href="#top" data-s="top" class="on">Inicio</a><a href="#sinopsis" data-s="sinopsis">Sinopsis</a><a href="#previamente" data-s="previamente">Saga</a><a href="#personajes" data-s="personajes">La banda</a><a href="#final" data-s="final">Créditos</a></div>
       <div class="nav-actions">
       <button class="sound" id="soundBtn" data-music-toggle type="button" aria-pressed="false" aria-label="Activar música">
         <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-label">Música</span>
       </button>
-      <a class="btn" id="sagaBtn" href="#previamente">
-        Saga
-        <i><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5"/></svg></i>
-      </a>
       </div>
     </nav>
 
