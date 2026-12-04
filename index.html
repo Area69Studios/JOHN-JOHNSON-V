@@ -879,6 +879,65 @@
       .prev-glass { padding: 40px 16px; }
       .banda-glass { padding: 26px 16px; }
     }
+    /* ---------- Final: créditos que suben como en el cine y cierre con la V ---------- */
+    .fin { position: relative; z-index: 3; background: var(--bg); height: 300vh; }
+    .fin-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
+    .fin-pin > .gbg-w { -webkit-mask: linear-gradient(180deg, transparent, #000 30%, #000 80%, transparent); mask: linear-gradient(180deg, transparent, #000 30%, #000 80%, transparent); opacity: .7; }
+    .fin-view { /* los créditos aparecen y se van con un fundido arriba y abajo */
+      position: absolute; inset: 90px 0 0; overflow: hidden;
+      -webkit-mask: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+              mask: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+    }
+    .fin-roll {
+      position: absolute; left: 50%; top: 100%; width: min(760px, 100% - 40px); translate: -50% 0;
+      display: grid; gap: clamp(46px, 9vh, 90px); text-align: center; will-change: transform;
+    }
+    .fin-roll h3 { font-family: var(--f-data); font-weight: 400; font-size: .7rem; letter-spacing: .36em; text-transform: uppercase; color: var(--sol); margin-bottom: 20px; }
+    .fin-big { font-family: var(--f-display); font-weight: 900; text-transform: uppercase; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: .95; color: var(--cal); }
+    .fin-small { font-family: var(--f-data); font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: var(--cal-dim); }
+    .fin-cast { list-style: none; display: grid; gap: 14px; }
+    .fin-cast li { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: baseline; }
+    .fin-cast b { text-align: right; font-family: var(--f-text); font-weight: 500; font-size: clamp(.98rem, 1.3vw, 1.15rem); color: var(--cal); }
+    .fin-cast span { text-align: left; font-family: var(--f-data); font-size: .68rem; letter-spacing: .24em; text-transform: uppercase; color: var(--cal-dim); }
+    .fin-quote { font-family: var(--f-text); font-style: italic; font-size: clamp(.95rem, 1.2vw, 1.05rem); color: var(--cal-dim); }
+    .fin-end { /* el cierre: JOHN JOHNSON V, Próximamente y los botones */
+      position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: clamp(18px, 3.4vh, 30px); padding: 90px 20px 40px; text-align: center;
+      transition: opacity 1s var(--ease), transform 1.2s var(--ease);
+    }
+    .fin:not(.end) .fin-end { opacity: 0; transform: translateY(30px) scale(.98); pointer-events: none; }
+    .fin-title {
+      --t: min(5.6rem, 13vw);
+      display: grid; place-items: center; font-family: var(--f-display); font-weight: 900; text-transform: uppercase; line-height: 1; letter-spacing: .02em; white-space: nowrap;
+    }
+    .fin-title > span { grid-area: 1 / 1; }
+    .fin-v {
+      font-size: calc(var(--t) * 4); padding: 0 .02em; translate: -.003em -.014em;
+      background: linear-gradient(180deg, var(--sol-blanco) 0%, var(--sol) 40%, var(--oxido) 80%, var(--brasa) 110%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .fin-jj { position: relative; font-size: var(--t); color: rgba(13, 9, 7, .28); -webkit-text-stroke: 1.6px rgba(255, 246, 228, .95); }
+    .fin-soon { font-family: var(--f-data); font-size: .8rem; letter-spacing: .5em; text-transform: uppercase; color: var(--sol); padding-left: .5em; }
+    .fin-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+    .fin-btns a {
+      display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px; text-decoration: none;
+      font-family: var(--f-text); font-weight: 500; font-size: .92rem; color: var(--cal);
+      background: linear-gradient(155deg, rgba(255, 246, 228, .12), rgba(16, 10, 7, .4)); border: 1px solid rgba(255, 246, 228, .2);
+      box-shadow: inset 0 1px 0 rgba(255, 246, 228, .2); transition: background .3s, transform .3s var(--ease);
+    }
+    .fin-btns a:first-child { background: var(--cal); color: #1a0f08; border-color: transparent; }
+    .fin-btns a:hover { transform: translateY(-2px); }
+    .fin-foot {
+      position: absolute; left: var(--gl); right: var(--gr); bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      font-family: var(--f-data); font-size: .62rem; letter-spacing: .22em; text-transform: uppercase; color: var(--cal-dim);
+    }
+    .fin-foot img { width: 30px; height: 30px; border-radius: 7px; vertical-align: middle; margin-right: 10px; }
+    @media (max-width: 640px) {
+      .fin-cast li { grid-template-columns: 1fr; gap: 2px; }
+      .fin-cast b, .fin-cast span { text-align: center; }
+      .fin-foot { justify-content: center; } .fin-foot span:last-child { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { .fin { height: auto; } .fin-pin { position: relative; } .fin-view { display: none; } }
+
     /* ---------- Intro: aparece el logo de Área 69, luego la V de cristal y se abre la portada ---------- */
     .intro {
       position: fixed; inset: 0; z-index: 100;
@@ -1142,6 +1201,28 @@
     </div>
   </section>
 
+  <section class="fin" id="final" aria-label="Créditos">
+    <div class="fin-pin">
+      <div class="gbg-w" aria-hidden="true"><div class="gbg"><i style="background-image:url(img/bg-sino.webp)"></i></div></div>
+      <div class="fin-view" aria-hidden="true">
+        <div class="fin-roll" id="finRoll">
+          <div><p class="fin-small">Área 69 Studios presenta</p></div>
+          <div><p class="fin-big">Un capítulo de<br>John Johnson</p></div>
+          <div><h3>Costa Sur es</h3><ul class="fin-cast"><li><b>John Elio Johnson Suzuki II</b><span>El forajido</span></li><li><b>Tomás Carreta Silzür</b><span>El sensato</span></li><li><b>Emilio Shuang-Ye Rotonda Navajo</b><span>El imprevisible</span></li><li><b>Shima Asuka</b><span>La sombra</span></li><li><b>Kaia Vuković</b><span>La soldado</span></li><li><b>Meregildo Smith</b><span>Él mismo</span></li></ul></div>
+          <div><h3>Y con la aparición de</h3><p class="fin-big">Los Krüger</p></div>
+          <div><h3>La saga</h3><ul class="fin-cast"><li><b>John Johnson I</b><span>El Documental</span></li><li><b>John Johnson II</b><span>El Documental</span></li><li><b>John Johnson III</b><span>La Película</span></li><li><b>John Johnson IV</b><span>La Película</span></li></ul></div>
+          <div><p class="fin-quote">Ningún esqueleto resultó herido durante el rodaje.<br>Que se sepa.</p></div>
+        </div>
+      </div>
+      <div class="fin-end">
+        <h2 class="fin-title" aria-label="John Johnson V"><span class="fin-v" aria-hidden="true">V</span><span class="fin-jj" aria-hidden="true">John Johnson</span></h2>
+        <p class="fin-soon">Próximamente</p>
+        <div class="fin-btns"><a href="#previamente">Ver la saga desde el principio</a><a href="#top">Volver arriba ↑</a></div>
+      </div>
+      <div class="fin-foot"><span><img src="img/a69.webp?v=2" alt="">© 2026 Área 69 Studios</span><span>Capítulo 05 · En preproducción</span></div>
+    </div>
+  </section>
+
   </main>
 
   <script>
@@ -1370,6 +1451,23 @@
       function solid() { nav.classList.toggle('solid', window.scrollY > window.innerHeight * .5); }
       window.addEventListener('scroll', solid, { passive: true });
       solid();
+    })();
+  </script>
+  <script>
+    (function () { // Final: los créditos suben mientras bajas y al acabar aparece la V
+      var sec = document.getElementById('final'), roll = document.getElementById('finRoll'); if (!sec) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { sec.classList.add('end'); return; }
+      var raf = 0, isEnd = false;
+      function upd() {
+        raf = 0;
+        var r = sec.getBoundingClientRect(), span = sec.offsetHeight - innerHeight;
+        var p = span > 0 ? -r.top / span : 0; p = p < 0 ? 0 : p > 1 ? 1 : p;
+        var view = roll.parentNode.offsetHeight, h = roll.offsetHeight, q = Math.min(1, p / .8);
+        roll.style.transform = 'translate3d(0,' + (-q * (view + h)).toFixed(1) + 'px,0)';
+        var end = p > .8; if (end !== isEnd) { isEnd = end; sec.classList.toggle('end', end); }
+      }
+      addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
+      addEventListener('resize', upd); upd();
     })();
   </script>
 </body>
