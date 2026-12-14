@@ -63,7 +63,7 @@
     /* ---------- Fondo ---------- */
     .bg { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
 
-    /* Foto: columna de humo sobre los olivares, virada a los tonos de la web */
+    /* Foto: fotograma del vídeo del cap. 5 (silueta de Johnson con datos), ampliada a 2880 px */
     /* la foto ya no hace zoom lento: cualquier movimiento a pantalla completa obliga a recomponer todo el fondo
        (con el virado mix-blend-mode y el cristal de la barra y del título) en cada fotograma */
     .photo { position: absolute; inset: 0; isolation: isolate; animation: photo-in 3s ease both; }
@@ -73,8 +73,8 @@
       object-position: 50% 60%;
       /* el filtro de siempre (blanco y negro, contraste 1.25, brillo .85) va ya aplicado en la imagen: no se recalcula en cada fotograma */
     }
-    .photo::before { /* virado a fuego: negro → óxido → sol */
-      content: ""; position: absolute; inset: 0; z-index: 1;
+    .photo::before { /* sin virado: la foto del vídeo ya trae sus colores */
+      content: none; position: absolute; inset: 0; z-index: 1;
       background: linear-gradient(180deg, #0e2028 0%, var(--oxido) 55%, var(--sol) 100%);
       mix-blend-mode: color;
     }
@@ -94,7 +94,7 @@
       transform: translate(-50%, -50%);
       background:
         radial-gradient(circle calc(min(80vmax, 1100px) * .743) at 50% 46.15%, #bfe6ef 0%, #8fd0e0 7%, var(--sol) 15%, var(--oxido) 32%, rgba(14,62,66, .55) 48%, rgba(14,62,66, .2) 57%, transparent 66%);
-      opacity: .75;
+      opacity: .15;
       mix-blend-mode: screen;
       z-index: 3; /* dentro de .photo, por encima del virado y de las sombras */
       /* quieto y dentro de la capa de la foto: su fusión (screen) se pinta una vez y no se recompone en cada fotograma */
@@ -1178,7 +1178,7 @@
     <div class="intro-bar"><i></i></div>
   </div>
   <div class="bg" aria-hidden="true">
-    <div class="photo"><img src="img/humo-bn.webp?v=3" alt="" width="1080" height="1920" fetchpriority="high"><div class="orb"></div></div>
+    <div class="photo"><img src="img/banner-jj.webp?v=1" alt="" width="2880" height="1317" fetchpriority="high"><div class="orb"></div></div>
     <div class="orb-2"></div>
     <div class="spot"></div>
     <div class="frame"></div>
