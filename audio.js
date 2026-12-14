@@ -1,87 +1,42 @@
 /* JOHN JOHNSON V · Música de fondo original, generada en el navegador (Web Audio).
-   Ambiente de menú nocturno a 77 BPM en Do menor: secuencias de sintetizador en semicorcheas que se
-   abren poco a poco, bajo que late en corcheas, pads cálidos, melodía lenta y batería muy discreta.
-   Al final, un cierre más triste que se desvanece y la canción vuelve a empezar.
+   Trap oscuro a 152 BPM en Re menor (armónica): campanas FM que repiten un motivo inquietante,
+   808 con deslizamientos, palmada a medio tiempo, hats con redobles y pads graves.
    Composición propia de la web, sin samples ni archivos. */
 (function () {
   'use strict';
 
-  var BPM = 77;
+  var BPM = 152;
   var BEAT = 60 / BPM;
   var BAR = BEAT * 4;
   var STEP = BEAT / 4; // semicorchea
 
-  // Progresión de 4 acordes, 2 compases cada uno (notas MIDI). root = bajo
+  // 4 acordes de 2 compases (Dm – Sibmaj7 – Solm – La7). root = nota del 808, pad = voces
   var CHORDS = [
-    { root: 36, pad: [51, 55, 58, 62, 67] },      // Dom9
-    { root: 32, pad: [51, 55, 60, 63, 67] },      // Labmaj7
-    { root: 34, pad: [53, 58, 60, 62, 65] },      // Sib(add9)
-    { root: 41, pad: [51, 56, 60, 63, 67] }       // Fam9
+    { root: 26, pad: [50, 53, 57, 62] },  // Rem
+    { root: 34, pad: [46, 50, 53, 57] },  // Sibmaj7
+    { root: 31, pad: [43, 50, 55, 58] },  // Solm
+    { root: 33, pad: [45, 49, 52, 55] }   // La7 (Do# de la menor armónica: el toque oscuro)
   ];
-  // Secuencias: índices sobre las notas del pad (una octava arriba), 16 semicorcheas por compás
-  var SEQ1 = [0, 1, 2, 4, 3, 2, 1, 2, 0, 1, 2, 4, 3, 4, 2, 1];
-  var SEQ2 = [4, 2, 3, 1, 4, 2, 3, 0, 4, 2, 3, 1, 2, 3, 4, 3];
-
-  // Melodía lenta: [paso dentro de los 2 compases del acorde, nota, duración en pasos]
-  var MEL_A = [
-    [[0, 79, 12], [12, 75, 4], [16, 74, 8], [24, 72, 8]],
-    [[0, 72, 8], [8, 75, 8], [16, 79, 12], [28, 77, 4]],
-    [[0, 77, 12], [12, 74, 4], [16, 72, 8], [24, 70, 8]],
-    [[0, 72, 8], [8, 68, 8], [16, 67, 16]]
+  // Motivo de campanas: [paso dentro de los 2 compases, nota, duración en pasos]
+  var BELL_A = [
+    [[0, 74, 3], [3, 77, 3], [6, 81, 2], [8, 79, 4], [12, 77, 4], [16, 74, 3], [19, 77, 3], [22, 81, 2], [24, 82, 4], [28, 81, 4]],
+    [[0, 82, 3], [3, 81, 3], [6, 77, 2], [8, 74, 4], [12, 77, 4], [16, 74, 3], [19, 77, 3], [22, 74, 2], [24, 70, 8]],
+    [[0, 79, 3], [3, 82, 3], [6, 86, 2], [8, 82, 4], [12, 79, 4], [16, 77, 3], [19, 79, 3], [22, 77, 2], [24, 74, 8]],
+    [[0, 76, 3], [3, 79, 3], [6, 81, 2], [8, 85, 4], [12, 81, 4], [16, 79, 3], [19, 76, 3], [22, 73, 2], [24, 76, 8]]
   ];
-  var MEL_B = [
-    [[0, 84, 8], [8, 82, 4], [12, 79, 4], [16, 82, 8], [24, 79, 8]],
-    [[0, 80, 8], [8, 79, 8], [16, 75, 12], [28, 77, 4]],
-    [[0, 77, 8], [8, 79, 4], [12, 82, 4], [16, 81, 8], [24, 77, 8]],
-    [[0, 79, 12], [12, 75, 4], [16, 74, 16]]
+  // Sinte largo y grave que aparece en la segunda parte fuerte
+  var LONG = [
+    [[0, 69, 24], [24, 70, 8]],
+    [[0, 69, 16], [16, 65, 16]],
+    [[0, 67, 24], [24, 70, 8]],
+    [[0, 69, 16], [16, 73, 16]]
   ];
 
-  /* Final triste (compases 48–73, unos 80 s): la misma progresión da tres vueltas cada vez más desnuda
-     y acaba en un Do menor largo que se desvanece.
-     1.ª vuelta: la secuencia se apaga y entran campanas lentas que bajan
-     2.ª vuelta: vuelve el sinte de la melodía, bajito y en registro grave, con una frase triste
-     3.ª vuelta: solo pads y campanas una octava abajo, y el Do menor final se apaga */
-  var SAD_CHORDS = [ // [compás dentro de la vuelta, compases, bajo, pad]
-    [0, 2, 44, [51, 55, 58, 60, 63]],   // Labmaj9
-    [2, 2, 41, [51, 56, 60, 63, 67]],   // Fam9
-    [4, 1, 38, [50, 53, 56, 60, 65]],   // Rem7b5
-    [5, 1, 43, [50, 55, 60, 62, 65]],   // Sol7sus4
-    [6, 2, 36, [51, 55, 60, 62, 67]]    // Dom(add9)
-  ];
-  var OUTRO = []; // [compás de inicio, compases, bajo, pad]
-  [48, 56, 64].forEach(function (start, v) {
-    SAD_CHORDS.forEach(function (c, i) {
-      var last = v === 2 && i === SAD_CHORDS.length - 1; // el último Do menor se queda sonando mientras se apaga
-      OUTRO.push([start + c[0], last ? 4 : c[1], c[2], c[3]]);
-    });
-  });
-  // Motivo de campanas de una vuelta: [compás, paso, nota, duración en pasos]
-  var BELL_MOTIF = [
-    [0, 0, 79, 6], [0, 6, 77, 2], [0, 8, 75, 8], [1, 0, 72, 8], [1, 8, 75, 4], [1, 12, 74, 4],
-    [2, 0, 72, 6], [2, 6, 68, 2], [2, 8, 67, 8], [3, 0, 68, 4], [3, 4, 72, 4], [3, 8, 75, 8],
-    [4, 0, 74, 8], [4, 8, 72, 4], [4, 12, 68, 4], [5, 0, 67, 8], [5, 8, 65, 4], [5, 12, 62, 4],
-    [6, 0, 67, 8], [6, 8, 63, 8], [7, 0, 60, 16]
-  ];
-  var BELLS = []; // [compás, paso, nota, duración, intensidad]
-  BELL_MOTIF.forEach(function (b) { BELLS.push([48 + b[0], b[1], b[2], b[3], b[0] >= 6 ? .8 : 1]); });
-  // 2.ª vuelta: solo un eco de campana al cambiar de acorde, para dejar sitio a la melodía
-  [[56, 0, 79], [58, 0, 75], [60, 0, 74], [61, 0, 74], [62, 0, 79]].forEach(function (b) { BELLS.push([b[0], b[1], b[2], 12, .45]); });
-  // 3.ª vuelta: el motivo entero una octava abajo, más suave, y una última nota larga
-  BELL_MOTIF.forEach(function (b) { BELLS.push([64 + b[0], b[1], b[2] - 12, b[3], .75]); });
-  BELLS.push([70, 0, 60, 24, .6], [71, 8, 63, 16, .4]);
-  // Frase triste del sinte en la 2.ª vuelta: [compás, paso, nota, duración en pasos]
-  var SAD_MEL = [
-    [56, 0, 75, 8], [56, 8, 72, 8], [57, 0, 70, 6], [57, 6, 72, 2], [57, 8, 67, 8],
-    [58, 0, 68, 12], [58, 12, 67, 4], [59, 0, 65, 8], [59, 8, 63, 8],
-    [60, 0, 65, 8], [60, 8, 68, 8], [61, 0, 67, 12], [61, 12, 65, 4],
-    [62, 0, 62, 4], [62, 4, 63, 28]
-  ];
-
-  /* Forma (en compases), 74 en total y vuelve a empezar desde el principio:
-     0–7 pads y el bajo latiendo · 8–15 entra la secuencia y se va abriendo
-     16–23 batería discreta y segunda secuencia · 24–31 melodía · 32–39 respiro sin bajo ni batería
-     40–47 todo junto, melodía arriba · 48–73 final triste que se desvanece · vuelve al 0 */
-  var OUTRO_START = 48, FADE_BAR = 70, SONG_END = 74;
+  /* Forma (en compases de 152 BPM, ~1,6 s cada uno), 56 en total y vuelve a empezar:
+     0–7 intro: pads y campanas filtradas · 8–23 entra todo (808, bombo, palmada, hats)
+     24–31 respiro: sin bombo ni palmada, 808 largo · 32–47 todo otra vez con el sinte grave
+     48–55 final: solo campanas y pads que se apagan · vuelve al 0 */
+  var FADE_BAR = 52, SONG_END = 56;
 
   var ctx = null, master, fade, comp, warm, duck, padBus, reverb, revSend, delay, delaySend, wow;
   var playing = false, timer = null, nextTime = 0, step = 0, lastLead = null;
@@ -171,8 +126,8 @@
   function pad(notes, t, dur, bright) {
     var out = ctx.createGain();
     out.gain.setValueAtTime(0, t);
-    out.gain.linearRampToValueAtTime(.05, t + 1.8);
-    out.gain.setValueAtTime(.05, t + dur - .3);
+    out.gain.linearRampToValueAtTime(.08, t + 1.8);
+    out.gain.setValueAtTime(.08, t + dur - .3);
     out.gain.linearRampToValueAtTime(0, t + dur + 2.2);
 
     var lp = ctx.createBiquadFilter();
@@ -333,8 +288,8 @@
     og.gain.exponentialRampToValueAtTime(.0001, t + .7);
     var g = ctx.createGain();
     g.gain.setValueAtTime(.0001, t);
-    g.gain.linearRampToValueAtTime(.06 * vel, t + .006);
-    g.gain.exponentialRampToValueAtTime(.022 * vel, t + .5);
+    g.gain.linearRampToValueAtTime(.11 * vel, t + .006);
+    g.gain.exponentialRampToValueAtTime(.04 * vel, t + .5);
     g.gain.exponentialRampToValueAtTime(.0001, t + dur);
     car.connect(g); oct.connect(og);
     var p = panner(n % 2 ? .18 : -.18);
@@ -367,18 +322,22 @@
   for (var si = 0; si < 257; si++) { var sx = si / 128 - 1; SAT[si] = Math.tanh(sx * 2.2) / Math.tanh(2.2); }
 
   // 808: seno grave afinado a la nota del acorde, con caída de tono al golpear y cola larga
-  function sub808(n, t, len, vel) {
+  function sub808(n, t, len, vel, glideTo) {
     var o = ctx.createOscillator(), g = ctx.createGain();
     var f = mtof(n);
     o.type = 'sine';
     o.frequency.setValueAtTime(f * 2.2, t);
     o.frequency.exponentialRampToValueAtTime(f, t + .06);
+    if (glideTo != null) { // deslizamiento al final del golpe hacia la nota del acorde siguiente
+      o.frequency.setValueAtTime(f, t + len * .55);
+      o.frequency.exponentialRampToValueAtTime(mtof(glideTo), t + len);
+    }
     var sat = ctx.createWaveShaper(); // un poco de saturación para que se oiga en altavoces pequeños
     sat.curve = SAT; // curva impar: el silencio sigue siendo silencio (sin corriente continua)
     g.gain.value = 0;
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(.27 * vel, t + .008);
-    g.gain.setTargetAtTime(.17 * vel, t + .05, .35);
+    g.gain.linearRampToValueAtTime(.3 * vel, t + .008);
+    g.gain.setTargetAtTime(.21 * vel, t + .05, .5);
     g.gain.setTargetAtTime(0, t + len - .04, .05);
     o.connect(sat); sat.connect(g); g.connect(master);
     o.start(t); o.stop(t + len + .3);
@@ -391,7 +350,7 @@
       f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 1.1;
       var last = i === 3;
       cg.gain.setValueAtTime(0, t + d);
-      cg.gain.linearRampToValueAtTime((last ? .13 : .09) * vel, t + d + .001);
+      cg.gain.linearRampToValueAtTime((last ? .26 : .18) * vel, t + d + .001);
       cg.gain.exponentialRampToValueAtTime(.001, t + d + (last ? .19 : .01));
       c.connect(f); f.connect(cg); cg.connect(master);
       if (last) { var rs = ctx.createGain(); rs.gain.value = .55; cg.connect(rs); rs.connect(revSend); }
@@ -405,9 +364,9 @@
 
   function hat(t, vel, open) {
     var s = noise(), hp = ctx.createBiquadFilter(), g = ctx.createGain();
-    hp.type = 'highpass'; hp.frequency.value = open ? 6500 : 8000;
-    var len = open ? .28 : .045;
-    g.gain.setValueAtTime(.04 * vel, t);
+    hp.type = 'highpass'; hp.frequency.value = open ? 5500 : 6500;
+    var len = open ? .3 : .06;
+    g.gain.setValueAtTime(.32 * vel, t);
     g.gain.exponentialRampToValueAtTime(.001, t + len);
     var p = panner(open ? -.2 : .25);
     s.connect(hp); hp.connect(g); g.connect(p); p.connect(master);
@@ -452,101 +411,77 @@
 
   /* ---------- Secuenciador ---------- */
   function schedule(t, s) {
-    var stepInBar = s % 16;
+    var sib = s % 16;                 // paso dentro del compás
     var bar = Math.floor(s / 16);
-    var chord = CHORDS[Math.floor(bar / 2) % CHORDS.length];
-    var stepInChord = (bar % 2) * 16 + stepInBar;
+    var ci = Math.floor(bar / 2) % CHORDS.length;
+    var chord = CHORDS[ci], next = CHORDS[(ci + 1) % CHORDS.length];
+    var sic = (bar % 2) * 16 + sib;   // paso dentro del acorde (0–31)
     var i;
 
     if (s === 0) { // vuelve a empezar: deshace el fundido y el filtro del final
       fade.gain.cancelScheduledValues(t); fade.gain.setValueAtTime(1, t);
-      warm.frequency.cancelScheduledValues(t); warm.frequency.setValueAtTime(5000, t);
+      warm.frequency.cancelScheduledValues(t); warm.frequency.setValueAtTime(1400, t);
+      warm.frequency.setTargetAtTime(9000, t + BAR * 7, BAR * .6); // la intro se abre al entrar todo
     }
-    if (bar >= OUTRO_START) { outro(t, bar, stepInBar); return; }
 
-    var intro = bar < 8, build1 = bar >= 8 && bar < 16, drumsIn = bar >= 16 && bar < 32,
-        melody = bar >= 24 && bar < 32, breath = bar >= 32 && bar < 40, finale = bar >= 40;
+    var intro = bar < 8, drop1 = bar >= 8 && bar < 24, breath = bar >= 24 && bar < 32,
+        drop2 = bar >= 32 && bar < 48, end = bar >= 48, drums = drop1 || drop2;
 
-    if (stepInChord === 0) {
-      var bright = intro ? .55 + bar * .05 : breath ? .7 : finale ? 1.15 : .95;
-      pad(chord.pad.map(function (n) { return n + 12; }), t, BAR * 2, bright); // pads en el registro medio, como la referencia
+    if (bar === FADE_BAR && sib === 0) {
+      fade.gain.cancelScheduledValues(t); fade.gain.setValueAtTime(1, t);
+      fade.gain.linearRampToValueAtTime(.0001, t + BAR * 3.8);
     }
-    if (stepInBar === 0 && (bar === 8 || bar === 16 || bar === 40)) swell(t);
+    if (bar === 48 && sib === 0) warm.frequency.setTargetAtTime(2000, t, BAR);
 
-    // Bajo latiendo en corcheas (se abre poco a poco)
-    if (bar >= 4 && !breath && stepInBar % 2 === 0) {
-      var bcut = intro ? 260 + (bar - 4) * 40 : 420 + (bar % 8) * 25;
-      pulse(chord.root + (stepInBar % 4 === 2 ? 12 : 0), t, stepInBar % 4 === 0 ? 1 : .75, bcut);
+    // Pads graves y oscuros
+    if (sic === 0) pad(chord.pad, t, BAR * 2, intro ? .45 : breath ? .55 : end ? .4 : .7);
+    if (sib === 0 && (bar === 8 || bar === 32)) swell(t);
+    if (sib === 0 && (bar === 7 || bar === 31)) riser(t, BAR);
+
+    // Campanas: el motivo suena siempre salvo en el respiro, donde solo queda la primera nota de cada acorde
+    var bells = BELL_A[ci];
+    for (i = 0; i < bells.length; i++) {
+      if (bells[i][0] !== sic) continue;
+      if (breath && sic !== 0) continue;
+      var bv = intro ? .55 : end ? .5 : breath ? .6 : .75;
+      bell(bells[i][1], t, bells[i][2] * .5, bv);
     }
-    if (breath && stepInChord === 0) bass(chord.root + 12, t, BAR * 2 - .1, .4);
 
-    // Secuencia principal en semicorcheas: el filtro se abre durante cada tramo de 8 compases
-    if (bar >= 8) {
-      var phase = (bar % 8 + stepInBar / 16) / 8;      // 0 → 1 dentro de cada 8 compases
-      var open = breath ? 500 + phase * 500 : build1 ? 600 + phase * 2200 : 1400 + Math.sin(phase * Math.PI) * 1800;
-      var acc = stepInBar % 4 === 0 ? 1 : stepInBar % 2 === 0 ? .7 : .5;
-      seq(chord.pad[SEQ1[stepInBar]] + 12, t, acc, open, stepInBar % 2 ? .35 : -.35);
-      // segunda secuencia, más aguda y en corcheas
-      if ((drumsIn || finale) && stepInBar % 2 === 0) {
-        seq(chord.pad[SEQ2[stepInBar]] + 24, t + STEP * .5, .45, open * .8, stepInBar % 4 ? -.6 : .6);
+    // Sinte largo en la segunda parte fuerte
+    if (drop2) {
+      var lg = LONG[ci];
+      for (i = 0; i < lg.length; i++) if (lg[i][0] === sic) lead(lg[i][1], t, lg[i][2], .55, false);
+    }
+
+    // 808: golpe en el 1 y en la "y" del 3, y en el último compás del acorde se desliza hacia el siguiente
+    if (drums || breath) {
+      if (breath) {
+        if (sic === 0) sub808(chord.root, t, BAR * 2 - .05, .8);
+      } else if (sib === 0) {
+        sub808(chord.root, t, STEP * 10 - .02, 1);
+      } else if (sib === 10) {
+        var last = bar % 2 === 1;
+        sub808(chord.root + (last ? 0 : 12), t, STEP * 6 - .02, .9, last ? next.root : null);
+      } else if (sib === 7 && bar % 4 === 1) {
+        sub808(chord.root + 7, t, STEP * 3 - .02, .7);
       }
     }
 
-    // Melodía lenta
-    if (melody || finale) {
-      var mel = (finale ? MEL_B : MEL_A)[Math.floor(bar / 2) % 4];
-      for (i = 0; i < mel.length; i++) {
-        if (mel[i][0] === stepInChord) lead(mel[i][1], t, mel[i][2], .8, finale);
-      }
+    // Batería
+    if (drums) {
+      if (sib === 0 || sib === 10 || (sib === 7 && bar % 4 === 1)) kick(t, sib === 0 ? 1 : .8);
+      if (sib === 8) clap(t, .9);
+      var roll = bar % 4 === 3 && sib >= 12;
+      if (roll) {
+        hat(t, .5, false);
+        if (sib === 14) { hat(t + STEP / 3, .45, false); hat(t + STEP * 2 / 3, .5, false); }
+        else hat(t + STEP / 2, .4, false);
+      } else if (sib % 2 === 0) {
+        hat(t, sib % 4 === 0 ? .6 : .4, false);
+      } else if (bar % 2 === 1 && sib === 5) hat(t, .35, false);
+      if (sib === 6 && bar % 2 === 0) hat(t, .45, true);
     }
-
-    // Batería muy discreta: bombo en 1 y "y del 2", aro en 3, hats suaves
-    if (drumsIn || finale) {
-      if (stepInBar === 0 || stepInBar === 6) kick(t, stepInBar === 0 ? .8 : .5);
-      if (stepInBar === 8) clap(t, .45);
-      if (stepInBar % 2 === 0) hat(t, stepInBar % 4 === 2 ? .55 : .3, false);
-      if (stepInBar === 14 && bar % 2 === 1) hat(t, .4, true);
-    }
-
-    if (stepInBar === 0 && (bar === 7 || bar === 15 || bar === 39)) riser(t, BAR);
-  }
-
-  function outro(t, bar, stepInBar) {
-    var i, o, cur = OUTRO[0];
-    for (i = 0; i < OUTRO.length; i++) if (bar >= OUTRO[i][0]) cur = OUTRO[i];
-    if (stepInBar === 0) {
-      if (bar === OUTRO_START) {
-        swell(t);
-        warm.frequency.setTargetAtTime(2600, t, BAR * 1.5); // todo se vuelve más apagado
-      }
-      if (bar === 64) { // última vuelta: aún más lejano
-        warm.frequency.setTargetAtTime(1900, t, BAR * 2);
-      }
-      if (bar === FADE_BAR) { // fundido de 4 compases hasta el silencio
-        fade.gain.cancelScheduledValues(t);
-        fade.gain.setValueAtTime(1, t);
-        fade.gain.linearRampToValueAtTime(.0001, t + BAR * 3.6);
-      }
-      for (i = 0; i < OUTRO.length; i++) {
-        o = OUTRO[i];
-        if (o[0] === bar) {
-          pad(o[3].map(function (n) { return n + 12; }), t, BAR * o[1], .6);
-          bass(o[2], t, BAR * o[1] - .1, .38);
-        }
-      }
-    }
-    // La secuencia sigue un poco, cada vez más cerrada y más baja, y se apaga
-    if (bar < 52) {
-      var k = 1 - ((bar - OUTRO_START) + stepInBar / 16) / 4; // 1 → 0
-      var acc = stepInBar % 4 === 0 ? 1 : stepInBar % 2 === 0 ? .7 : .5;
-      seq(cur[3][SEQ1[stepInBar]] + 12, t, acc * (.25 + .6 * k), 420 + 600 * k, stepInBar % 2 ? .35 : -.35);
-    }
-    for (i = 0; i < BELLS.length; i++) {
-      if (BELLS[i][0] === bar && BELLS[i][1] === stepInBar) bell(BELLS[i][2], t, BELLS[i][3], BELLS[i][4]);
-    }
-    for (i = 0; i < SAD_MEL.length; i++) {
-      if (SAD_MEL[i][0] === bar && SAD_MEL[i][1] === stepInBar) lead(SAD_MEL[i][2], t, SAD_MEL[i][3], .5, false);
-    }
+    if (breath && sib % 2 === 0) hat(t, .3, false);
   }
 
   function tick() {
