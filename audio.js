@@ -1,42 +1,31 @@
 /* JOHN JOHNSON V · Música de fondo original, generada en el navegador (Web Audio).
-   Trap oscuro a 152 BPM en Re menor (armónica): campanas FM que repiten un motivo inquietante,
-   808 con deslizamientos, palmada a medio tiempo, hats con redobles y pads graves.
+   Trap oscuro a 150 BPM en Re menor: armonía casi quieta (Rem / Sib), campanas en bucle como un sample,
+   808 muy grave y largo a contratiempo, palmada a medio tiempo y hats en semicorcheas con redobles.
    Composición propia de la web, sin samples ni archivos. */
 (function () {
   'use strict';
 
-  var BPM = 152;
+  var BPM = 150;
   var BEAT = 60 / BPM;
   var BAR = BEAT * 4;
   var STEP = BEAT / 4; // semicorchea
 
-  // 4 acordes de 2 compases (Dm – Sibmaj7 – Solm – La7). root = nota del 808, pad = voces
+  // Armonía casi quieta, como en la referencia: 4 compases en Re menor y 4 en Sib (808 en Re1 y Sib0)
   var CHORDS = [
-    { root: 26, pad: [50, 53, 57, 62] },  // Rem
-    { root: 34, pad: [46, 50, 53, 57] },  // Sibmaj7
-    { root: 31, pad: [43, 50, 55, 58] },  // Solm
-    { root: 33, pad: [45, 49, 52, 55] }   // La7 (Do# de la menor armónica: el toque oscuro)
+    { root: 26, pad: [50, 53, 57, 60], arp: [69, 74, 77, 72] },  // Rem7
+    { root: 22, pad: [46, 50, 53, 57], arp: [70, 74, 77, 69] }   // Sibmaj7
   ];
-  // Motivo de campanas: [paso dentro de los 2 compases, nota, duración en pasos]
-  var BELL_A = [
-    [[0, 74, 3], [3, 77, 3], [6, 81, 2], [8, 79, 4], [12, 77, 4], [16, 74, 3], [19, 77, 3], [22, 81, 2], [24, 82, 4], [28, 81, 4]],
-    [[0, 82, 3], [3, 81, 3], [6, 77, 2], [8, 74, 4], [12, 77, 4], [16, 74, 3], [19, 77, 3], [22, 74, 2], [24, 70, 8]],
-    [[0, 79, 3], [3, 82, 3], [6, 86, 2], [8, 82, 4], [12, 79, 4], [16, 77, 3], [19, 79, 3], [22, 77, 2], [24, 74, 8]],
-    [[0, 76, 3], [3, 79, 3], [6, 81, 2], [8, 85, 4], [12, 81, 4], [16, 79, 3], [19, 76, 3], [22, 73, 2], [24, 76, 8]]
-  ];
-  // Sinte largo y grave que aparece en la segunda parte fuerte
-  var LONG = [
-    [[0, 69, 24], [24, 70, 8]],
-    [[0, 69, 16], [16, 65, 16]],
-    [[0, 67, 24], [24, 70, 8]],
-    [[0, 69, 16], [16, 73, 16]]
-  ];
+  // Ostinato de campanas oscuras: índices sobre arp en semicorcheas (-1 = silencio), un compás
+  var OST = [0, -1, 1, -1, 2, -1, 1, 3, -1, 0, -1, 1, 2, -1, 3, -1];
+  // Bombo y 808 a contratiempo en un ciclo de 2 compases (pasos 0–31), con la nota relativa a la raíz
+  var HITS = [[0, 0], [11, 0], [14, 12], [22, 0], [28, 7]];
+  // Fuerza de los hats en semicorcheas (sacada del vaivén de la referencia)
+  var HATV = [.6, .25, .6, .3, .55, .55, .65, .3, .7, .25, .8, .3, .9, .25, .6, .3];
 
-  /* Forma (en compases de 152 BPM, ~1,6 s cada uno), 56 en total y vuelve a empezar:
-     0–7 intro: pads y campanas filtradas · 8–23 entra todo (808, bombo, palmada, hats)
-     24–31 respiro: sin bombo ni palmada, 808 largo · 32–47 todo otra vez con el sinte grave
-     48–55 final: solo campanas y pads que se apagan · vuelve al 0 */
-  var FADE_BAR = 52, SONG_END = 56;
+  /* Forma (compases de 150 BPM, 1,6 s), 48 en total y vuelve a empezar:
+     0–7 intro: pad y campanas (los hats entran en el 4) · 8–23 todo · 24–27 respiro sin bombo ni 808
+     28–43 todo otra vez, campanas una octava arriba a ratos · 44–47 final que se apaga */
+  var FADE_BAR = 44, SONG_END = 48;
 
   var ctx = null, master, fade, comp, warm, duck, padBus, reverb, revSend, delay, delaySend, wow;
   var playing = false, timer = null, nextTime = 0, step = 0, lastLead = null;
@@ -336,8 +325,8 @@
     sat.curve = SAT; // curva impar: el silencio sigue siendo silencio (sin corriente continua)
     g.gain.value = 0;
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(.3 * vel, t + .008);
-    g.gain.setTargetAtTime(.21 * vel, t + .05, .5);
+    g.gain.linearRampToValueAtTime(.27 * vel, t + .008);
+    g.gain.setTargetAtTime(.19 * vel, t + .05, .5);
     g.gain.setTargetAtTime(0, t + len - .04, .05);
     o.connect(sat); sat.connect(g); g.connect(master);
     o.start(t); o.stop(t + len + .3);
@@ -411,77 +400,54 @@
 
   /* ---------- Secuenciador ---------- */
   function schedule(t, s) {
-    var sib = s % 16;                 // paso dentro del compás
-    var bar = Math.floor(s / 16);
-    var ci = Math.floor(bar / 2) % CHORDS.length;
-    var chord = CHORDS[ci], next = CHORDS[(ci + 1) % CHORDS.length];
-    var sic = (bar % 2) * 16 + sib;   // paso dentro del acorde (0–31)
-    var i;
+    var sib = s % 16, bar = Math.floor(s / 16);
+    var ci = Math.floor(bar / 4) % CHORDS.length, chord = CHORDS[ci];
+    var c32 = (bar % 2) * 16 + sib, i;
 
-    if (s === 0) { // vuelve a empezar: deshace el fundido y el filtro del final
+    if (s === 0) {
       fade.gain.cancelScheduledValues(t); fade.gain.setValueAtTime(1, t);
-      warm.frequency.cancelScheduledValues(t); warm.frequency.setValueAtTime(1400, t);
-      warm.frequency.setTargetAtTime(9000, t + BAR * 7, BAR * .6); // la intro se abre al entrar todo
+      warm.frequency.cancelScheduledValues(t); warm.frequency.setValueAtTime(1200, t);
+      warm.frequency.setTargetAtTime(9000, t + BAR * 7.4, BAR * .25); // la intro filtrada se abre de golpe al entrar el 808
     }
-
-    var intro = bar < 8, drop1 = bar >= 8 && bar < 24, breath = bar >= 24 && bar < 32,
-        drop2 = bar >= 32 && bar < 48, end = bar >= 48, drums = drop1 || drop2;
-
+    var intro = bar < 8, main = (bar >= 8 && bar < 24) || (bar >= 28 && bar < 44), breath = bar >= 24 && bar < 28, end = bar >= 44;
     if (bar === FADE_BAR && sib === 0) {
       fade.gain.cancelScheduledValues(t); fade.gain.setValueAtTime(1, t);
       fade.gain.linearRampToValueAtTime(.0001, t + BAR * 3.8);
     }
-    if (bar === 48 && sib === 0) warm.frequency.setTargetAtTime(2000, t, BAR);
 
-    // Pads graves y oscuros
-    if (sic === 0) pad(chord.pad, t, BAR * 2, intro ? .45 : breath ? .55 : end ? .4 : .7);
-    if (sib === 0 && (bar === 8 || bar === 32)) swell(t);
-    if (sib === 0 && (bar === 7 || bar === 31)) riser(t, BAR);
+    // Pad oscuro sostenido, un acorde cada 4 compases
+    if (bar % 4 === 0 && sib === 0) pad(chord.pad, t, BAR * 4, intro ? .5 : .65);
+    if (sib === 0 && (bar === 7 || bar === 27)) riser(t, BAR);
+    if (sib === 0 && (bar === 8 || bar === 28)) swell(t);
 
-    // Campanas: el motivo suena siempre salvo en el respiro, donde solo queda la primera nota de cada acorde
-    var bells = BELL_A[ci];
-    for (i = 0; i < bells.length; i++) {
-      if (bells[i][0] !== sic) continue;
-      if (breath && sic !== 0) continue;
-      var bv = intro ? .55 : end ? .5 : breath ? .6 : .75;
-      bell(bells[i][1], t, bells[i][2] * .5, bv);
+    // Campanas: el mismo ostinato en bucle, como un sample
+    var k = OST[sib];
+    if (k >= 0) {
+      var up = bar >= 36 && bar < 44 && bar % 2 === 1 ? 12 : 0;
+      bell(chord.arp[k] + up, t, 2, (sib % 4 === 0 ? .8 : .6) * (breath ? .8 : 1));
     }
 
-    // Sinte largo en la segunda parte fuerte
-    if (drop2) {
-      var lg = LONG[ci];
-      for (i = 0; i < lg.length; i++) if (lg[i][0] === sic) lead(lg[i][1], t, lg[i][2], .55, false);
-    }
-
-    // 808: golpe en el 1 y en la "y" del 3, y en el último compás del acorde se desliza hacia el siguiente
-    if (drums || breath) {
-      if (breath) {
-        if (sic === 0) sub808(chord.root, t, BAR * 2 - .05, .8);
-      } else if (sib === 0) {
-        sub808(chord.root, t, STEP * 10 - .02, 1);
-      } else if (sib === 10) {
-        var last = bar % 2 === 1;
-        sub808(chord.root + (last ? 0 : 12), t, STEP * 6 - .02, .9, last ? next.root : null);
-      } else if (sib === 7 && bar % 4 === 1) {
-        sub808(chord.root + 7, t, STEP * 3 - .02, .7);
+    // Bombo + 808 largo que dura hasta el siguiente golpe
+    if (main) {
+      for (i = 0; i < HITS.length; i++) {
+        if (HITS[i][0] !== c32) continue;
+        var nxt = i + 1 < HITS.length ? HITS[i + 1][0] : 32;
+        var len = (nxt - c32) * STEP - .02;
+        var glide = c32 === 28 && (bar % 4 === 3) ? CHORDS[(ci + 1) % CHORDS.length].root : null; // se desliza al cambiar de acorde
+        sub808(chord.root + HITS[i][1], t, len, c32 === 0 ? 1 : .85, glide);
+        kick(t, c32 === 0 ? 1 : .75);
       }
+      if (sib === 8) clap(t, .95);
     }
+    if (breath && bar === 24 && sib === 0) sub808(chord.root, t, BAR * 4 - .05, .7);
 
-    // Batería
-    if (drums) {
-      if (sib === 0 || sib === 10 || (sib === 7 && bar % 4 === 1)) kick(t, sib === 0 ? 1 : .8);
-      if (sib === 8) clap(t, .9);
-      var roll = bar % 4 === 3 && sib >= 12;
-      if (roll) {
-        hat(t, .5, false);
-        if (sib === 14) { hat(t + STEP / 3, .45, false); hat(t + STEP * 2 / 3, .5, false); }
-        else hat(t + STEP / 2, .4, false);
-      } else if (sib % 2 === 0) {
-        hat(t, sib % 4 === 0 ? .6 : .4, false);
-      } else if (bar % 2 === 1 && sib === 5) hat(t, .35, false);
-      if (sib === 6 && bar % 2 === 0) hat(t, .45, true);
+    // Hats en semicorcheas con vaivén; redoble en tresillos al final de cada 4 compases
+    if ((main || breath || (intro && bar >= 4)) && !end) {
+      if (bar % 4 === 3 && sib >= 12) {
+        hat(t, .55, false); hat(t + STEP / 3, .4, false); hat(t + STEP * 2 / 3, .48, false);
+      } else hat(t, HATV[sib] * (intro ? .6 : 1), false);
+      if (main && sib === 14 && bar % 2 === 1) hat(t, .4, true);
     }
-    if (breath && sib % 2 === 0) hat(t, .3, false);
   }
 
   function tick() {
