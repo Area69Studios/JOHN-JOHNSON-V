@@ -1,6 +1,6 @@
 /* JOHN JOHNSON V · Música de fondo original, generada en el navegador (Web Audio).
-   Ambiente de tensión, sin batería ni ritmo: un grave sostenido que nunca se resuelve, cuerdas disonantes
-   que crecen y se retiran, armónicos agudos de cristal, roces metálicos, aire y un tema de piano lejano.
+   Ambiente de tensión, sin batería, sin ritmo y sin melodía: un grave sostenido que nunca se resuelve,
+   cuerdas disonantes que crecen y se retiran, armónicos agudos de cristal, roces metálicos y aire.
    Composición propia de la web, sin samples ni archivos. */
 (function () {
   'use strict';
@@ -192,25 +192,6 @@
     s.start(t); s.stop(t + dur + .1);
   }
 
-  // Teclas: un piano de fieltro, blando y lejano. Ataque sin brillo, caída larga y mucha sala
-  function keys(n, t, level, pan) {
-    t += Math.random() * .025; level *= .88 + Math.random() * .24; // nunca dos notas iguales
-    var f = mtof(n), dur = n < 55 ? 6.5 : 5, g = ctx.createGain(), lp = ctx.createBiquadFilter(), p = panner(pan || 0);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(level, t + .018); g.gain.exponentialRampToValueAtTime(level * .42, t + .7); g.gain.exponentialRampToValueAtTime(.0004, t + dur);
-    lp.type = 'lowpass'; lp.Q.value = .3; lp.frequency.setValueAtTime(1700, t); lp.frequency.exponentialRampToValueAtTime(620, t + 1.6);
-    [[1, .8, dur, -3], [1, .5, dur, 4], [2.001, .26, 2.2, 0], [3.004, .09, .9, 0]].forEach(function (v) { // dos cuerdas casi iguales y dos armónicos que se apagan antes
-      var o = ctx.createOscillator(), vg = ctx.createGain();
-      o.type = 'sine'; o.frequency.value = f * v[0]; o.detune.value = v[3];
-      vg.gain.setValueAtTime(v[1], t); vg.gain.exponentialRampToValueAtTime(v[1] * .05, t + v[2]);
-      wow.connect(o.detune); o.connect(vg); vg.connect(lp); o.start(t); o.stop(t + dur + .1);
-    });
-    var m = noise(), mf = ctx.createBiquadFilter(), mg = ctx.createGain(); // el roce del macillo
-    mf.type = 'lowpass'; mf.frequency.value = 520; mg.gain.setValueAtTime(level * .5, t); mg.gain.exponentialRampToValueAtTime(.0001, t + .06);
-    m.connect(mf); mf.connect(mg); mg.connect(lp); m.start(t); m.stop(t + .08);
-    var rs = ctx.createGain(), ds = ctx.createGain(); rs.gain.value = .55; ds.gain.value = .3;
-    lp.connect(g); g.connect(p); p.connect(master); g.connect(rs); rs.connect(revSend); g.connect(ds); ds.connect(delaySend);
-  }
-
   /* ---------- Partitura: [segundo, capa, argumentos…] ----------
      Re grave de base; a mitad se le pega un Mi bemol (segunda menor) y vuelve. Tres oleadas de cuerdas,
      cada una más tensa, con huecos casi vacíos entre ellas. Ninguna llega a resolver. */
@@ -222,8 +203,8 @@
 
     [10, strings, [62, 63], 20, .115, 0],
     [36, strings, [57, 62, 63], 24, .138, 0],
-    [66, strings, [55, 62, 63], 26, .149, 0],
-    [94, strings, [55, 62, 63, 70], 32, .172, 0],
+    [66, strings, [57, 63, 68], 26, .149, 1],
+    [94, strings, [56, 62, 63, 69], 32, .172, 1],
     [138, strings, [50, 57, 63], 22, .115, 0],
 
     [6, glass, 86, 14, .036, -.5], [24, glass, 93, 12, .0234, .5], [47, glass, 87, 16, .036, .4],
@@ -233,32 +214,6 @@
     [18, scrape, 420, 610, 12, 1.1, .6], [58, scrape, 760, 500, 12, .99, -.6],
     [88, scrape, 380, 820, 16, 1.21, .3], [124, scrape, 640, 410, 14, 1.1, -.4]
   ];
-
-  /* Tema de piano, en Sol menor. Compases de 4 segundos: [acorde, [segundo dentro del compás, nota]…].
-     El tema A suena tres veces (la última doblado a la octava) y el B, más abierto, entra con el Mi bemol del grave. */
-  var TECLAS = .105; // volumen del piano
-  var ACORDES = { Gm: [43, 50, 58, 55], Eb: [51, 58, 55, 58], Cm: [48, 55, 51, 55], D: [50, 57, 54, 57], Bb: [46, 53, 58, 53] };
-  var A = [
-    ['Gm', [0, 62], [1, 67], [1.5, 69], [2, 70]], ['Eb', [0, 70], [1, 69], [2, 67]],
-    ['Cm', [0, 63], [1, 67], [1.5, 70], [2, 72]], ['D', [0, 70], [1, 69], [3, 66]],
-    ['Gm', [0, 62], [1, 67], [1.5, 69], [2, 70]], ['Eb', [0, 74], [1, 72], [2, 70]],
-    ['Cm', [0, 72], [1, 70], [1.5, 69], [2, 67], [3, 63]], ['Gm', [0, 62], [1, 67]]
-  ];
-  var B = [
-    ['Eb', [0, 67], [1, 70], [2, 74]], ['Bb', [0, 72], [1, 70], [2, 65]],
-    ['Cm', [0, 63], [1, 67], [2, 72]], ['Gm', [0, 70], [1, 69], [2, 67]],
-    ['Eb', [0, 70], [1, 74], [2, 75]], ['Cm', [0, 74], [1, 72], [2, 67]]
-  ];
-  [[8, A], [48, A], [84, B], [112, A, true]].forEach(function (parte) {
-    parte[1].forEach(function (compas, i) {
-      var t = parte[0] + i * 4;
-      ACORDES[compas[0]].forEach(function (n, j) { SCORE.push([t + j, keys, n, TECLAS * (j ? .34 : .6), -.3]); });
-      compas.slice(1).forEach(function (n) {
-        SCORE.push([t + n[0], keys, n[1], TECLAS, .15]);
-        if (parte[2]) SCORE.push([t + n[0], keys, n[1] + 12, TECLAS * .22, .35]);
-      });
-    });
-  });
 
   function schedule(t, s) {
     var now = s * STEP;
