@@ -586,9 +586,7 @@
 
     /* ---------- La banda: pantalla de selección de personaje, como en un videojuego, pero con el cristal y los naranjas de la web ---------- */
     .banda {
-      position: relative; z-index: 3; background: var(--bg);
-      padding: clamp(84px, 12vh, 130px) var(--gr) clamp(60px, 10vh, 110px) var(--gl);
-      overflow-x: clip;
+      position: relative; z-index: 3; background: var(--bg); overflow-x: clip;
     }
     .banda-mask { overflow: hidden; padding: .3em .4em .7em; margin: -.3em -.4em -.7em; font-size: clamp(2.4rem, min(4.4vw, 8vh), 4.4rem); }
     .banda-title {
@@ -596,21 +594,21 @@
       transition: transform 1.3s .1s var(--ease);
     }
     .sel {
-      width: min(1400px, 100%); margin-inline: auto; isolation: isolate;
-      display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); grid-template-rows: auto 1fr auto; grid-template-areas: "head ." "info ." "info roster";
-      min-height: clamp(640px, calc(100vh - 110px), 940px); column-gap: clamp(20px, 3vw, 48px); row-gap: clamp(18px, 2.6vh, 30px);
-      padding: clamp(30px, 5vh, 56px) clamp(22px, 3.6vw, 60px) clamp(22px, 3.4vh, 36px);
+      --pj: min(76vw, max(104svh, 700px)); --alto: max(100svh, 680px); /* lado del personaje y alto de la pantalla */
+      position: relative; isolation: isolate; /* sin marco: el personaje en el centro ocupa toda la pantalla, la ficha a los lados */
+      display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; grid-template-areas: "head" "info" "roster";
+      min-height: max(100vh, 680px); min-height: var(--alto); row-gap: clamp(18px, 2.6vh, 30px);
+      padding: clamp(96px, 13vh, 140px) max(var(--gr), clamp(48px, 5vw, 96px), calc(50vw - 860px)) clamp(22px, 3.6vh, 40px) max(var(--gl), clamp(28px, 5vw, 96px), calc(50vw - 860px));
     }
     .sel-head { grid-area: head; display: grid; gap: 12px; position: relative; z-index: 1; }
-    /* el personaje elegido, grande a la derecha, fundiéndose con el panel */
+    /* el personaje elegido, a pantalla completa, detrás de la ficha */
     .sel-art {
-      position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; width: 64%; border-radius: inherit; overflow: hidden;
-      -webkit-mask: linear-gradient(90deg, transparent, #000 36%); mask: linear-gradient(90deg, transparent, #000 36%);
-      touch-action: pan-y;
+      position: absolute; z-index: -1; inset: 0 0 auto; height: var(--alto); overflow: hidden; touch-action: pan-y;
+      -webkit-mask: linear-gradient(180deg, transparent, #000 14%, #000 78%, transparent); mask: linear-gradient(180deg, transparent, #000 14%, #000 78%, transparent);
     }
-    .sel-art::after { /* oscurece abajo, donde va la fila de retratos */
+    .sel-art::after { /* oscurece los lados, donde va la ficha, y abajo, donde van los nombres */
       content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
-      background: linear-gradient(180deg, rgba(4,5,7, .25), transparent 22%, transparent 58%, rgba(4,5,7, .78));
+      background: linear-gradient(90deg, rgba(4,8,9, .86) 8%, rgba(4,8,9, .5) 24%, transparent 40%, transparent 62%, rgba(4,8,9, .5) 78%, rgba(4,8,9, .86) 94%), linear-gradient(180deg, transparent 64%, rgba(4,7,8, .85) 92%);
     }
     .sa { position: absolute; inset: 0; opacity: 0; } /* las ocultas se pintan igual (a 0) para que estén listas al elegirlas */
     .sa.on { opacity: 1; }
@@ -619,16 +617,17 @@
     .sa-l { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
     .sa-lb { transform: translate3d(calc(var(--ax) * 22px), calc(var(--ay) * 14px), 0); }
     .sa-lr { transform: translate3d(calc(var(--ax) * 8px), calc(var(--ay) * 5px), 0); }
-    .sa-lc { transform: translate3d(calc(var(--ax) * -26px), calc(var(--ay) * -14px), 0); }
+    .sa-lc { inset: calc(var(--alto) * .085) auto auto 50%; margin-left: calc(var(--pj) * -.5); width: var(--pj); height: var(--pj); -webkit-mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); transform: translate3d(calc(var(--ax) * -26px), calc(var(--ay) * -14px), 0); }
     .sa-lb::after { content: ""; position: absolute; inset: -6% -8%; background: rgba(3,10,11, .42); } /* el paisaje, más oscuro para que el personaje resalte */
     .sb { position: absolute; inset: 0; visibility: hidden; } .sb.on { visibility: visible; }
     .sb img { position: absolute; inset: -6% -8%; width: 116%; height: 112%; max-width: none; object-fit: cover; }
-    .sa-lr img { position: absolute; left: 56%; top: 42%; width: min(150%, 125vh); height: auto; max-width: none; translate: -50% -50%; }
+    .sa-lr img { position: absolute; left: 50%; top: calc(var(--alto) * .085 + var(--pj) * .37); width: calc(var(--pj) * 1.12); height: auto; max-width: none; translate: -50% -50%; }
     .sa.on { z-index: 1; }
     /* la foto va un poco más grande que el marco para que al moverse nunca se vea su borde */
-    .sa img, .sa canvas { position: absolute; inset: -4% -6%; width: 112%; height: 108%; max-width: none; object-fit: cover; display: block; }
+    .sa img, .sa canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; display: block; }
     .sa.on.go { animation: none; } /* cambio instantáneo: la anterior se quita en el mismo clic */ /* la nueva aparece fundiéndose encima de la anterior, que sigue entera debajo */
     .sa[data-i="0"] { scale: 1.2; transform-origin: 50% 100%; } /* el mapa de John lleva aire por arriba */
+    .sa[data-i="1"] { scale: .9; transform-origin: 50% 100%; } /* Tomás es un primer plano: algo más pequeño para igualarlo al resto */
     .sa.on.go img, .sa.on.go canvas { animation: sa-zoom .6s var(--ease) both; }
     @keyframes sa-in { from { opacity: 0; } }
     @keyframes sa-zoom { from { transform: translateX(2.5%) scale(1.03); } }
@@ -652,22 +651,16 @@
       background: linear-gradient(112deg, transparent 22%, rgba(150,230,215, .14) 34%, rgba(190,242,232, .28) 42%, rgba(150,230,215, .08) 52%, transparent 62%),
                   linear-gradient(118deg, transparent 52%, rgba(120,220,200, .08) 60%, transparent 70%); }
     .sa-dust { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
-    .sel-num { /* número del personaje, enorme y hueco, arriba a la derecha */
-      position: absolute; z-index: 4; top: clamp(18px, 3.4vh, 36px); right: clamp(24px, 3vw, 50px);
-      font-family: var(--f-display); font-weight: 900; font-size: clamp(6rem, 11vw, 11rem); line-height: .8; letter-spacing: -.01em;
-      color: transparent; -webkit-text-stroke: 1.5px rgba(234,238,242, .5); transform: skewX(-7deg);
-    }
-    .sel-num.go { animation: sel-up .8s var(--ease) both; }
-    /* ficha del elegido, a la izquierda */
-    .sel-info { grid-area: info; position: relative; z-index: 1; max-width: 620px; display: grid; align-content: center; }
-    .sf { display: grid; gap: clamp(12px, 2vh, 20px); }
+    /* ficha del elegido: quién es, a la izquierda; sus datos, a la derecha */
+    .sel-info { grid-area: info; position: relative; z-index: 1; display: grid; align-items: end; }
+    .sf { display: grid; grid-template-columns: minmax(0, 25vw) minmax(0, 23vw); justify-content: space-between; align-items: end; }
+    .sf-l, .sf-r { display: grid; gap: clamp(12px, 2vh, 20px); min-width: 0; }
     .sf[hidden] { display: none; }
     .sf-tag { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-family: var(--f-data); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--cal-dim); }
-    .sf-tag b { font-weight: 400; padding: 5px 10px 4px; border-radius: 999px; background: var(--sol); color: #050d10; letter-spacing: .14em; box-shadow: 0 0 18px rgba(77,201,182, .45); }
     .sf-tag span { color: var(--sol); }
     .sf-name {
       font-family: var(--f-display); font-weight: 900; text-transform: uppercase; line-height: .86; letter-spacing: .005em;
-      font-size: clamp(3.2rem, min(5.4vw, 9.5vh), 6rem); transform: skewX(-7deg); transform-origin: 0 100%; margin-left: .04em;
+      font-size: clamp(3rem, min(5.3vw, 11vh), 6.8rem); transform: skewX(-7deg); transform-origin: 0 100%; margin-left: -.02em;
     }
     .sf-name .w { display: inline-block; overflow: hidden; white-space: nowrap; padding: .26em .08em 0 0; margin-top: -.26em; vertical-align: top; }
     .sf-name .w span {
@@ -676,71 +669,61 @@
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
     .sf-full { font-family: var(--f-data); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--cal-dim); margin-top: -4px; }
-    .sf-frase { font-family: var(--f-text); font-size: clamp(1rem, 1.15vw, 1.14rem); line-height: 1.5; color: var(--cal); max-width: 44ch; text-wrap: pretty; }
-    .sf-stats { list-style: none; display: grid; gap: 11px; padding: 16px 18px; border-radius: 18px; border: 1px solid rgba(234,238,242, .12); background: rgba(4,5,7, .32); max-width: 500px; }
-    .sf-stats li { display: grid; grid-template-columns: 6em minmax(0, 1fr) 2.2em; align-items: center; gap: 14px; }
-    .sf-stats span { font-family: var(--f-data); font-size: .62rem; letter-spacing: .2em; text-transform: uppercase; color: var(--cal-dim); }
+    .sf-frase { font-family: var(--f-text); font-size: clamp(1rem, 1.15vw, 1.14rem); line-height: 1.5; color: var(--cal); max-width: 36ch; text-wrap: pretty; }
+    .sf-stats { list-style: none; display: grid; gap: clamp(12px, 1.9vh, 18px); }
+    .sf-stats li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n v" "b b"; align-items: end; gap: 7px 14px; }
+    .sf-stats span { font-family: var(--f-data); font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--cal); }
     .sf-stats b { /* barra por tramos, como en los juegos */
-      position: relative; height: 10px; background: rgba(222,228,234, .1);
+      grid-area: b; position: relative; height: 6px; background: rgba(222,228,234, .1);
       -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 3px), transparent calc(10% - 3px) 10%); mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 3px), transparent calc(10% - 3px) 10%);
     }
     .sf-stats b i { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--v) * 100%) 0 0); background: linear-gradient(90deg, var(--brasa), var(--oxido) 35%, var(--sol) 75%, var(--sol-blanco)); }
-    .sf-stats em { font-style: normal; font-family: var(--f-display); font-weight: 900; font-size: 1.35rem; line-height: 1; color: var(--sol-blanco); text-align: right; }
+    .sf-stats em { font-style: normal; font-family: var(--f-display); font-weight: 900; font-size: clamp(1.5rem, 1.9vw, 2.1rem); line-height: .8; color: var(--sol-blanco); text-align: right; }
     .sf-stats li.q b i { background: repeating-linear-gradient(-45deg, rgba(77,201,182, .7) 0 4px, rgba(77,201,182, .18) 4px 8px); }
     .sf-stats li.q em { color: var(--sol); font-size: 1.1rem; }
-    .sf-data { display: flex; flex-wrap: wrap; gap: 8px; }
-    .sf-data div { display: flex; align-items: baseline; gap: 8px; padding: 8px 15px; border-radius: 999px; border: 1px solid rgba(234,238,242, .16); background: linear-gradient(150deg, rgba(234,238,242, .1), rgba(234,238,242, .03)); }
-    .sf-data dt { font-family: var(--f-data); font-size: .6rem; letter-spacing: .16em; text-transform: uppercase; color: var(--cal-dim); }
+    .sf-data { display: grid; gap: 10px; padding-top: clamp(12px, 2vh, 20px); border-top: 1px solid rgba(234,238,242, .14); }
+    .sf-data div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); align-items: baseline; gap: 12px; font-size: .8rem; }
+    .sf-data dt { font-family: var(--f-data); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--cal); }
     .sf-data dd { font-family: var(--f-text); font-size: .92rem; color: var(--sol-blanco); }
     .sf-mas summary {
       list-style: none; cursor: pointer; width: max-content; padding: 9px 16px; border-radius: 999px;
       font-family: var(--f-text); font-size: .84rem; color: var(--cal); border: 1px solid rgba(234,238,242, .2); transition: border-color .3s, color .3s;
     }
+    .sf-r:has(.sf-mas[open]) :is(.sf-stats, .sf-data) { display: none; } /* la ficha completa ocupa el sitio de los datos */
     .sf-mas summary::-webkit-details-marker { display: none; }
     .sf-mas summary::after { content: " +"; color: var(--sol); }
     .sf-mas[open] summary::after { content: " –"; }
     .sf-mas summary:hover { border-color: rgba(77,201,182, .55); color: var(--sol); }
     .sf-mas summary:focus-visible { outline: 2px solid var(--sol); outline-offset: 3px; }
-    .sf-mas p { margin-top: 12px; font-family: var(--f-text); font-size: .98rem; line-height: 1.65; color: var(--cal-dim); max-width: 58ch; }
+    .sf-mas p { margin-top: 12px; font-family: var(--f-text); font-size: .94rem; line-height: 1.55; color: var(--cal); max-width: 58ch; }
     .sf.go .sf-name .w span { animation: sel-letter .7s cubic-bezier(.2, .9, .25, 1) both; animation-delay: calc(.12s + var(--i) * .025s); }
-    .sf.go > :not(.sf-name) { animation: sel-up .7s var(--ease) both; animation-delay: .25s; }
-    .sf.go > .sf-tag { animation-delay: .05s; }
-    .sf.go > .sf-stats { animation-delay: .32s; } .sf.go > .sf-data { animation-delay: .4s; } .sf.go > .sf-mas { animation-delay: .46s; }
+    .sf.go :is(.sf-l, .sf-r) > :not(.sf-name) { animation: sel-up .7s var(--ease) both; animation-delay: .25s; }
+    .sf.go :is(.sf-l, .sf-r) > .sf-tag { animation-delay: .05s; }
+    .sf.go :is(.sf-l, .sf-r) > .sf-stats { animation-delay: .32s; } .sf.go :is(.sf-l, .sf-r) > .sf-data { animation-delay: .4s; } .sf.go :is(.sf-l, .sf-r) > .sf-mas { animation-delay: .46s; }
     .sf.go .sf-stats b i { animation: seg-in 1s .4s steps(10, end) both; }
     @keyframes sel-letter { from { transform: translateY(105%); } }
     @keyframes sel-up { from { opacity: 0; transform: translateY(22px); } }
     @keyframes seg-in { from { clip-path: inset(0 100% 0 0); } }
-    /* fila de retratos para elegir */
-    .sel-roster { grid-area: roster; align-self: end; justify-self: end; max-width: 100%; min-width: 0; position: relative; z-index: 1; display: flex; align-items: center; gap: clamp(6px, .8vw, 12px); }
-    .st-list { display: flex; min-width: 0; gap: clamp(6px, .7vw, 12px); padding: 12px 6px 4px; }
+    /* los seis nombres, en una línea al pie */
+    .sel-roster { grid-area: roster; min-width: 0; position: relative; z-index: 1; display: flex; align-items: center; gap: clamp(10px, 1.4vw, 24px); }
+    .sel-arrow:first-child { order: 1; } .sel-arrow { order: 2; }
+    .st-list { flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); min-width: 0; }
     .st {
-      --sk: -7deg; position: relative; flex: 0 1 auto; min-width: 66px; width: clamp(72px, 5.8vw, 100px); aspect-ratio: 4 / 5; padding: 0; overflow: hidden; cursor: pointer;
-      border-radius: 14px; border: 1px solid rgba(234,238,242, .16); background: rgba(4,5,7, .45); color: var(--cal); font: inherit;
-      transform: skewX(var(--sk));
-      transition: transform .45s var(--ease), border-color .3s, box-shadow .45s var(--ease), opacity .9s calc(.35s + var(--d) * .07s) var(--ease), translate .9s calc(.35s + var(--d) * .07s) var(--ease);
+      position: relative; display: flex; align-items: baseline; gap: 10px; min-width: 0; padding: 16px 0 12px; cursor: pointer; text-align: left;
+      border: 0; border-top: 1px solid rgba(234,238,242, .2); background: none; color: rgba(234,238,242, .55); font: inherit;
+      transition: color .3s, opacity .9s calc(.35s + var(--d) * .07s) var(--ease), translate .9s calc(.35s + var(--d) * .07s) var(--ease);
     }
-    .st-in { position: absolute; inset: 0 -14%; transform: skewX(7deg); }
-    .st img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(.7) brightness(.55); transition: filter .4s, transform .6s var(--ease); }
-    .st-q { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(70% 60% at 50% 45%, rgba(29,102,91, .2), transparent), #08090b;
-      font-family: var(--f-display); font-weight: 900; font-size: 3.2rem; color: transparent; -webkit-text-stroke: 1.5px rgba(77,201,182, .55); padding-bottom: 18%; }
-    .st-n { position: absolute; top: 8px; left: 18%; font-family: var(--f-data); font-size: .58rem; letter-spacing: .14em; color: var(--cal-dim); }
-    .st-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 16% 8px; text-align: left;
-      background: linear-gradient(180deg, transparent, rgba(4,5,7, .9));
-      font-family: var(--f-display); font-weight: 900; font-size: .98rem; line-height: 1; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .st:hover img, .st:focus-visible img { filter: grayscale(0) brightness(.85); transform: scale(1.06); }
-    .st:hover { border-color: rgba(234,238,242, .45); }
+    .st::before { /* tramo encendido del elegido */
+      content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 3px; background: linear-gradient(90deg, var(--sol-blanco), var(--sol)); box-shadow: 0 0 16px rgba(77,201,182, .6);
+      transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s var(--ease);
+    }
+    .st-n { font-family: var(--f-data); font-size: .6rem; letter-spacing: .14em; }
+    .st-name { font-family: var(--f-display); font-weight: 900; font-size: clamp(1.1rem, 1.5vw, 1.6rem); line-height: 1; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; }
+    .st:hover { color: var(--cal); }
     .st:focus-visible { outline: 2px solid var(--sol); outline-offset: 3px; }
-    .st[aria-selected="true"] {
-      border-color: var(--sol); transform: skewX(var(--sk)) translateY(-8px);
-      box-shadow: 0 0 0 1px var(--sol), 0 0 26px rgba(77,201,182, .45), 0 18px 40px -14px rgba(29,102,91, .7);
-    }
-    .st[aria-selected="true"] img { filter: none; }
-    .st[aria-selected="true"] .st-n { opacity: 0; }
-    .st[aria-selected="true"] .st-name { color: var(--sol-blanco); }
-    .st[aria-selected="true"] .st-in::after { /* marca P1 sobre el elegido */
-      content: "P1"; position: absolute; top: 7px; right: 16%; padding: 3px 7px 2px; border-radius: 999px;
-      font-family: var(--f-data); font-size: .56rem; letter-spacing: .12em; background: var(--sol); color: #050d10;
-    }
+    .st[aria-selected="true"] { color: var(--sol-blanco); }
+    .st[aria-selected="true"]::before { transform: none; }
+    .st[aria-selected="true"] .st-n { color: var(--sol); }
     .sel-arrow {
       flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--cal);
       background: linear-gradient(150deg, rgba(234,238,242, .12), rgba(234,238,242, .03)); border: 1px solid rgba(234,238,242, .2);
@@ -751,30 +734,38 @@
     /* entrada al llegar */
     .js .banda:not(.in) .banda-title { transform: translateY(140%); }
     .js .banda:not(.in) .st { opacity: 0; translate: 0 30px; }
-    .js .banda:not(.in) .sel-art { clip-path: inset(0 0 0 100%); }
-    .sel-art { clip-path: inset(0 0 0 0); transition: clip-path 1.4s .15s var(--ease); }
+    .js .banda:not(.in) .sel-art { opacity: 0; }
+    .sel-art { transition: opacity 1.2s .1s var(--ease); }
     .js .banda:not(.in) .sel-info, .js .banda:not(.in) .sel-arrow { opacity: 0; }
     .sel-info, .sel-arrow { transition: opacity 1s .45s var(--ease); }
-    @media (min-width: 901px) and (max-width: 1300px) { /* la fila de retratos baja a su propia línea para no pisar la ficha */
-      .sel { grid-template-areas: "head ." "info ." "roster roster"; }
+    @media (min-width: 901px) {
+      .sf-mas[open] { max-height: calc(var(--alto) - 300px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--oxido) transparent; }
+    }
+    @media (min-width: 901px) and (max-width: 1240px) { /* algo más pequeño para que la ficha no pise la cara */
+      .sel { --pj: min(66vw, max(104svh, 700px)); }
+      .sa-lc { top: calc(var(--alto) * .13); } .sa-lr img { top: calc(var(--alto) * .13 + var(--pj) * .37); }
+      .sf-data div { grid-template-columns: minmax(0, 1fr); gap: 3px; }
     }
     @media (max-width: 900px) {
-      .sel { min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "art" "roster" "info"; padding: 26px 16px; gap: 16px; }
-      .sel-art { position: relative; grid-area: art; width: auto; height: min(calc((100vw - 72px) * 1.2), 74vh); border-radius: 18px;
-        -webkit-mask: linear-gradient(180deg, #000 72%, transparent); mask: linear-gradient(180deg, #000 72%, transparent); }
-      .sel-art::after { background: linear-gradient(180deg, rgba(4,5,7, .25), transparent 25%); }
+      .sel { min-height: 0; grid-template-rows: none; grid-template-areas: "head" "art" "roster" "info"; padding: 96px 20px 40px; gap: 16px; --pj: min(128vw, 80svh); --cab: 180px; }
+      .sel-art { inset: 0 0 auto; height: calc(var(--cab) + var(--pj)); -webkit-mask: linear-gradient(180deg, transparent, #000 18%, #000 76%, transparent); mask: linear-gradient(180deg, transparent, #000 18%, #000 76%, transparent); }
+      .sel::before { content: ""; grid-area: art; height: calc(var(--cab) + var(--pj) - 176px - 16px - 92px); pointer-events: none; } /* hueco del personaje */
+      .sel-art::after { background: linear-gradient(180deg, rgba(4,8,9, .5), transparent 34%, transparent 66%, rgba(4,7,8, .8) 88%); }
+      .sa-lc { inset: var(--cab) auto auto 50%; margin-left: calc(var(--pj) * -.5); -webkit-mask: none; mask: none; }
+      .sa-lr img { left: 50%; top: calc(var(--cab) + var(--pj) * .36); width: calc(var(--pj) * 1.05); }
       .sa-q b { margin-left: 0; font-size: 60vw; }
-      .sel-num { font-size: 26vw; top: 14px; right: 16px; }
-      .sel-info { width: auto; }
-      .sel-roster { justify-self: stretch; margin-top: -16vw; margin-inline: -16px; }
+      .sel-roster { margin-inline: -20px; }
+      .sf { grid-template-columns: minmax(0, 1fr); gap: 26px; }
       .sel-arrow { display: none; }
-      .st-list { overflow-x: auto; scrollbar-width: none; padding: 14px 20px 6px; scroll-snap-type: x proximity; }
+      .st-list { display: flex; overflow-x: auto; scrollbar-width: none; padding: 4px 20px 0; scroll-snap-type: x proximity; }
       .st-list::-webkit-scrollbar { display: none; }
-      .st { flex: none; width: 78px; scroll-snap-align: center; }
-      .sf-name { font-size: clamp(3rem, 15vw, 5rem); }
+      .st { flex: none; padding: 16px 26px 12px 0; scroll-snap-align: center; } .st-name { font-size: 1.3rem; }
+      .sf-name { font-size: clamp(3.6rem, 19vw, 6.4rem); }
+    }
+    @media (max-width: 900px) and (max-height: 500px) { /* móvil tumbado: el personaje llena la pantalla */
+      .sel { --cab: 58px; --pj: max(112svh, 400px); }
     }
     @media (max-width: 520px) {
-      .sf-stats li { grid-template-columns: 5.4em minmax(0, 1fr) 2em; gap: 10px; }
     }
 
     /* ---------- Portada en pantallas pequeñas ---------- */
@@ -1109,12 +1100,11 @@
       font-family: var(--f-display); font-weight: 900; text-transform: uppercase; line-height: .8; letter-spacing: .02em;
       color: transparent; -webkit-text-stroke: 1px rgba(234,238,242, .09); }
     .prev > .bigword { left: max(-2vw, -30px); top: 18vh; font-size: clamp(9rem, 19vw, 22rem); writing-mode: vertical-rl; rotate: 180deg; }
-    .banda > .bigword { right: max(-1vw, -20px); top: 50%; translate: 0 -50%; font-size: clamp(8rem, 15vw, 17rem); writing-mode: vertical-rl; }
     .fin-end > .bigword { left: 50%; top: 50%; translate: -50% -50%; font-size: clamp(10rem, 30vw, 34rem); -webkit-text-stroke-color: rgba(234,238,242, .05); }
     @media (max-width: 900px) { .bigword { -webkit-text-stroke-color: rgba(234,238,242, .06); } }
 
     /* paneles casi opacos: el fondo solo se ve alrededor, nunca detrás del texto */
-    .prev-glass.glass, .banda-glass.glass { background: linear-gradient(165deg, rgba(20,30,31, .94), rgba(9,14,15, .95) 40%, rgba(5,8,9, .96)); }
+    .prev-glass.glass { background: linear-gradient(165deg, rgba(20,30,31, .94), rgba(9,14,15, .95) 40%, rgba(5,8,9, .96)); }
 
     /* sombreado con volumen (como en los ejemplos): luz en el borde de arriba, sombra interior abajo y sombras en capas */
     .glass {
@@ -1123,13 +1113,12 @@
         inset 0 -40px 60px -40px rgba(0, 0, 0, .55), inset 0 30px 60px -50px rgba(185,240,228, .14),
         0 1px 2px rgba(0, 0, 0, .3), 0 8px 18px -6px rgba(0, 0, 0, .4), 0 30px 60px -20px rgba(0, 0, 0, .55), 0 70px 120px -40px rgba(0, 0, 0, .7);
     }
-    .nav-mid, .eyebrow, .kicker, .sf-data div, .sf-mas summary, .fin-btns a, .sel-arrow, .stats, .sdots {
+    .nav-mid, .eyebrow, .kicker, .sf-mas summary, .fin-btns a, .sel-arrow, .stats, .sdots {
       box-shadow: inset 0 1px 0 rgba(234,238,242, .22), inset 0 -1px 0 rgba(0, 0, 0, .3), 0 2px 4px rgba(0, 0, 0, .25), 0 10px 24px -10px rgba(0, 0, 0, .55);
     }
     .kicker { box-shadow: inset 0 1px 0 #fff, inset 0 -2px 4px rgba(30,52,66, .18), 0 2px 4px rgba(0, 0, 0, .2), 0 12px 28px -10px rgba(0, 0, 0, .5); }
     .fin-btns a:first-child { box-shadow: inset 0 1px 0 #fff, inset 0 -2px 4px rgba(30,52,66, .2), 0 2px 4px rgba(0, 0, 0, .25), 0 14px 30px -12px rgba(0, 0, 0, .6); }
     .st { box-shadow: inset 0 1px 0 rgba(234,238,242, .2), 0 2px 4px rgba(0, 0, 0, .3), 0 14px 26px -12px rgba(0, 0, 0, .7); }
-    .sf-stats { box-shadow: inset 0 2px 10px rgba(0, 0, 0, .35), inset 0 -1px 0 rgba(234,238,242, .06); } /* hundido, como una pantalla */
     /* títulos con peso: un filo de luz arriba y sombra profunda debajo */
     .banda-title, .prev-title { text-shadow: 0 -1px 0 rgba(255, 255, 255, .12), 0 2px 2px rgba(0, 0, 0, .35), 0 14px 34px rgba(0, 0, 0, .55); }
     .sf-name { filter: drop-shadow(0 2px 1px rgba(10,32,40, .55)) drop-shadow(0 14px 22px rgba(0, 0, 0, .5)); }
@@ -1254,15 +1243,14 @@
 
   <section class="banda" id="personajes" aria-labelledby="bandaTitle">
     <div class="gbg-w" aria-hidden="true"><div class="gbg"><i style="background-image:url(img/bg-suave.webp?v=1)"></i></div></div>
-    <span class="bigword" aria-hidden="true">Costa Sur</span>
-    <div class="banda-glass glass sel">
+    <div class="sel">
       <header class="sel-head">
         <p class="eyebrow">Selecciona tu personaje</p>
         <div class="banda-mask"><h2 class="banda-title" id="bandaTitle">La <em>banda</em></h2></div>
       </header>
-      <div class="sel-art" aria-hidden="true"><div class="sa-l sa-lb"><div class="sb on"><img src="img/pjf-jj.webp?v=1" alt="" style="object-position:50% 40%"></div><div class="sb"><img src="img/pjf-tomas.webp?v=1" alt="" style="object-position:50% 35%"></div><div class="sb"><img src="img/pjf-emilio.webp?v=1" alt="" style="object-position:50% 30%"></div><div class="sb"><img src="img/pjf-shima.webp?v=1" alt="" style="object-position:50% 18%"></div><div class="sb"><img src="img/pjf-kaia.webp?v=1" alt="" style="object-position:55% 30%"></div><div class="sb"><img src="img/pjf-mere.webp?v=1" alt="" style="object-position:50% 25%"></div></div><div class="sa-l sa-lr"><img src="img/anillo.webp?v=1" alt="" width="700" height="700"></div><div class="sa-l sa-lc"><div class="sa on" data-i="0"><img src="img/p3-jj.webp?v=1" data-p="jj" alt="" decoding="async" style="object-position:50% 40%"></div><div class="sa" data-i="1"><img src="img/p3-tomas.webp?v=1" data-p="tomas" alt="" decoding="async" style="object-position:50% 35%"></div><div class="sa" data-i="2"><img src="img/p3-emilio.webp?v=1" data-p="emilio" alt="" decoding="async" style="object-position:50% 30%"></div><div class="sa" data-i="3"><img src="img/p3-shima.webp?v=1" data-p="shima" alt="" decoding="async" style="object-position:50% 18%"></div><div class="sa" data-i="4"><img src="img/p3-kaia.webp?v=1" data-p="kaia" alt="" decoding="async" style="object-position:55% 30%"></div><div class="sa" data-i="5"><img src="img/p3-mere.webp?v=1" data-p="mere" alt="" decoding="async" style="object-position:50% 25%"></div></div><span class="sa-ray"></span><canvas class="sa-dust"></canvas><span class="sa-flash"></span><span class="sel-num">01</span></div>
-      <div class="sel-info"><article class="sf" id="sf-jj" role="tabpanel" aria-labelledby="st-jj"><p class="sf-tag"><b>P1</b>01 / 06 · <span>El forajido</span></p><h3 class="sf-name"><span class="w"><span style="--i:1">J</span><span style="--i:2">o</span><span style="--i:3">h</span><span style="--i:4">n</span></span> <span class="w"><span style="--i:5">J</span><span style="--i:6">o</span><span style="--i:7">h</span><span style="--i:8">n</span><span style="--i:9">s</span><span style="--i:10">o</span><span style="--i:11">n</span></span></h3><p class="sf-full">John Elio Johnson Suzuki II</p><p class="sf-frase">Imprevisible, peligroso y carismático, con una habilidad especial para convertir cualquier situación en un auténtico desastre.</p><ul class="sf-stats" aria-label="Atributos"><li><span>Caos</span><b style="--v:1.0"><i></i></b><em>99</em></li><li><span>Combate</span><b style="--v:0.8"><i></i></b><em>78</em></li><li><span>Sigilo</span><b style="--v:0.1"><i></i></b><em>12</em></li><li><span>Ingenio</span><b style="--v:.65"><i></i></b><em>65</em></li></ul><dl class="sf-data"><div><dt>Origen</dt><dd>Suva, Fiyi</dd></div><div><dt>Especialidad</dt><dd>Ex piloto de rally · pistolero</dd></div></dl><details class="sf-mas"><summary>Ver ficha completa</summary><p>Forajido moderno nacido en Suva, Fiyi. Antiguo piloto de rally y superviviente de un naufragio, es un hombre excéntrico, temerario e imprevisible que combina la mentalidad de un pistolero del viejo oeste con la de un delincuente callejero. Su personalidad mezcla el descaro, la violencia, el humor absurdo y una confianza en sí mismo que roza lo irracional.</p><p>No es un héroe convencional ni pretende serlo. Se mueve por sus propios intereses, sus lealtades y su particular manera de entender la vida. Actualmente está casado con Shima Asuka, aunque eso no parece haber reducido demasiado su afición por meterse en problemas.</p></details></article><article class="sf" id="sf-tomas" role="tabpanel" aria-labelledby="st-tomas" hidden><p class="sf-tag"><b>P1</b>02 / 06 · <span>El sensato</span></p><h3 class="sf-name"><span class="w"><span style="--i:1">T</span><span style="--i:2">o</span><span style="--i:3">m</span><span style="--i:4">á</span><span style="--i:5">s</span></span> <span class="w"><span style="--i:6">C</span><span style="--i:7">a</span><span style="--i:8">r</span><span style="--i:9">r</span><span style="--i:10">e</span><span style="--i:11">t</span><span style="--i:12">a</span></span></h3><p class="sf-full">Tomás Carreta Silzür</p><p class="sf-frase">Disciplinado, estratégico y pragmático: intenta imponer algo de orden en un mundo donde el caos es la única constante.</p><ul class="sf-stats" aria-label="Atributos"><li><span>Caos</span><b style="--v:0.3"><i></i></b><em>30</em></li><li><span>Combate</span><b style="--v:0.8"><i></i></b><em>82</em></li><li><span>Sigilo</span><b style="--v:0.6"><i></i></b><em>60</em></li><li><span>Ingenio</span><b style="--v:0.9"><i></i></b><em>92</em></li></ul><dl class="sf-data"><div><dt>Origen</dt><dd>España</dd></div><div><dt>Especialidad</dt><dd>Ex militar · reportero</dd></div></dl><details class="sf-mas"><summary>Ver ficha completa</summary><p>Antiguo militar español que, tras abandonar las fuerzas armadas, ha empezado una nueva etapa como reportero. Serio, disciplinado y metódico, es un hombre racional y calculador que prefiere analizar una situación antes de actuar. Su experiencia militar le ha dado conocimientos tácticos, capacidad de adaptación y habilidad para desenvolverse en situaciones de riesgo.</p><p>A diferencia de John Johnson, Tomás no suele dejarse llevar por los impulsos. Es el contrapunto sensato del grupo, alguien que intenta mantener el control incluso cuando todo a su alrededor parece estar fuera de lugar. Sin embargo, su carácter reservado no significa que carezca de iniciativa o sentido del humor.</p></details></article><article class="sf" id="sf-emilio" role="tabpanel" aria-labelledby="st-emilio" hidden><p class="sf-tag"><b>P1</b>03 / 06 · <span>El imprevisible</span></p><h3 class="sf-name"><span class="w"><span style="--i:1">E</span><span style="--i:2">m</span><span style="--i:3">i</span><span style="--i:4">l</span><span style="--i:5">i</span><span style="--i:6">o</span></span> <span class="w"><span style="--i:7">S</span><span style="--i:8">h</span><span style="--i:9">u</span><span style="--i:10">a</span><span style="--i:11">n</span><span style="--i:12">g</span><span style="--i:13">-</span><span style="--i:14">Y</span><span style="--i:15">e</span></span></h3><p class="sf-full">Emilio Shuang-Ye Rotonda Navajo</p><p class="sf-frase">Un espíritu libre que convierte la improvisación en un arma y el caos en su mejor aliado.</p><ul class="sf-stats" aria-label="Atributos"><li><span>Caos</span><b style="--v:1.0"><i></i></b><em>95</em></li><li><span>Combate</span><b style="--v:0.5"><i></i></b><em>45</em></li><li><span>Sigilo</span><b style="--v:0.3"><i></i></b><em>25</em></li><li><span>Ingenio</span><b style="--v:0.7"><i></i></b><em>70</em></li></ul><dl class="sf-data"><div><dt>Origen</dt><dd>Hong Kong · criado en Ceuta</dd></div><div><dt>Especialidad</dt><dd>Explosivos</dd></div></dl><details class="sf-mas"><summary>Ver ficha completa</summary><p>Joven de origen hongkonés criado en Ceuta, con una vida marcada por los cambios culturales y una particular familiaridad con situaciones poco convencionales. Especialista en explosivos y de personalidad extremadamente imprevisible, es ingenioso, creativo y poco ortodoxo a la hora de resolver problemas. Su manera de actuar desafía cualquier lógica y convierte lo más sencillo en un espectáculo de caos.</p><p>Dentro del grupo es el elemento más imprevisible. No es un estratega convencional ni destaca por seguir instrucciones, pero tiene una habilidad especial para encontrar soluciones donde otros solo ven problemas. Su carácter despreocupado contrasta con su capacidad para desenvolverse en circunstancias peligrosas.</p></details></article><article class="sf" id="sf-shima" role="tabpanel" aria-labelledby="st-shima" hidden><p class="sf-tag"><b>P1</b>04 / 06 · <span>La sombra</span></p><h3 class="sf-name"><span class="w"><span style="--i:1">S</span><span style="--i:2">h</span><span style="--i:3">i</span><span style="--i:4">m</span><span style="--i:5">a</span></span> <span class="w"><span style="--i:6">A</span><span style="--i:7">s</span><span style="--i:8">u</span><span style="--i:9">k</span><span style="--i:10">a</span></span></h3><p class="sf-full">Shima Asuka</p><p class="sf-frase">Ágil, silenciosa e independiente: actúa con precisión y desaparece antes de que nadie comprenda qué ha pasado.</p><ul class="sf-stats" aria-label="Atributos"><li><span>Caos</span><b style="--v:0.2"><i></i></b><em>20</em></li><li><span>Combate</span><b style="--v:0.9"><i></i></b><em>90</em></li><li><span>Sigilo</span><b style="--v:1"><i></i></b><em>97</em></li><li><span>Ingenio</span><b style="--v:0.9"><i></i></b><em>85</em></li></ul><dl class="sf-data"><div><dt>Origen</dt><dd>Kalima</dd></div><div><dt>Especialidad</dt><dd>Kenjutsu · silat · infiltración</dd></div></dl><details class="sf-mas"><summary>Ver ficha completa</summary><p>Joven originaria de Kalima, reservada e independiente, con una forma de vida marcada por la autosuficiencia. Fría, observadora e inteligente, prefiere analizar su entorno antes de actuar y rara vez deja que sus emociones decidan por ella. Especializada en kenjutsu, silat e infiltración, destaca por su agilidad, su sigilo y su precisión.</p><p>Su estilo de combate se basa en esquivar, anticiparse y aprovechar los errores del adversario en lugar de enfrentarse a la fuerza. Su katana es uno de sus elementos más característicos, aunque sus habilidades van mucho más allá de la espada.</p><p>A pesar de su apariencia tranquila, tiene convicciones y lealtades muy firmes. Su manera de actuar contrasta con la personalidad mucho más impulsiva y extravagante de John Johnson, con quien está casada.</p></details></article><article class="sf" id="sf-kaia" role="tabpanel" aria-labelledby="st-kaia" hidden><p class="sf-tag"><b>P1</b>05 / 06 · <span>La soldado</span></p><h3 class="sf-name"><span class="w"><span style="--i:1">K</span><span style="--i:2">a</span><span style="--i:3">i</span><span style="--i:4">a</span></span> <span class="w"><span style="--i:5">V</span><span style="--i:6">u</span><span style="--i:7">k</span><span style="--i:8">o</span><span style="--i:9">v</span><span style="--i:10">i</span><span style="--i:11">ć</span></span></h3><p class="sf-full">Kaia Vuković</p><p class="sf-frase">Experimentada, independiente y de temperamento firme: prefiere resolver los problemas de frente antes que buscar excusas.</p><ul class="sf-stats" aria-label="Atributos"><li><span>Caos</span><b style="--v:0.5"><i></i></b><em>45</em></li><li><span>Combate</span><b style="--v:1"><i></i></b><em>96</em></li><li><span>Sigilo</span><b style="--v:0.6"><i></i></b><em>55</em></li><li><span>Ingenio</span><b style="--v:0.8"><i></i></b><em>75</em></li></ul><dl class="sf-data"><div><dt>Origen</dt><dd>Serbia · Croacia</dd></div><div><dt>Especialidad</dt><dd>Cuerpo a cuerpo · armas · cuchillos</dd></div></dl><details class="sf-mas"><summary>Ver ficha completa</summary><p>Joven de origen serbio-croata con un pasado ligado a unidades de élite y operaciones especiales. Fuerte, decidida y segura de sí misma, destaca por su carácter directo y su escasa tolerancia a la incompetencia. Combina formación militar con artes marciales mixtas: cuerpo a cuerpo, armas de fuego y combate con cuchillos.</p><p>No busca evitar los enfrentamientos, aunque tampoco entra en ellos sin tener claro qué pretende conseguir. Dentro del grupo es la figura más militar y contundente: puede resultar intimidante y sus métodos no siempre coinciden con los del resto, pero mantiene la cabeza fría cuando todo se complica.</p></details></article><article class="sf" id="sf-mere" role="tabpanel" aria-labelledby="st-mere" hidden><p class="sf-tag"><b>P1</b>06 / 06 · <span>El inexplicable</span></p><h3 class="sf-name"><span class="w"><span style="--i:1">M</span><span style="--i:2">e</span><span style="--i:3">r</span><span style="--i:4">e</span><span style="--i:5">g</span><span style="--i:6">i</span><span style="--i:7">l</span><span style="--i:8">d</span><span style="--i:9">o</span></span> <span class="w"><span style="--i:10">S</span><span style="--i:11">m</span><span style="--i:12">i</span><span style="--i:13">t</span><span style="--i:14">h</span></span></h3><p class="sf-full">Meregildo Smith</p><p class="sf-frase">Un esqueleto caribeño, silencioso e inexplicable, capaz de hacer absolutamente cualquier cosa sin que nadie averigüe cómo.</p><ul class="sf-stats" aria-label="Atributos"><li class="q"><span>Caos</span><b style="--v:1"><i></i></b><em>??</em></li><li class="q"><span>Combate</span><b style="--v:1"><i></i></b><em>??</em></li><li class="q"><span>Sigilo</span><b style="--v:1"><i></i></b><em>??</em></li><li class="q"><span>Ingenio</span><b style="--v:1"><i></i></b><em>??</em></li></ul><dl class="sf-data"><div><dt>Origen</dt><dd>Castries, Santa Lucía</dd></div><div><dt>Especialidad</dt><dd>Cualquier cosa (nadie sabe cómo)</dd></div></dl><details class="sf-mas"><summary>Ver ficha completa</summary><p>Su existencia es uno de los mayores misterios de su entorno: un esqueleto humano de apenas un metro de altura. Tomás lo encontró en una casa abandonada y, por motivos que nadie llega a comprender, acabó formando parte del grupo. Nunca habla ni se mueve delante de la cámara, pero aparece constantemente en sitios distintos haciendo tareas que nadie le ha visto hacer.</p><p>Puede conducir, vigilar, transportar material o participar en operaciones sin que nadie cuestione cómo lo consigue. Lo más curioso es que sus compañeros lo tratan con absoluta normalidad.</p><p>A pesar de su apariencia, es un integrante más del equipo y participa en situaciones de auténtico riesgo. Aporta humor surrealista e imprevisibilidad, aunque sus intervenciones pueden tener consecuencias tan reales como las de cualquier otro.</p></details></article></div>
-      <div class="sel-roster"><button class="sel-arrow" type="button" data-dir="-1" aria-label="Personaje anterior"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><div class="st-list" role="tablist" aria-label="Personajes"><button class="st" type="button" role="tab" id="st-jj" aria-controls="sf-jj" aria-selected="true" tabindex="0" aria-label="John Johnson" style="--d:0"><span class="st-in"><img src="img/pt-jj.webp?v=1" alt="" loading="lazy" decoding="async" style="object-position:50% 40%"><span class="st-n">01</span><span class="st-name">John</span></span></button><button class="st" type="button" role="tab" id="st-tomas" aria-controls="sf-tomas" aria-selected="false" tabindex="-1" aria-label="Tomás Carreta" style="--d:1"><span class="st-in"><img src="img/pt-tomas.webp?v=1" alt="" loading="lazy" decoding="async" style="object-position:50% 35%"><span class="st-n">02</span><span class="st-name">Tomás</span></span></button><button class="st" type="button" role="tab" id="st-emilio" aria-controls="sf-emilio" aria-selected="false" tabindex="-1" aria-label="Emilio Shuang-Ye" style="--d:2"><span class="st-in"><img src="img/pt-emilio.webp?v=1" alt="" loading="lazy" decoding="async" style="object-position:50% 30%"><span class="st-n">03</span><span class="st-name">Emilio</span></span></button><button class="st" type="button" role="tab" id="st-shima" aria-controls="sf-shima" aria-selected="false" tabindex="-1" aria-label="Shima Asuka" style="--d:3"><span class="st-in"><img src="img/pt-shima.webp?v=1" alt="" loading="lazy" decoding="async" style="object-position:50% 30%"><span class="st-n">04</span><span class="st-name">Shima</span></span></button><button class="st" type="button" role="tab" id="st-kaia" aria-controls="sf-kaia" aria-selected="false" tabindex="-1" aria-label="Kaia Vuković" style="--d:4"><span class="st-in"><img src="img/pt-kaia.webp?v=1" alt="" loading="lazy" decoding="async" style="object-position:60% 30%"><span class="st-n">05</span><span class="st-name">Kaia</span></span></button><button class="st" type="button" role="tab" id="st-mere" aria-controls="sf-mere" aria-selected="false" tabindex="-1" aria-label="Meregildo Smith" style="--d:5"><span class="st-in"><img src="img/pt-mere.webp?v=1" alt="" loading="lazy" decoding="async" style="object-position:50% 25%"><span class="st-n">06</span><span class="st-name" style="font-size:.78rem">Meregildo</span></span></button></div><button class="sel-arrow" type="button" data-dir="1" aria-label="Personaje siguiente"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+      <div class="sel-art" aria-hidden="true"><div class="sa-l sa-lb"><div class="sb on"><img src="img/pjf-jj.webp?v=1" alt="" style="object-position:50% 40%"></div><div class="sb"><img src="img/pjf-tomas.webp?v=1" alt="" style="object-position:50% 35%"></div><div class="sb"><img src="img/pjf-emilio.webp?v=1" alt="" style="object-position:50% 30%"></div><div class="sb"><img src="img/pjf-shima.webp?v=1" alt="" style="object-position:50% 18%"></div><div class="sb"><img src="img/pjf-kaia.webp?v=1" alt="" style="object-position:55% 30%"></div><div class="sb"><img src="img/pjf-mere.webp?v=1" alt="" style="object-position:50% 25%"></div></div><div class="sa-l sa-lr"><img src="img/anillo.webp?v=1" alt="" width="700" height="700"></div><div class="sa-l sa-lc"><div class="sa on" data-i="0"><img src="img/p3-jj.webp?v=1" data-p="jj" alt="" decoding="async" style="object-position:50% 40%"></div><div class="sa" data-i="1"><img src="img/p3-tomas.webp?v=1" data-p="tomas" alt="" decoding="async" style="object-position:50% 35%"></div><div class="sa" data-i="2"><img src="img/p3-emilio.webp?v=1" data-p="emilio" alt="" decoding="async" style="object-position:50% 30%"></div><div class="sa" data-i="3"><img src="img/p3-shima.webp?v=1" data-p="shima" alt="" decoding="async" style="object-position:50% 18%"></div><div class="sa" data-i="4"><img src="img/p3-kaia.webp?v=1" data-p="kaia" alt="" decoding="async" style="object-position:55% 30%"></div><div class="sa" data-i="5"><img src="img/p3-mere.webp?v=1" data-p="mere" alt="" decoding="async" style="object-position:50% 25%"></div></div><span class="sa-ray"></span><canvas class="sa-dust"></canvas><span class="sa-flash"></span></div>
+      <div class="sel-info"><article class="sf" id="sf-jj" role="tabpanel" aria-labelledby="st-jj"><div class="sf-l"><p class="sf-tag">01 / 06 · <span>El forajido</span></p><h3 class="sf-name"><span class="w"><span style="--i:1">J</span><span style="--i:2">o</span><span style="--i:3">h</span><span style="--i:4">n</span></span><br><span class="w"><span style="--i:5">J</span><span style="--i:6">o</span><span style="--i:7">h</span><span style="--i:8">n</span><span style="--i:9">s</span><span style="--i:10">o</span><span style="--i:11">n</span></span></h3><p class="sf-full">John Elio Johnson Suzuki II</p><p class="sf-frase">Imprevisible, peligroso y carismático, con una habilidad especial para convertir cualquier situación en un auténtico desastre.</p></div><div class="sf-r"><ul class="sf-stats" aria-label="Atributos"><li><span>Caos</span><b style="--v:1.0"><i></i></b><em>99</em></li><li><span>Combate</span><b style="--v:0.8"><i></i></b><em>78</em></li><li><span>Sigilo</span><b style="--v:0.1"><i></i></b><em>12</em></li><li><span>Ingenio</span><b style="--v:.65"><i></i></b><em>65</em></li></ul><dl class="sf-data"><div><dt>Origen</dt><dd>Suva, Fiyi</dd></div><div><dt>Especialidad</dt><dd>Ex piloto de rally · pistolero</dd></div></dl><details class="sf-mas"><summary>Ver ficha completa</summary><p>Forajido moderno nacido en Suva, Fiyi. Antiguo piloto de rally y superviviente de un naufragio, es un hombre excéntrico, temerario e imprevisible que combina la mentalidad de un pistolero del viejo oeste con la de un delincuente callejero. Su personalidad mezcla el descaro, la violencia, el humor absurdo y una confianza en sí mismo que roza lo irracional.</p><p>No es un héroe convencional ni pretende serlo. Se mueve por sus propios intereses, sus lealtades y su particular manera de entender la vida. Actualmente está casado con Shima Asuka, aunque eso no parece haber reducido demasiado su afición por meterse en problemas.</p></details></div></article><article class="sf" id="sf-tomas" role="tabpanel" aria-labelledby="st-tomas" hidden><div class="sf-l"><p class="sf-tag">02 / 06 · <span>El sensato</span></p><h3 class="sf-name"><span class="w"><span style="--i:1">T</span><span style="--i:2">o</span><span style="--i:3">m</span><span style="--i:4">á</span><span style="--i:5">s</span></span><br><span class="w"><span style="--i:6">C</span><span style="--i:7">a</span><span style="--i:8">r</span><span style="--i:9">r</span><span style="--i:10">e</span><span style="--i:11">t</span><span style="--i:12">a</span></span></h3><p class="sf-full">Tomás Carreta Silzür</p><p class="sf-frase">Disciplinado, estratégico y pragmático: intenta imponer algo de orden en un mundo donde el caos es la única constante.</p></div><div class="sf-r"><ul class="sf-stats" aria-label="Atributos"><li><span>Caos</span><b style="--v:0.3"><i></i></b><em>30</em></li><li><span>Combate</span><b style="--v:0.8"><i></i></b><em>82</em></li><li><span>Sigilo</span><b style="--v:0.6"><i></i></b><em>60</em></li><li><span>Ingenio</span><b style="--v:0.9"><i></i></b><em>92</em></li></ul><dl class="sf-data"><div><dt>Origen</dt><dd>España</dd></div><div><dt>Especialidad</dt><dd>Ex militar · reportero</dd></div></dl><details class="sf-mas"><summary>Ver ficha completa</summary><p>Antiguo militar español que, tras abandonar las fuerzas armadas, ha empezado una nueva etapa como reportero. Serio, disciplinado y metódico, es un hombre racional y calculador que prefiere analizar una situación antes de actuar. Su experiencia militar le ha dado conocimientos tácticos, capacidad de adaptación y habilidad para desenvolverse en situaciones de riesgo.</p><p>A diferencia de John Johnson, Tomás no suele dejarse llevar por los impulsos. Es el contrapunto sensato del grupo, alguien que intenta mantener el control incluso cuando todo a su alrededor parece estar fuera de lugar. Sin embargo, su carácter reservado no significa que carezca de iniciativa o sentido del humor.</p></details></div></article><article class="sf" id="sf-emilio" role="tabpanel" aria-labelledby="st-emilio" hidden><div class="sf-l"><p class="sf-tag">03 / 06 · <span>El imprevisible</span></p><h3 class="sf-name"><span class="w"><span style="--i:1">E</span><span style="--i:2">m</span><span style="--i:3">i</span><span style="--i:4">l</span><span style="--i:5">i</span><span style="--i:6">o</span></span><br><span class="w"><span style="--i:7">S</span><span style="--i:8">h</span><span style="--i:9">u</span><span style="--i:10">a</span><span style="--i:11">n</span><span style="--i:12">g</span><span style="--i:13">-</span><span style="--i:14">Y</span><span style="--i:15">e</span></span></h3><p class="sf-full">Emilio Shuang-Ye Rotonda Navajo</p><p class="sf-frase">Un espíritu libre que convierte la improvisación en un arma y el caos en su mejor aliado.</p></div><div class="sf-r"><ul class="sf-stats" aria-label="Atributos"><li><span>Caos</span><b style="--v:1.0"><i></i></b><em>95</em></li><li><span>Combate</span><b style="--v:0.5"><i></i></b><em>45</em></li><li><span>Sigilo</span><b style="--v:0.3"><i></i></b><em>25</em></li><li><span>Ingenio</span><b style="--v:0.7"><i></i></b><em>70</em></li></ul><dl class="sf-data"><div><dt>Origen</dt><dd>Hong Kong · criado en Ceuta</dd></div><div><dt>Especialidad</dt><dd>Explosivos</dd></div></dl><details class="sf-mas"><summary>Ver ficha completa</summary><p>Joven de origen hongkonés criado en Ceuta, con una vida marcada por los cambios culturales y una particular familiaridad con situaciones poco convencionales. Especialista en explosivos y de personalidad extremadamente imprevisible, es ingenioso, creativo y poco ortodoxo a la hora de resolver problemas. Su manera de actuar desafía cualquier lógica y convierte lo más sencillo en un espectáculo de caos.</p><p>Dentro del grupo es el elemento más imprevisible. No es un estratega convencional ni destaca por seguir instrucciones, pero tiene una habilidad especial para encontrar soluciones donde otros solo ven problemas. Su carácter despreocupado contrasta con su capacidad para desenvolverse en circunstancias peligrosas.</p></details></div></article><article class="sf" id="sf-shima" role="tabpanel" aria-labelledby="st-shima" hidden><div class="sf-l"><p class="sf-tag">04 / 06 · <span>La sombra</span></p><h3 class="sf-name"><span class="w"><span style="--i:1">S</span><span style="--i:2">h</span><span style="--i:3">i</span><span style="--i:4">m</span><span style="--i:5">a</span></span><br><span class="w"><span style="--i:6">A</span><span style="--i:7">s</span><span style="--i:8">u</span><span style="--i:9">k</span><span style="--i:10">a</span></span></h3><p class="sf-full">Shima Asuka</p><p class="sf-frase">Ágil, silenciosa e independiente: actúa con precisión y desaparece antes de que nadie comprenda qué ha pasado.</p></div><div class="sf-r"><ul class="sf-stats" aria-label="Atributos"><li><span>Caos</span><b style="--v:0.2"><i></i></b><em>20</em></li><li><span>Combate</span><b style="--v:0.9"><i></i></b><em>90</em></li><li><span>Sigilo</span><b style="--v:1"><i></i></b><em>97</em></li><li><span>Ingenio</span><b style="--v:0.9"><i></i></b><em>85</em></li></ul><dl class="sf-data"><div><dt>Origen</dt><dd>Kalima</dd></div><div><dt>Especialidad</dt><dd>Kenjutsu · silat · infiltración</dd></div></dl><details class="sf-mas"><summary>Ver ficha completa</summary><p>Joven originaria de Kalima, reservada e independiente, con una forma de vida marcada por la autosuficiencia. Fría, observadora e inteligente, prefiere analizar su entorno antes de actuar y rara vez deja que sus emociones decidan por ella. Especializada en kenjutsu, silat e infiltración, destaca por su agilidad, su sigilo y su precisión.</p><p>Su estilo de combate se basa en esquivar, anticiparse y aprovechar los errores del adversario en lugar de enfrentarse a la fuerza. Su katana es uno de sus elementos más característicos, aunque sus habilidades van mucho más allá de la espada.</p><p>A pesar de su apariencia tranquila, tiene convicciones y lealtades muy firmes. Su manera de actuar contrasta con la personalidad mucho más impulsiva y extravagante de John Johnson, con quien está casada.</p></details></div></article><article class="sf" id="sf-kaia" role="tabpanel" aria-labelledby="st-kaia" hidden><div class="sf-l"><p class="sf-tag">05 / 06 · <span>La soldado</span></p><h3 class="sf-name"><span class="w"><span style="--i:1">K</span><span style="--i:2">a</span><span style="--i:3">i</span><span style="--i:4">a</span></span><br><span class="w"><span style="--i:5">V</span><span style="--i:6">u</span><span style="--i:7">k</span><span style="--i:8">o</span><span style="--i:9">v</span><span style="--i:10">i</span><span style="--i:11">ć</span></span></h3><p class="sf-full">Kaia Vuković</p><p class="sf-frase">Experimentada, independiente y de temperamento firme: prefiere resolver los problemas de frente antes que buscar excusas.</p></div><div class="sf-r"><ul class="sf-stats" aria-label="Atributos"><li><span>Caos</span><b style="--v:0.5"><i></i></b><em>45</em></li><li><span>Combate</span><b style="--v:1"><i></i></b><em>96</em></li><li><span>Sigilo</span><b style="--v:0.6"><i></i></b><em>55</em></li><li><span>Ingenio</span><b style="--v:0.8"><i></i></b><em>75</em></li></ul><dl class="sf-data"><div><dt>Origen</dt><dd>Serbia · Croacia</dd></div><div><dt>Especialidad</dt><dd>Cuerpo a cuerpo · armas · cuchillos</dd></div></dl><details class="sf-mas"><summary>Ver ficha completa</summary><p>Joven de origen serbio-croata con un pasado ligado a unidades de élite y operaciones especiales. Fuerte, decidida y segura de sí misma, destaca por su carácter directo y su escasa tolerancia a la incompetencia. Combina formación militar con artes marciales mixtas: cuerpo a cuerpo, armas de fuego y combate con cuchillos.</p><p>No busca evitar los enfrentamientos, aunque tampoco entra en ellos sin tener claro qué pretende conseguir. Dentro del grupo es la figura más militar y contundente: puede resultar intimidante y sus métodos no siempre coinciden con los del resto, pero mantiene la cabeza fría cuando todo se complica.</p></details></div></article><article class="sf" id="sf-mere" role="tabpanel" aria-labelledby="st-mere" hidden><div class="sf-l"><p class="sf-tag">06 / 06 · <span>El inexplicable</span></p><h3 class="sf-name"><span class="w"><span style="--i:1">M</span><span style="--i:2">e</span><span style="--i:3">r</span><span style="--i:4">e</span><span style="--i:5">g</span><span style="--i:6">i</span><span style="--i:7">l</span><span style="--i:8">d</span><span style="--i:9">o</span></span><br><span class="w"><span style="--i:10">S</span><span style="--i:11">m</span><span style="--i:12">i</span><span style="--i:13">t</span><span style="--i:14">h</span></span></h3><p class="sf-full">Meregildo Smith</p><p class="sf-frase">Un esqueleto caribeño, silencioso e inexplicable, capaz de hacer absolutamente cualquier cosa sin que nadie averigüe cómo.</p></div><div class="sf-r"><ul class="sf-stats" aria-label="Atributos"><li class="q"><span>Caos</span><b style="--v:1"><i></i></b><em>??</em></li><li class="q"><span>Combate</span><b style="--v:1"><i></i></b><em>??</em></li><li class="q"><span>Sigilo</span><b style="--v:1"><i></i></b><em>??</em></li><li class="q"><span>Ingenio</span><b style="--v:1"><i></i></b><em>??</em></li></ul><dl class="sf-data"><div><dt>Origen</dt><dd>Castries, Santa Lucía</dd></div><div><dt>Especialidad</dt><dd>Cualquier cosa (nadie sabe cómo)</dd></div></dl><details class="sf-mas"><summary>Ver ficha completa</summary><p>Su existencia es uno de los mayores misterios de su entorno: un esqueleto humano de apenas un metro de altura. Tomás lo encontró en una casa abandonada y, por motivos que nadie llega a comprender, acabó formando parte del grupo. Nunca habla ni se mueve delante de la cámara, pero aparece constantemente en sitios distintos haciendo tareas que nadie le ha visto hacer.</p><p>Puede conducir, vigilar, transportar material o participar en operaciones sin que nadie cuestione cómo lo consigue. Lo más curioso es que sus compañeros lo tratan con absoluta normalidad.</p><p>A pesar de su apariencia, es un integrante más del equipo y participa en situaciones de auténtico riesgo. Aporta humor surrealista e imprevisibilidad, aunque sus intervenciones pueden tener consecuencias tan reales como las de cualquier otro.</p></details></div></article></div>
+      <div class="sel-roster"><button class="sel-arrow" type="button" data-dir="-1" aria-label="Personaje anterior"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><div class="st-list" role="tablist" aria-label="Personajes"><button class="st" type="button" role="tab" id="st-jj" aria-controls="sf-jj" aria-selected="true" tabindex="0" aria-label="John Johnson" style="--d:0"><span class="st-n">01</span><span class="st-name">John</span></button><button class="st" type="button" role="tab" id="st-tomas" aria-controls="sf-tomas" aria-selected="false" tabindex="-1" aria-label="Tomás Carreta" style="--d:1"><span class="st-n">02</span><span class="st-name">Tomás</span></button><button class="st" type="button" role="tab" id="st-emilio" aria-controls="sf-emilio" aria-selected="false" tabindex="-1" aria-label="Emilio Shuang-Ye" style="--d:2"><span class="st-n">03</span><span class="st-name">Emilio</span></button><button class="st" type="button" role="tab" id="st-shima" aria-controls="sf-shima" aria-selected="false" tabindex="-1" aria-label="Shima Asuka" style="--d:3"><span class="st-n">04</span><span class="st-name">Shima</span></button><button class="st" type="button" role="tab" id="st-kaia" aria-controls="sf-kaia" aria-selected="false" tabindex="-1" aria-label="Kaia Vuković" style="--d:4"><span class="st-n">05</span><span class="st-name">Kaia</span></button><button class="st" type="button" role="tab" id="st-mere" aria-controls="sf-mere" aria-selected="false" tabindex="-1" aria-label="Meregildo Smith" style="--d:5"><span class="st-n">06</span><span class="st-name">Meregildo</span></button></div><button class="sel-arrow" type="button" data-dir="1" aria-label="Personaje siguiente"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
     </div>
   </section>
 
@@ -1476,7 +1464,7 @@
     (function () { // La banda: pantalla de selección de personaje
       var sec = document.getElementById('personajes'); if (!sec) return;
       var tabs = [].slice.call(sec.querySelectorAll('.st')), arts = sec.querySelectorAll('.sa'), backs = sec.querySelectorAll('.sb'), fichas = sec.querySelectorAll('.sf');
-      var art = sec.querySelector('.sel-art'), flash = sec.querySelector('.sa-flash'), num = sec.querySelector('.sel-num'), list = sec.querySelector('.st-list');
+      var art = sec.querySelector('.sel-art'), flash = sec.querySelector('.sa-flash'), list = sec.querySelector('.st-list');
       var cur = 0, prevT = 0, hoverT = 0, n = tabs.length, visible = false;
       function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
       function pick(i, focus) {
@@ -1491,9 +1479,8 @@
         clearTimeout(prevT); prevT = setTimeout(function () { arts[old].classList.remove('prev'); }, 300);
         for (j = 0; j < fichas.length; j++) { fichas[j].hidden = j !== i; fichas[j].classList.remove('go'); }
         restart(fichas[i], 'go');
-        num.textContent = (i < 9 ? '0' : '') + (i + 1); restart(num, 'go');
         if (focus) tabs[i].focus({ preventScroll: true });
-        if (list.scrollWidth > list.clientWidth) { // en móvil, que el retrato elegido quede a la vista
+        if (list.scrollWidth > list.clientWidth) { // en móvil, que el nombre elegido quede a la vista
           var t = tabs[i]; list.scrollTo({ left: t.offsetLeft - (list.clientWidth - t.offsetWidth) / 2, behavior: 'smooth' });
         }
       }
@@ -1653,8 +1640,8 @@
         var d = (x / W) - (y / H) * .4 - .42; return Math.max(0, 1 - Math.abs(d) / .2);
       }
       function face(x, y) { // 0 sobre la cara y el cuerpo del personaje (centro del marco), 1 en los bordes
-        var dx = (x / W - .6) / .3, dy = (y / H - .48) / .5, d = Math.sqrt(dx * dx + dy * dy);
-        return Math.max(0, Math.min(1, (d - .85) / .45));
+        var dx = (x / W - .5) / .3, dy = (y / H - .5) / .5, d = Math.sqrt(dx * dx + dy * dy);
+        return Math.max(0, Math.min(1, (d - .85) / .45)) * Math.max(0, Math.min(1, (.52 - y / H) / .14)); // y nada en la mitad de abajo, donde va la ficha
       }
       function make(big) {
         return big ? { b: 1, x: Math.random() * W, y: Math.random() * H, r: 6 + Math.random() * 38, vx: (Math.random() - .5) * 6, vy: -2 - Math.random() * 6, a: .1 + Math.random() * .2, t: Math.random() * 6.28 }
