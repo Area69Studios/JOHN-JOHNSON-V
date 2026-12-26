@@ -1,7 +1,7 @@
 /* La banda: los personajes son volúmenes en 3D (relieve, normales, color y sombras de contacto en img/c3-*.webp).
    Giran y cambia su luz al elegirlos, al bajar y con el ratón. Solo dibuja cuando algo se mueve; sin WebGL se ve el render fijo (img/p3-*.webp). */
 (function () {
-  var N = 800; // lado de cada mapa dentro de la imagen (3 × 2 mapas)
+  var N = 1200; // lado de cada mapa dentro de la imagen (3 × 2 mapas)
   var FS = 'precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 a;uniform float z,lx;' + // a = giro (horizontal, vertical); z = grosor del volumen
     'float C(vec2 p,float i,float j){p=clamp(p,.002,.998);return texture2D(t,vec2((p.x+i)/3.,(p.y+j)/2.)).r;}float H(vec2 p){return C(p,0.,0.);}' +
     'float S(float a,float b,float x){float q=clamp((x-a)/(b-a),0.,1.);return q*q*(3.-2.*q);}' +
@@ -24,8 +24,8 @@
     'float sp=max(dot(n,normalize(K+V)),0.);vec3 q=c*li*pow(ao,1.3)+(pow(sp,38.)+pow(sp,9.)*.07)*sh*ao*vec3(.8,1.,.96)*(.30+.5*al2-.06*dk);' +
     'q+=(env(r,.42)*(1.-dk)+env(r,.12)*dk)*(.022+.02*dk+.5*fr)*pow(ao,1.2);q=max(q-.010,0.)*1.12;q=q*(1.+q*.10)/(1.+q*.62)*(1.06-.55*pow(v.y,2.2));' +
     'gl_FragColor=vec4(pow(clamp(q,0.,1.),vec3(1./2.2))*al,al);}';
-  var Z = { jj: .36, tomas: .36, emilio: .31, shima: .30, kaia: .34, mere: .36 };
-  var gc = document.createElement('canvas'), gl = null, U = {}, side = innerWidth < 900 ? 720 : 1000;
+  var Z = { jj: .325, tomas: .326, emilio: .288, shima: .26, kaia: .322, mere: .313 };
+  var gc = document.createElement('canvas'), gl = null, U = {}, side = 1000;
   function sh(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(x)); return x; }
   function init() {
     gl = gc.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return false;
@@ -44,7 +44,10 @@
 
   var sec = document.getElementById('personajes'); if (!sec || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var P = [].slice.call(sec.querySelectorAll('.sa')).map(function (e) { var im = e.querySelector('img'); return { e: e, im: im, id: im.getAttribute('data-p'), t: null, cv: null, k: '' }; });
-  var raf = 0, near = false, dead = false, cur = 0, t0 = 0, mx = 0, my = 0, sx = 0, sy = 0, prev = 0, slow = 0;
+  var raf = 0, near = false, dead = false, cur = 0, t0 = 0, mx = 0, my = 0, sx = 0, sy = 0, prev = 0, slow = 0, low = 1;
+  function fit() { // el lienzo tiene los píxeles reales de la pantalla, para que se vea nítido
+    var w = sec.querySelector('.sa-lc').offsetWidth * Math.max(1.35, Math.min(devicePixelRatio || 1, 3)) * low; side = Math.max(560, Math.min(1400, Math.round(w / 20) * 20)); P.forEach(function (p) { p.k = ''; if (p.cv) p.cv.width = p.cv.height = side; });
+  }
   function stop() { dead = true; P.forEach(function (p) { if (p.cv) { p.cv.remove(); p.cv = null; } p.im.style.visibility = ''; }); }
   gc.addEventListener('webglcontextlost', function (e) { e.preventDefault(); stop(); });
   function paint(p, ax, ay, lx) {
@@ -58,8 +61,8 @@
     sx += (mx - sx) * .08; sy += (my - sy) * .08;
     var s = Math.min(1, (now - t0) / 1500), e = Math.pow(1 - s, 3), b = sec.getBoundingClientRect(), c = Math.max(-1, Math.min(1, (b.top + b.height / 2) / innerHeight - .5)); // al elegirlo llega girando
     var did = paint(p, Math.max(-.26, Math.min(.26, -.25 * e + c * .20 + sx * .20)), sy * .09, .55 * e - c * .35 + sx * .45);
-    // si el equipo no da para más, se quedan los renders fijos
-    if (did && prev && now - prev < 500) { slow = now - prev > 55 ? slow + (now - prev > 120 ? 3 : 1) : Math.max(0, slow - 1); if (slow > 16) { stop(); return; } } prev = did ? now : 0;
+    // si el equipo va justo, primero baja la resolución; si aun así no llega, se quedan los renders fijos
+    if (did && prev && now - prev < 500) { slow = now - prev > 55 ? slow + (now - prev > 120 ? 3 : 1) : Math.max(0, slow - 1); if (slow > 16) { if (low < 1) { stop(); return; } low = .6; slow = 0; fit(); now = 0; } } prev = did ? now : 0;
     if (s < 1 || Math.abs(mx - sx) + Math.abs(my - sy) > .004) kick();
   }
   function kick() { if (!raf && near && !dead) raf = requestAnimationFrame(frame); }
@@ -67,8 +70,8 @@
   var started = false;
   new IntersectionObserver(function (e) {
     near = e[0].isIntersecting; if (!near) return; kick();
-    if (started) return; started = true; if (!init()) { dead = true; return; }
-    P.forEach(function (p) { var im = new Image(); im.onload = function () { try { p.t = tex(im); kick(); } catch (x) { dead = true; } }; im.src = 'img/c3-' + p.id + '.webp?v=1'; });
+    if (started) return; started = true; if (!init()) { dead = true; return; } fit(); addEventListener('resize', function () { fit(); kick(); });
+    var cola = P.slice(cur).concat(P.slice(0, cur)); (function carga() { var p = cola.shift(); if (!p) return; var im = new Image(); im.onload = function () { try { p.t = tex(im); kick(); } catch (x) { dead = true; } carga(); }; im.onerror = carga; im.src = 'img/c3-' + p.id + '.webp?v=2'; })(); // uno detrás de otro, empezando por el que se ve
   }, { rootMargin: '80% 0px' }).observe(sec);
   addEventListener('scroll', kick, { passive: true });
   sec.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; mx = (e.clientX / innerWidth - .5) * 2; my = -(e.clientY / innerHeight - .5) * 2; kick(); }, { passive: true });
