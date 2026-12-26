@@ -627,13 +627,7 @@
     /* la foto va un poco más grande que el marco para que al moverse nunca se vea su borde */
     .sa img { position: absolute; inset: -4% -6%; width: 112%; height: 108%; max-width: none; object-fit: cover; display: block; }
     .sa.on.go { animation: none; } /* cambio instantáneo: la anterior se quita en el mismo clic */ /* la nueva aparece fundiéndose encima de la anterior, que sigue entera debajo */
-    .sa.on.go img { animation: sa-zoom .6s var(--ease) both, sa-glitch .34s steps(1, end); }
-    @keyframes sa-glitch { /* golpe de glitch al elegir: rodajas y colores separados un instante */
-      0% { clip-path: polygon(0 0, 100% 0, 100% 22%, 0 22%, 0 31%, 100% 31%, 100% 64%, 0 64%, 0 71%, 100% 71%, 100% 100%, 0 100%); filter: drop-shadow(16px 0 0 rgba(77,201,182, .75)) drop-shadow(-12px 0 0 rgba(220,250,244, .5)); translate: 14px 0; }
-      26% { clip-path: polygon(0 0, 100% 0, 100% 44%, 0 44%, 0 50%, 100% 50%, 100% 83%, 0 83%, 0 88%, 100% 88%, 100% 100%, 0 100%); filter: drop-shadow(-14px 0 0 rgba(77,201,182, .7)); translate: -12px 0; }
-      52% { clip-path: none; filter: drop-shadow(7px 0 0 rgba(77,201,182, .55)); translate: 5px 0; }
-      78%, 100% { clip-path: none; filter: none; translate: 0 0; }
-    }
+    .sa.on.go img { animation: sa-zoom .6s var(--ease) both; }
     @keyframes sa-in { from { opacity: 0; } }
     @keyframes sa-zoom { from { transform: translateX(2.5%) scale(1.03); } }
     @keyframes sa-out { to { transform: translateX(-3%); } }
@@ -999,11 +993,14 @@
     }
     .sweep.go b { animation: sweep .72s cubic-bezier(.45, 0, .3, 1); }
     @keyframes sweep { to { transform: translateY(125vh); } }
-    .sweep i { position: absolute; height: 3px; width: 14vw; background: #7fe6d4; opacity: 0; }
-    .sweep i:nth-of-type(1) { left: 8%; top: 22%; } .sweep i:nth-of-type(2) { left: 64%; top: 31%; width: 22vw; height: 2px; } .sweep i:nth-of-type(3) { left: 30%; top: 47%; width: 9vw; }
-    .sweep i:nth-of-type(4) { left: 78%; top: 58%; } .sweep i:nth-of-type(5) { left: 14%; top: 70%; width: 26vw; height: 2px; } .sweep i:nth-of-type(6) { left: 52%; top: 82%; width: 11vw; }
-    .sweep.go i { animation: sweep-g .3s .14s steps(1, end); } .sweep.go i:nth-of-type(2n) { animation-delay: .24s; } .sweep.go i:nth-of-type(3n) { animation-delay: .36s; }
-    @keyframes sweep-g { 0% { opacity: .8; transform: translateX(0); } 30% { opacity: .5; transform: translateX(-5vw); } 60% { opacity: .7; transform: translateX(3vw); } 85%, 100% { opacity: 0; } }
+
+    /* ---------- Glitch de fondo (glitch.js): un lienzo que solo se ve durante cada ráfaga ---------- */
+    .gx-w { position: absolute; inset: 0; z-index: 0; overflow: clip; border-radius: inherit; pointer-events: none; }
+    .gx { position: sticky; top: 0; display: block; width: 100%; height: 100%; max-height: 100vh; max-height: 100lvh; visibility: hidden; }
+    .photo > .gx-w { z-index: 1; } /* encima de la foto y debajo de su sombreado */
+    .sino-in > :not(.gx-w), .prev-glass > :not(.gx-w) { position: relative; z-index: 1; }
+    .fin-pin > .gx-w { z-index: -1; }
+    .sa-lc > .gx-w { z-index: 2; }
 
     /* ---------- Intro: vídeo 3D (el platillo forma el A69 y la V); la V pasa volando a su sitio en la portada ---------- */
     .intro { position: fixed; inset: 0; z-index: 100; background: #010304; overflow: hidden; cursor: pointer; }
@@ -1106,7 +1103,7 @@
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       var v = document.getElementById('introV');
       v.muted = true; v.preload = 'auto';
-      v.src = window.innerHeight > window.innerWidth ? 'video/intro-v.mp4?v=3' : 'video/intro-h.mp4?v=3';
+      v.src = window.innerHeight > window.innerWidth ? 'video/intro-v.mp4?v=4' : 'video/intro-h.mp4?v=4';
     })();
   </script>
   <div class="bg" aria-hidden="true">
@@ -1118,7 +1115,7 @@
     <div class="grain"></div>
   </div>
 
-  <div class="sweep" id="sweep" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="sweep" id="sweep" aria-hidden="true"><b></b></div>
 
   <main>
   <div class="ui">
@@ -1417,6 +1414,7 @@
         var up = n < cur, now = performance.now(); cur = n;
         if (now - last < 900 || root.classList.contains('intro-on')) return;
         last = now; el.classList.remove('go', 'up'); void el.offsetWidth; el.classList.toggle('up', up); el.classList.add('go');
+        if (window.JJGlitch) setTimeout(window.JJGlitch, 260);
       }
       el.addEventListener('animationend', function (e) { if (e.animationName === 'sweep') el.classList.remove('go'); });
       addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
@@ -1438,7 +1436,7 @@
         for (var j = 0; j < arts.length; j++) { arts[j].classList.remove('prev', 'on', 'go'); backs[j].classList.toggle('on', j === i); }
         arts[old].classList.add('prev');
         restart(arts[i], 'go'); arts[i].classList.add('on');
-        restart(flash, 'go');
+        restart(flash, 'go'); if (window.JJGlitch) window.JJGlitch({ full: true, dur: 380 });
         clearTimeout(prevT); prevT = setTimeout(function () { arts[old].classList.remove('prev'); }, 300);
         for (j = 0; j < fichas.length; j++) { fichas[j].hidden = j !== i; fichas[j].classList.remove('go'); }
         restart(fichas[i], 'go');
@@ -1643,6 +1641,7 @@
     })();
   </script>
   <script src="audio.js?v=15"></script>
+  <script src="glitch.js?v=1" defer></script>
   <script>
     (function () {
       var b = document.getElementById('soundBtn');
