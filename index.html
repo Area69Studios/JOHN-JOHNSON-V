@@ -704,6 +704,8 @@
     @keyframes sel-up { from { opacity: 0; transform: translateY(22px); } }
     @keyframes seg-in { from { clip-path: inset(0 100% 0 0); } }
     /* los siete nombres, en una línea al pie */
+    .mueve { position: absolute; right: 0; top: 0; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px 0 11px; border-radius: 999px; border: 1px solid rgba(191,242,232,.22); background: rgba(5,16,16,.72); color: #dcfaf4; font: 500 .8rem/1 inherit; font-family: inherit; pointer-events: auto; } /* solo iPhone: pide permiso para leer el sensor */
+    .mueve svg { color: var(--sol); }
     .sel-roster { grid-area: roster; min-width: 0; position: relative; z-index: 1; display: flex; align-items: center; gap: clamp(10px, 1.4vw, 24px); }
     .sel-arrow:first-child { order: 1; } .sel-arrow { order: 2; }
     .st-list { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.3fr) minmax(0, 1.2fr); min-width: 0; }
@@ -740,6 +742,7 @@
     @media (min-width: 901px) {
       .sf-mas[open] { max-height: calc(var(--alto) - 300px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--oxido) transparent; }
     }
+    @media (max-width: 900px) and (orientation: landscape) { .sel .sa-lc { -webkit-mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); } }
     @media (min-width: 901px) and (max-width: 1240px) { /* algo más pequeño para que la ficha no pise la cara */
       .sel { --pj: min(66vw, max(104svh, 700px)); }
       .sa-lc { top: calc(var(--alto) * .13); } .sa-lr img { top: calc(var(--alto) * .13 + var(--pj) * .37); }
@@ -1730,9 +1733,10 @@
       ['kruger', 'personajes'].forEach(function (i) { io.observe(document.getElementById(i)); });
     })();
   </script>
-  <script src="portada.js?v=3" defer></script>
+  <script src="portada.js?v=4" defer></script>
   <script src="glitch.js?v=3" defer></script>
-  <script src="personajes3d.js?v=6" defer></script>
+  <script src="personajes3d.js?v=7" defer></script>
+  <script src="movimiento.js?v=1" defer></script>
   <script>
     (function () {
       var b = document.getElementById('soundBtn');

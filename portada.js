@@ -57,7 +57,7 @@
       var b = cv.getBoundingClientRect(), z = Math.max(b.width / W, b.height / H); lx = (e.clientX - b.left) / (W * z); ly = (e.clientY - b.top - (b.height - H * z) / 2) / (H * z); kick();
     }, { passive: true });
     document.documentElement.addEventListener('pointerleave', function () { tx = ty = tk = 0; kick(); });
-    addEventListener('deviceorientation', function (e) { if (e.gamma === null || !visible()) return; tx = Math.max(-1, Math.min(1, -e.gamma / 28)); ty = Math.max(-1, Math.min(1, -(e.beta - 45) / 32)); lx = .38 - tx * .18; ly = .35; tk = .7; kick(); });
+    addEventListener('jjmueve', function (e) { if (!visible()) return; tx = -e.detail.x; ty = e.detail.y; lx = .38 - tx * .18; ly = .35; tk = .7; if (Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tk - k) > .008) kick(); }); // giro del móvil (movimiento.js)
     addEventListener('scroll', function () { if (visible()) kick(); }, { passive: true });
     document.addEventListener('visibilitychange', kick); new MutationObserver(kick).observe(root, { attributes: true, attributeFilter: ['class'] });
     kick();

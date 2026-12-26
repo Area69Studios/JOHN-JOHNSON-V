@@ -66,6 +66,7 @@
   function stop() { dead = true; P.forEach(function (p) { suelta(p); if (p.t) { gl.deleteTexture(p.t); p.t = null; } }); }
   gc.addEventListener('webglcontextlost', function (e) { e.preventDefault(); stop(); });
   function paint(p, ax, ay, lx) {
+    if (!side) { fit(); if (!side) return false; }
     var i = P.indexOf(p), w = vida && !quieto && p.id !== 'mere' ? performance.now() / 1000 : 0, k = [ax.toFixed(3), ay.toFixed(3), lx.toFixed(2), w].join(); if (k === p.k) return false; p.k = k; draw(p.t, Z[p.id], ax, ay, lx, side, i, w, w > 0);
     if (!p.cv) { p.cv = document.createElement('canvas'); p.cv.width = p.cv.height = side; p.cv.style.objectPosition = p.im.style.objectPosition; p.e.appendChild(p.cv); p.im.style.visibility = 'hidden'; }
     var x = p.cv.getContext('2d'); x.clearRect(0, 0, side, side); x.drawImage(gc, 0, 0); return true;
@@ -78,13 +79,13 @@
     sx += (mx - sx) * .08; sy += (my - sy) * .08;
     var s = Math.min(1, (now - t0) / 1500), e = Math.pow(1 - s, 3), b = sec.getBoundingClientRect(), c = Math.max(-1, Math.min(1, (b.top + b.height / 2) / innerHeight - .5)); // al elegirlo llega girando
     var visto = b.top < innerHeight && b.bottom > 0;
-    var did = paint(p, Math.max(-.26, Math.min(.26, -.25 * e + c * .20 + sx * .20)), sy * .09, .55 * e - c * .35 + sx * .45);
+    var did = paint(p, Math.max(-.26, Math.min(.26, -.25 * e + c * .20 + sx * (movil ? .17 : .20))), sy * .08, .55 * e - c * .35 + sx * .45);
     // si el equipo va justo, primero baja la resolución, luego deja de respirar; si aun así no llega, se quedan los renders fijos
     if (did && prev && now - prev < 500) { slow = now - prev > 55 ? slow + (now - prev > 120 ? 3 : 1) : Math.max(0, slow - 1); if (slow > 16) { if (quieto) { stop(); return; } if (low < 1) quieto = true; else { low = .6; fit(); } slow = 0; did = false; } } prev = did ? now : 0;
     if (s < 1 || Math.abs(mx - sx) + Math.abs(my - sy) > .004 || (vida && !quieto && visto && p.id !== 'mere')) kick();
   }
   function kick() { if (!raf && near && !dead) raf = requestAnimationFrame(frame); }
-  window.JJ3D.pick = function (i) { cur = i; t0 = 0; if (movil) { P.forEach(function (p, j) { if (j !== i) suelta(p); }); if (started) cerca(); } if (!dead && P[i].t) paint(P[i], -.25, sy * .09, .55); kick(); }; // el primer cuadro se pinta en el mismo clic: el cambio es instantáneo
+  window.JJ3D.pick = function (i) { cur = i; t0 = 0; if (movil) { P.forEach(function (p, j) { if (j !== i) suelta(p); }); if (started) cerca(); } if (!dead && P[i].t) paint(P[i], -.25, sy * .08, .55); kick(); }; // el primer cuadro se pinta en el mismo clic: el cambio es instantáneo
   var started = false, pidiendo = false;
   function carga(p, fin) {
     var im = new Image(), listo = function () { im.onload = im.onerror = null; im.removeAttribute('src'); fin(); };
@@ -99,7 +100,8 @@
     pidiendo = true; carga(p, function () { setTimeout(function () { pidiendo = false; cerca(); }, 250); });
   }
   new IntersectionObserver(function (e) {
-    near = e[0].isIntersecting; if (!near) return; if (started) { if (movil && !dead) fit(); kick(); return; } kick();
+    near = e[0].isIntersecting; if (!near) return; sec.classList.remove('lejos'); // al saltar desde el menú, las capas tienen que existir antes de medir
+    if (started) { if (movil && !dead) fit(); kick(); return; } kick();
      started = true;
     if (movil) try { // si la página se cerró sola con el 3D en marcha, al volver se quedan los renders fijos
       if (sessionStorage.getItem('jj3d')) { dead = true; return; }
@@ -112,5 +114,6 @@
     var cola = P.slice(cur).concat(P.slice(0, cur)); (function sig() { var p = cola.shift(); if (p && !dead) carga(p, sig); })(); // uno detrás de otro, empezando por el que se ve
   }, { rootMargin: '80% 0px' }).observe(sec);
   addEventListener('scroll', function () { movido = performance.now(); kick(); }, { passive: true });
+  addEventListener('jjmueve', function (e) { mx = e.detail.x; my = -e.detail.y; if (Math.abs(mx - sx) + Math.abs(my - sy) > .008) kick(); }); // al mover el móvil, el personaje se vuelve hacia quien mira
   sec.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; mx = (e.clientX / innerWidth - .5) * 2; my = -(e.clientY / innerHeight - .5) * 2; kick(); }, { passive: true });
 })();
