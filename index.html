@@ -955,8 +955,8 @@
     .fc { --c: 0; position: relative; height: min(84vh, 760px); }
     .fc-img { position: absolute; bottom: 0; left: -5%; height: 100%; width: 62%; }
     .fc:nth-child(even) .fc-img { left: auto; right: -5%; }
-    .fc-img img { position: absolute; left: 0; bottom: 0; height: 100%; width: 100%; object-fit: contain; object-position: 50% 100%; transform: translate3d(0, calc(var(--c) * 9vh), 0); will-change: transform; }
-    .fc-img img:last-child { left: 50%; width: auto; max-width: 100%; translate: -50% 0;
+    .fc-img img, .fc-p { position: absolute; left: 0; bottom: 0; height: 100%; width: 100%; object-fit: contain; object-position: 50% 100%; transform: translate3d(0, calc(var(--c) * 9vh), 0); will-change: transform; }
+    .fc-img .fc-p { left: 50%; width: auto; max-width: 100%; translate: -50% 0;
       -webkit-mask: linear-gradient(180deg, #000 62%, transparent 98%), linear-gradient(90deg, transparent 4%, #000 26%, #000 74%, transparent 96%); -webkit-mask-composite: source-in;
               mask: linear-gradient(180deg, #000 62%, transparent 98%), linear-gradient(90deg, transparent 4%, #000 26%, #000 74%, transparent 96%); mask-composite: intersect; }
     .fc-img .fc-an { height: 92%; bottom: 6%; opacity: .55; object-position: 50% 50%; transform: translate3d(0, calc(var(--c) * -7vh), 0); }
@@ -1309,12 +1309,12 @@
           <div><p class="fin-small">Área 69 Studios presenta</p></div>
           <div><p class="fin-big">Un capítulo de<br>John Johnson</p></div>
           <div><h3>Costa Sur es</h3><ul class="fin-cast fin-pj">
-            <li class="fc"><div class="fc-img"><img class="fc-an" src="img/anillo.webp?v=1" alt="" loading="lazy" decoding="async"><img src="img/pjc-jj.webp?v=1" alt="" loading="lazy"></div><div class="fc-tx"><b>John<br>Johnson</b><small>John Elio Johnson Suzuki II</small><span>El forajido</span></div></li>
-            <li class="fc"><div class="fc-img"><img class="fc-an" src="img/anillo.webp?v=1" alt="" loading="lazy" decoding="async"><img src="img/pjc-tomas.webp?v=1" alt="" loading="lazy"></div><div class="fc-tx"><b>Tomás</b><small>Tomás Carreta Silzür</small><span>El sensato</span></div></li>
-            <li class="fc"><div class="fc-img"><img class="fc-an" src="img/anillo.webp?v=1" alt="" loading="lazy" decoding="async"><img src="img/pjc-emilio.webp?v=1" alt="" loading="lazy"></div><div class="fc-tx"><b>Emilio</b><small>Emilio Shuang-Ye Rotonda Navajo</small><span>El imprevisible</span></div></li>
-            <li class="fc"><div class="fc-img"><img class="fc-an" src="img/anillo.webp?v=1" alt="" loading="lazy" decoding="async"><img src="img/pjc-shima.webp?v=1" alt="" loading="lazy"></div><div class="fc-tx"><b>Shima</b><small>Shima Asuka</small><span>La sombra</span></div></li>
-            <li class="fc"><div class="fc-img"><img class="fc-an" src="img/anillo.webp?v=1" alt="" loading="lazy" decoding="async"><img src="img/pjc-kaia.webp?v=1" alt="" loading="lazy"></div><div class="fc-tx"><b>Kaia</b><small>Kaia Vuković</small><span>La soldado</span></div></li>
-            <li class="fc"><div class="fc-img"><img class="fc-an" src="img/anillo.webp?v=1" alt="" loading="lazy" decoding="async"><img src="img/pjc-mere.webp?v=1" alt="" loading="lazy"></div><div class="fc-tx"><b>Meregildo</b><small>Meregildo Smith</small><span>El inexplicable</span></div></li>
+            <li class="fc"><div class="fc-img"><img class="fc-an" src="img/anillo.webp?v=1" alt="" loading="lazy" decoding="async"><img class="fc-p" data-p="jj" src="img/p3-jj.webp?v=1" alt="" loading="lazy"></div><div class="fc-tx"><b>John<br>Johnson</b><small>John Elio Johnson Suzuki II</small><span>El forajido</span></div></li>
+            <li class="fc"><div class="fc-img"><img class="fc-an" src="img/anillo.webp?v=1" alt="" loading="lazy" decoding="async"><img class="fc-p" data-p="tomas" src="img/p3-tomas.webp?v=1" alt="" loading="lazy"></div><div class="fc-tx"><b>Tomás</b><small>Tomás Carreta Silzür</small><span>El sensato</span></div></li>
+            <li class="fc"><div class="fc-img"><img class="fc-an" src="img/anillo.webp?v=1" alt="" loading="lazy" decoding="async"><img class="fc-p" data-p="emilio" src="img/p3-emilio.webp?v=1" alt="" loading="lazy"></div><div class="fc-tx"><b>Emilio</b><small>Emilio Shuang-Ye Rotonda Navajo</small><span>El imprevisible</span></div></li>
+            <li class="fc"><div class="fc-img"><img class="fc-an" src="img/anillo.webp?v=1" alt="" loading="lazy" decoding="async"><img class="fc-p" data-p="shima" src="img/p3-shima.webp?v=1" alt="" loading="lazy"></div><div class="fc-tx"><b>Shima</b><small>Shima Asuka</small><span>La sombra</span></div></li>
+            <li class="fc"><div class="fc-img"><img class="fc-an" src="img/anillo.webp?v=1" alt="" loading="lazy" decoding="async"><img class="fc-p" data-p="kaia" src="img/p3-kaia.webp?v=1" alt="" loading="lazy"></div><div class="fc-tx"><b>Kaia</b><small>Kaia Vuković</small><span>La soldado</span></div></li>
+            <li class="fc"><div class="fc-img"><img class="fc-an" src="img/anillo.webp?v=1" alt="" loading="lazy" decoding="async"><img class="fc-p" data-p="mere" src="img/p3-mere.webp?v=1" alt="" loading="lazy"></div><div class="fc-tx"><b>Meregildo</b><small>Meregildo Smith</small><span>El inexplicable</span></div></li>
           </ul></div>
           <div><h3>Y con la aparición de</h3><p class="fin-big">Los Krüger</p></div>
           <div><h3>La saga</h3><ul class="fin-cast"><li><b>John Johnson I</b><span>El Documental</span></li><li><b>John Johnson II</b><span>El Documental</span></li><li><b>John Johnson III</b><span>La Película</span></li><li><b>John Johnson IV</b><span>La Película</span></li></ul></div>
@@ -1720,6 +1720,7 @@
   <script src="audio.js?v=15"></script>
   <script src="portada.js?v=2" defer></script>
   <script src="glitch.js?v=2" defer></script>
+  <script src="creditos.js?v=1" defer></script>
   <script>
     (function () {
       var b = document.getElementById('soundBtn');
