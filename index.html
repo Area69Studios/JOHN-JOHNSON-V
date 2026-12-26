@@ -1516,7 +1516,7 @@
         tabs.forEach(function (t, j) { t.setAttribute('aria-selected', j === i ? 'true' : 'false'); t.tabIndex = j === i ? 0 : -1; });
         for (var j = 0; j < arts.length; j++) { arts[j].classList.remove('prev', 'on', 'go'); backs[j].classList.toggle('on', j === i); }
         arts[old].classList.add('prev');
-        restart(arts[i], 'go'); arts[i].classList.add('on'); if (window.JJ3D && JJ3D.pick) JJ3D.pick(i);
+        restart(arts[i], 'go'); arts[i].classList.add('on'); if (window.JJ3D && JJ3D.pick) JJ3D.pick(i); if (window.JJSonido) JJSonido('personaje', i);
         restart(flash, 'go'); if (window.JJGlitch) window.JJGlitch({ full: true, dur: 380 });
         clearTimeout(prevT); prevT = setTimeout(function () { arts[old].classList.remove('prev'); }, 300);
         for (j = 0; j < fichas.length; j++) { fichas[j].hidden = j !== i; fichas[j].classList.remove('go'); }
@@ -1721,6 +1721,7 @@
     })();
   </script>
   <script src="audio.js?v=15"></script>
+  <script src="sonidos.js?v=1" defer></script>
   <script src="portada.js?v=2" defer></script>
   <script src="glitch.js?v=2" defer></script>
   <script src="personajes3d.js?v=5" defer></script>
