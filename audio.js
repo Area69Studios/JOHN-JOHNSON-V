@@ -1,6 +1,6 @@
 /* JOHN JOHNSON V · Música de fondo original, generada en el navegador (Web Audio).
-   Ambiente de tensión, sin batería, sin ritmo y sin melodía: un grave sostenido que nunca se resuelve,
-   cuerdas disonantes que crecen y se retiran, armónicos agudos de cristal, roces metálicos y aire.
+   Ambiente de tensión, sin batería ni ritmo: un grave sostenido que nunca se resuelve, cuerdas disonantes
+   que crecen y se retiran, armónicos agudos de cristal, roces metálicos, aire y unas teclas sueltas que dibujan una melodía mínima.
    Composición propia de la web, sin samples ni archivos. */
 (function () {
   'use strict';
@@ -192,9 +192,30 @@
     s.start(t); s.stop(t + dur + .1);
   }
 
+  // Teclas: un piano de fieltro, blando y lejano. Ataque sin brillo, caída larga y mucha sala
+  function keys(n, t, level, pan) {
+    t += Math.random() * .05; level *= .88 + Math.random() * .24; // nunca dos notas iguales
+    var f = mtof(n), dur = n < 55 ? 6.5 : 5, g = ctx.createGain(), lp = ctx.createBiquadFilter(), p = panner(pan || 0);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(level, t + .018); g.gain.exponentialRampToValueAtTime(level * .42, t + .7); g.gain.exponentialRampToValueAtTime(.0004, t + dur);
+    lp.type = 'lowpass'; lp.Q.value = .3; lp.frequency.setValueAtTime(1700, t); lp.frequency.exponentialRampToValueAtTime(620, t + 1.6);
+    [[1, .8, dur, -3], [1, .5, dur, 4], [2.001, .26, 2.2, 0], [3.004, .09, .9, 0]].forEach(function (v) { // dos cuerdas casi iguales y dos armónicos que se apagan antes
+      var o = ctx.createOscillator(), vg = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f * v[0]; o.detune.value = v[3];
+      vg.gain.setValueAtTime(v[1], t); vg.gain.exponentialRampToValueAtTime(v[1] * .05, t + v[2]);
+      wow.connect(o.detune); o.connect(vg); vg.connect(lp); o.start(t); o.stop(t + dur + .1);
+    });
+    var m = noise(), mf = ctx.createBiquadFilter(), mg = ctx.createGain(); // el roce del macillo
+    mf.type = 'lowpass'; mf.frequency.value = 520; mg.gain.setValueAtTime(level * .5, t); mg.gain.exponentialRampToValueAtTime(.0001, t + .06);
+    m.connect(mf); mf.connect(mg); mg.connect(lp); m.start(t); m.stop(t + .08);
+    var rs = ctx.createGain(), ds = ctx.createGain(); rs.gain.value = .55; ds.gain.value = .3;
+    lp.connect(g); g.connect(p); p.connect(master); g.connect(rs); rs.connect(revSend); g.connect(ds); ds.connect(delaySend);
+  }
+
   /* ---------- Partitura: [segundo, capa, argumentos…] ----------
      Re grave de base; a mitad se le pega un Mi bemol (segunda menor) y vuelve. Tres oleadas de cuerdas,
-     cada una más tensa, con huecos casi vacíos entre ellas. Ninguna llega a resolver. */
+     cada una más tensa, con huecos casi vacíos entre ellas. Ninguna llega a resolver.
+     Las teclas repiten un motivo de cinco notas (La, Fa, Re… Si bemol, La) con silencios largos; TECLAS sube o baja su volumen. */
+  var TECLAS = .10;
   var SCORE = [
     [0, drone, 38, 34, .0935], [27, drone, 38, 34, .0935], [54, drone, 38, 34, .099],
     [81, drone, 39, 30, .088], [104, drone, 38, 36, .105], [133, drone, 38, 34, .0935],
@@ -212,7 +233,22 @@
     [128, glass, 87, 18, .036, .5], [148, glass, 81, 14, .036, -.4],
 
     [18, scrape, 420, 610, 12, 1.1, .6], [58, scrape, 760, 500, 12, .99, -.6],
-    [88, scrape, 380, 820, 16, 1.21, .3], [124, scrape, 640, 410, 14, 1.1, -.4]
+    [88, scrape, 380, 820, 16, 1.21, .3], [124, scrape, 640, 410, 14, 1.1, -.4],
+
+    [4, keys, 50, TECLAS * .75, -0.25], [4, keys, 69, TECLAS, 0.12], [5.5, keys, 65, TECLAS, -0.04], [7, keys, 62, TECLAS, -0.16],
+    [9, keys, 70, TECLAS, 0.16], [10.5, keys, 69, TECLAS, 0.12], [20, keys, 50, TECLAS * .75, -0.25], [20, keys, 69, TECLAS, 0.12],
+    [21.5, keys, 65, TECLAS, -0.04], [23, keys, 62, TECLAS, -0.16], [25, keys, 67, TECLAS, 0.04], [26.5, keys, 65, TECLAS, -0.04],
+    [34, keys, 46, TECLAS * .75, -0.25], [34, keys, 74, TECLAS, 0.32], [36, keys, 70, TECLAS, 0.16], [37.5, keys, 69, TECLAS, 0.12],
+    [40, keys, 65, TECLAS, -0.04], [50, keys, 50, TECLAS * .75, -0.25], [50, keys, 69, TECLAS, 0.12], [51.5, keys, 65, TECLAS, -0.04],
+    [53, keys, 62, TECLAS, -0.16], [55, keys, 70, TECLAS, 0.16], [56.5, keys, 69, TECLAS, 0.12], [66, keys, 50, TECLAS * .75, -0.25],
+    [66, keys, 65, TECLAS, -0.04], [67.5, keys, 67, TECLAS, 0.04], [69, keys, 69, TECLAS, 0.12], [72, keys, 62, TECLAS, -0.16],
+    [84, keys, 51, TECLAS * .75, -0.25], [84, keys, 70, TECLAS, 0.16], [85.5, keys, 67, TECLAS, 0.04], [87, keys, 63, TECLAS, -0.12],
+    [89, keys, 72, TECLAS, 0.24], [90.5, keys, 70, TECLAS, 0.16], [100, keys, 51, TECLAS * .75, -0.25], [100, keys, 67, TECLAS, 0.04],
+    [101.5, keys, 63, TECLAS, -0.12], [104, keys, 62, TECLAS, -0.16], [114, keys, 50, TECLAS * .75, -0.25], [114, keys, 69, TECLAS, 0.12],
+    [115.5, keys, 65, TECLAS, -0.04], [117, keys, 62, TECLAS, -0.16], [119, keys, 70, TECLAS, 0.16], [120.5, keys, 69, TECLAS, 0.12],
+    [130, keys, 46, TECLAS * .75, -0.25], [130, keys, 74, TECLAS, 0.32], [132, keys, 70, TECLAS, 0.16], [133.5, keys, 69, TECLAS, 0.12],
+    [136, keys, 65, TECLAS, -0.04], [146, keys, 50, TECLAS * .75, -0.25], [146, keys, 69, TECLAS, 0.12], [147.5, keys, 65, TECLAS, -0.04],
+    [149, keys, 62, TECLAS, -0.16], [152, keys, 57, TECLAS, -0.36]
   ];
 
   function schedule(t, s) {
