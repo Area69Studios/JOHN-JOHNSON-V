@@ -991,7 +991,7 @@
     }
     .lista-b:hover { border-color: rgba(77,201,182, .6); transform: translateY(-2px); }
     .lista-b:focus-visible, .lista-x:focus-visible { outline: 2px solid var(--sol); outline-offset: 3px; }
-    .lista-play { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; color: #050d10; background: linear-gradient(150deg, var(--sol-blanco), var(--sol)); }
+    .lista-logo { display: block; width: 42px; height: 42px; margin: 2px 0 2px 5px; color: #fff; } /* logo oficial, en su versión blanca */
     .lista-b span { display: grid; gap: 5px; min-width: 0; }
     .lista-b small { font-family: var(--f-data); font-size: .64rem; letter-spacing: .16em; text-transform: uppercase; color: var(--cal); opacity: .75; }
     .lista-b b { font-family: var(--f-display); font-weight: 900; font-size: 1.3rem; line-height: 1; text-transform: uppercase; letter-spacing: .02em; }
@@ -1014,7 +1014,7 @@
     }
     @media (max-height: 520px) { /* móvil tumbado: todo el cierre cabe en la pantalla */
       .fin-end { gap: 9px; padding: 66px 20px 8px; } .fin-title { --t: 8.4svh; } .fin-foot { display: none; }
-      .fin-btns { margin: 0; } .fin-btns a { padding: 8px 16px; } .lista-b { padding: 7px 16px 7px 7px; } .lista-play { width: 38px; height: 38px; } .lista-p iframe { height: 152px; }
+      .fin-btns { margin: 0; } .fin-btns a { padding: 8px 16px; } .lista-b { padding: 7px 16px 7px 7px; } .lista-logo { width: 34px; height: 34px; } .lista-p iframe { height: 152px; }
     }
     @media (prefers-reduced-motion: reduce) { .fin { height: auto; } .fin-pin { position: relative; } .fin-view { display: none; } }
 
@@ -1311,7 +1311,7 @@
         <div class="fin-btns"><a href="#previamente">Ver la saga desde el principio</a><a href="#top">Volver arriba ↑</a></div>
         <div class="lista" id="lista">
           <div class="lista-p" id="listaP" hidden><button type="button" class="lista-x" aria-label="Cerrar la playlist"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
-          <a class="lista-b" href="https://open.spotify.com/playlist/7y2HuevtI6tl44cfBBwR4P" target="_blank" rel="noopener" aria-controls="listaP" aria-expanded="false"><i class="lista-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></i><span><small>La playlist del capítulo</small><b>John Johnson 5</b></span><i class="lista-eq" aria-hidden="true"><s></s><s></s><s></s><s></s><s></s></i></a>
+          <a class="lista-b" href="https://open.spotify.com/playlist/7y2HuevtI6tl44cfBBwR4P" target="_blank" rel="noopener" aria-controls="listaP" aria-expanded="false"><svg class="lista-logo" viewBox="0 0 24 24" role="img" aria-label="Spotify"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z" fill="currentColor"/></svg><span><small>La playlist del capítulo</small><b>John Johnson 5</b></span><i class="lista-eq" aria-hidden="true"><s></s><s></s><s></s><s></s><s></s></i></a>
         </div>
       </div>
       <div class="fin-foot"><span><img src="img/a69.webp?v=3" alt="">© 2026 Área 69 Studios</span><span>Capítulo 05 · En preproducción</span></div>
