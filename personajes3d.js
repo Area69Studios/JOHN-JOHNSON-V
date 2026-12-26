@@ -9,7 +9,7 @@
     'vec3 env(vec3 r,float o){float y=-r.y,s=.10+o*.9,az=atan(r.x,r.z),g=1./(1.+o*1.6);' +
     'float L=S(.18+s,.18-s*.4,abs(az+1.-lx*.6))*S(-.8-o,-.2,y),Q=S(.22+s,.22-s*.4,abs(az-1.5))*S(-.9-o,-.3,y),T=S(.35-o*.6,1.,y);' +
     'return L*vec3(.86,1.,.97)*2.7*g+Q*vec3(.12,.98,.80)*3.*g+T*vec3(.42,.86,.8)*.9+vec3(.010,.055,.050)*(1.+y);}' +
-    'float M(vec2 p,float j){p=clamp(p,.004,.996);return texture2D(k,vec2((p.x+n0)/6.,(p.y+j)/2.)).r;}' +
+    'float M(vec2 p,float j){p=clamp(p,.004,.996);return texture2D(k,vec2((p.x+n0)/7.,(p.y+j)/2.)).r;}' +
     'void main(){float br=sin(w*1.45)*al0,hm=M(v,0.);vec2 u=v;' +
     'u.y+=br*(.0014+.0042*S(.58,.92,v.y));u.x-=(v.x-.5)*br*.011*S(.60,.92,v.y);u.x+=al0*sin(w*.62)*.0016*S(.8,.3,v.y);' + // el pecho sube y se ensancha; la cabeza apenas
     'u+=hm*vec2(sin(w*1.05+v.y*8.+v.x*3.)*.0062+sin(w*2.2+v.y*19.)*.0018,cos(w*.85+v.x*10.)*.0024);' +
@@ -30,7 +30,7 @@
     'float gl=M(p,1.);if(gl>.01){float e=(p.x-.5)+(p.y-.38)*.55-lx*.30-a.x*.45-.13*sin(w*.42)*al0;q+=gl*(S(.055,.015,abs(e))*.34+S(.014,.004,abs(e-.085))*.26+S(.42,.33,p.y)*.03)*vec3(.42,1.,.90);}' + // reflejo que cruza los cristales
     'q+=(env(r,.42)*(1.-dk)+env(r,.12)*dk)*(.022+.02*dk+.5*fr)*pow(ao,1.2);q=max(q-.010,0.)*1.12;q=q*(1.+q*.10)/(1.+q*.62)*(1.06-.55*pow(v.y,2.2));' +
     'gl_FragColor=vec4(pow(clamp(q,0.,1.),vec3(1./2.2))*al,al);}';
-  var Z = { jj: .325, tomas: .326, emilio: .288, shima: .26, kaia: .322, mere: .313 };
+  var Z = { jj: .325, tomas: .326, emilio: .288, shima: .26, kaia: .322, mere: .313, yen: .242 };
   var gc = document.createElement('canvas'), gl = null, U = {}, side = 1000;
   function sh(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(x)); return x; }
   function init() {
@@ -85,7 +85,7 @@
   new IntersectionObserver(function (e) {
     near = e[0].isIntersecting; if (!near) return; kick();
     if (started) return; started = true; if (!init()) { dead = true; return; } fit(); addEventListener('resize', function () { fit(); kick(); });
-    var mv = new Image(); mv.onload = function () { vivo(mv); vida = true; kick(); }; mv.src = 'img/c3-vivo.webp?v=1';
+    var mv = new Image(); mv.onload = function () { vivo(mv); vida = true; kick(); }; mv.src = 'img/c3-vivo.webp?v=2';
     var cola = P.slice(cur).concat(P.slice(0, cur)); (function carga() { var p = cola.shift(); if (!p) return; var im = new Image(); im.onload = function () { try { p.t = tex(im); kick(); } catch (x) { dead = true; } carga(); }; im.onerror = carga; im.src = 'img/c3-' + p.id + '.webp?v=2'; })(); // uno detrás de otro, empezando por el que se ve
   }, { rootMargin: '80% 0px' }).observe(sec);
   addEventListener('scroll', function () { movido = performance.now(); kick(); }, { passive: true });
