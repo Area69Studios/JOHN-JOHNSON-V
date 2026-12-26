@@ -30,14 +30,16 @@
     gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, c);
     [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]); });
   }
-  var small = innerWidth < 900, W = small ? 1440 : 2048, H = Math.round(W * 1317 / 2880), dead = false, raf = 0, t0 = 0;
+  var small = innerWidth < 900, W = small ? 1440 : 2048, H = Math.round(W * 1317 / 2880), dead = false, raf = 0, t0 = 0, prev = 0, slow = 0;
   var tx = 0, ty = 0, x = 0, y = 0, k = 0, tk = 0, lx = .32, ly = .3; // destino y posición suavizada del ratón, fuerza de la luz
   cv.width = W; cv.height = H;
   cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); dead = true; cv.remove(); });
   function visible() { return !dead && !document.hidden && !root.classList.contains('past') && !root.classList.contains('intro-on'); }
   function frame(now) {
     raf = 0; if (!visible()) return;
-    if (!t0) t0 = now; var s = Math.min(1, (now - t0) / 3200), e = Math.pow(1 - s, 3); // al abrirse la portada, la cámara llega girando
+    // si el equipo no puede con el relieve (varios cuadros seguidos lentos), se queda la foto normal
+    if (prev && now - prev < 400 && t0 && now - t0 > 3400) { slow = now - prev > 45 ? slow + 1 : Math.max(0, slow - 1); if (slow > 14) { dead = true; cv.remove(); return; } }
+    prev = now; if (!t0) t0 = now; var s = Math.min(1, (now - t0) / 3200), e = Math.pow(1 - s, 3); // al abrirse la portada, la cámara llega girando
     x += (tx - x) * .07; y += (ty - y) * .07; k += (tk - k) * .06;
     var swp = s < 1 ? Math.sin(s * Math.PI) : 0; // y una luz recorre a Johnson una vez
     gl.viewport(0, 0, W, H); gl.uniform1i(U.a, 0); gl.uniform1i(U.d, 1);
