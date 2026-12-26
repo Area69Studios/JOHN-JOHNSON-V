@@ -30,7 +30,7 @@
     'float gl=M(p,1.);if(gl>.01){float e=(p.x-.5)+(p.y-.38)*.55-lx*.30-a.x*.45-.13*sin(w*.42)*al0;q+=gl*(S(.055,.015,abs(e))*.34+S(.014,.004,abs(e-.085))*.26+S(.42,.33,p.y)*.03)*vec3(.42,1.,.90);}' + // reflejo que cruza los cristales
     'q+=(env(r,.42)*(1.-dk)+env(r,.12)*dk)*(.022+.02*dk+.5*fr)*pow(ao,1.2);q=max(q-.010,0.)*1.12;q=q*(1.+q*.10)/(1.+q*.62)*(1.06-.55*pow(v.y,2.2));' +
     'gl_FragColor=vec4(pow(clamp(q,0.,1.),vec3(1./2.2))*al,al);}';
-  var Z = { jj: .325, tomas: .326, emilio: .288, shima: .26, kaia: .322, mere: .313, yen: .242 };
+  var Z = { jj: .325, tomas: .326, emilio: .288, shima: .26, kaia: .322, mere: .313, yen: .253 };
   var gc = document.createElement('canvas'), gl = null, U = {}, side = 1000;
   function sh(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(x)); return x; }
   function init() {
@@ -86,7 +86,7 @@
     near = e[0].isIntersecting; if (!near) return; kick();
     if (started) return; started = true; if (!init()) { dead = true; return; } fit(); addEventListener('resize', function () { fit(); kick(); });
     var mv = new Image(); mv.onload = function () { vivo(mv); vida = true; kick(); }; mv.src = 'img/c3-vivo.webp?v=2';
-    var cola = P.slice(cur).concat(P.slice(0, cur)); (function carga() { var p = cola.shift(); if (!p) return; var im = new Image(); im.onload = function () { try { p.t = tex(im); kick(); } catch (x) { dead = true; } carga(); }; im.onerror = carga; im.src = 'img/c3-' + p.id + '.webp?v=2'; })(); // uno detrás de otro, empezando por el que se ve
+    var cola = P.slice(cur).concat(P.slice(0, cur)); (function carga() { var p = cola.shift(); if (!p) return; var im = new Image(); im.onload = function () { try { p.t = tex(im); kick(); } catch (x) { dead = true; } carga(); }; im.onerror = carga; im.src = 'img/c3-' + p.id + '.webp?v=' + (p.id === 'yen' ? 3 : 2); })(); // uno detrás de otro, empezando por el que se ve
   }, { rootMargin: '80% 0px' }).observe(sec);
   addEventListener('scroll', function () { movido = performance.now(); kick(); }, { passive: true });
   sec.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; mx = (e.clientX / innerWidth - .5) * 2; my = -(e.clientY / innerHeight - .5) * 2; kick(); }, { passive: true });
