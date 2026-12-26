@@ -1,8 +1,8 @@
 /* Sonidos de la interfaz: cortos, suaves y de medios graves (nada por encima de unos 700 Hz con fuerza), hechos con Web Audio en Re menor para que casen con la música.
-   Siguen al botón «Música»: si está apagado, no suena nada. Para subirlos o bajarlos todos a la vez: VOL. */
+   Son independientes del botón «Música»: suenan aunque esté apagada. Para subirlos o bajarlos todos a la vez: VOL. */
 (function () {
   var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  var VOL = .6, ctx = null, out = null, last = {}, ruido = null;
+  var VOL = .85, ctx = null, out = null, last = {}, ruido = null;
 
   // una nota: seno con un poco de cuerpo, filtrada para que no pinche; f0 cae hasta f1
   function nota(c, d, t, f0, f1, dur, vol, ataque, brillo) {
@@ -26,23 +26,22 @@
   }
   var ESCALA = [293.7, 349.2, 392, 440, 329.6, 261.6, 466.2]; // una nota por personaje
   var S = {
-    pasar: function (c, d, t) { nota(c, d, t, 370, 330, .10, .09, .008, 1000); aire(c, d, t, 700, 300, .03, .018); },
-    clic: function (c, d, t) { nota(c, d, t, 349, 196, .16, .30, .003, 1500); aire(c, d, t, 1300, 400, .022, .07); },
+    pasar: function (c, d, t) { nota(c, d, t, 370, 330, .10, .16, .008, 1100); aire(c, d, t, 700, 300, .03, .018); },
+    clic: function (c, d, t) { nota(c, d, t, 349, 196, .20, .52, .003, 1700); aire(c, d, t, 1500, 400, .03, .14); },
     ir: function (c, d, t) { S.clic(c, d, t); aire(c, d, t + .02, 260, 720, .42, .07, .16); }, // saltar a otra sección
-    abrir: function (c, d, t) { nota(c, d, t, 293.7, 293.7, .20, .20, .005, 1400); nota(c, d, t + .075, 440, 440, .32, .18, .008, 1400); },
-    cerrar: function (c, d, t) { nota(c, d, t, 440, 440, .16, .16, .005, 1200); nota(c, d, t + .07, 293.7, 293.7, .30, .20, .008, 1100); },
+    abrir: function (c, d, t) { nota(c, d, t, 293.7, 293.7, .20, .32, .005, 1400); nota(c, d, t + .075, 440, 440, .32, .29, .008, 1400); },
+    cerrar: function (c, d, t) { nota(c, d, t, 440, 440, .16, .27, .005, 1200); nota(c, d, t + .07, 293.7, 293.7, .30, .33, .008, 1100); },
     personaje: function (c, d, t, i) { var f = ESCALA[(i || 0) % ESCALA.length]; nota(c, d, t, 130, 62, .26, .34, .003, 700); nota(c, d, t + .01, f, f, .55, .17, .012, 1500); nota(c, d, t + .03, f * 1.5, f * 1.5, .5, .055, .02, 1300); }
   };
 
   function listo() {
     if (!ctx) {
       ctx = new AC({ latencyHint: 'interactive' }); out = ctx.createGain(); out.gain.value = VOL;
-      var cp = ctx.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 4; out.connect(cp); cp.connect(ctx.destination);
+      var cp = ctx.createDynamicsCompressor(); cp.threshold.value = -8; cp.ratio.value = 4; out.connect(cp); cp.connect(ctx.destination);
     }
     if (ctx.state !== 'running') ctx.resume();
   }
   function suena(n, i) {
-    if (window.JJMusic && !JJMusic.isPlaying()) return;
     if (!ctx || ctx.state !== 'running' || document.hidden) return; // el navegador no deja sonar nada antes del primer toque
     var ya = performance.now(); if (ya - (last[n] || -1e3) < (n === 'pasar' ? 70 : 40)) return; last[n] = ya;
     S[n](ctx, out, ctx.currentTime + .004, i);
@@ -60,7 +59,7 @@
   }, { passive: true });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest(Q); if (!b || b.matches('.st, .sel-arrow')) return;
-    if (b.matches('[data-music-toggle]')) { suena('cerrar'); setTimeout(function () { if (!last.cerrar || performance.now() - last.cerrar > 200) suena('abrir'); }, 60); return; }
+    if (b.matches('[data-music-toggle]')) return suena(b.getAttribute('aria-pressed') === 'true' ? 'cerrar' : 'abrir');
     if (b.tagName === 'SUMMARY') return suena(b.parentNode.open ? 'cerrar' : 'abrir');
     if (b.matches('.lista-b')) return suena(b.getAttribute('aria-expanded') === 'true' ? 'cerrar' : 'abrir');
     if (b.matches('.lista-x')) return suena('cerrar');
