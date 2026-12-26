@@ -981,6 +981,26 @@
     }
     .fin-btns a:first-child { background: var(--cal); color: #080d10; border-color: transparent; }
     .fin-btns a:hover { transform: translateY(-2px); }
+    /* la playlist del capítulo: una barra bajo los botones que abre el reproductor de Spotify (solo se carga al pulsarla) */
+    .lista { position: relative; width: min(440px, 100%); }
+    .lista-b {
+      display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; padding: 11px 20px 11px 11px; border-radius: 18px; text-align: left; text-decoration: none; color: var(--cal);
+      background: linear-gradient(155deg, rgba(20,42,40, .92), rgba(6,12,13, .94)); border: 1px solid rgba(234,238,242, .16); box-shadow: inset 0 1px 0 rgba(234,238,242, .16), 0 18px 40px -18px rgba(0,0,0, .8);
+      transition: border-color .3s, transform .3s var(--ease);
+    }
+    .lista-b:hover { border-color: rgba(77,201,182, .6); transform: translateY(-2px); }
+    .lista-b:focus-visible, .lista-x:focus-visible { outline: 2px solid var(--sol); outline-offset: 3px; }
+    .lista-play { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; color: #050d10; background: linear-gradient(150deg, var(--sol-blanco), var(--sol)); }
+    .lista-b span { display: grid; gap: 5px; min-width: 0; }
+    .lista-b small { font-family: var(--f-data); font-size: .64rem; letter-spacing: .16em; text-transform: uppercase; color: var(--cal); opacity: .75; }
+    .lista-b b { font-family: var(--f-display); font-weight: 900; font-size: 1.3rem; line-height: 1; text-transform: uppercase; letter-spacing: .02em; }
+    .lista-eq { display: flex; align-items: flex-end; gap: 3px; height: 22px; }
+    .lista-eq s { width: 3px; height: 100%; border-radius: 2px; background: var(--sol); transform-origin: 50% 100%; transform: scaleY(.3); }
+    .lista-eq s:nth-child(2) { transform: scaleY(.75); } .lista-eq s:nth-child(3) { transform: scaleY(.5); } .lista-eq s:nth-child(4) { transform: scaleY(1); } .lista-eq s:nth-child(5) { transform: scaleY(.4); }
+    .lista-p { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(100% + 12px); padding: 10px; border-radius: 22px; background: #0a1514; border: 1px solid rgba(77,201,182, .35); box-shadow: 0 30px 80px -10px rgba(0,0,0, .9); animation: sel-up .5s var(--ease) both; }
+    .lista-p[hidden] { display: none; }
+    .lista-p iframe { display: block; width: 100%; height: min(352px, 56svh); border: 0; border-radius: 14px; background: #0a1514; color-scheme: normal; }
+    .lista-x { position: absolute; right: -10px; top: -14px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: #080d10; background: var(--cal); border: 0; }
     .fin-foot {
       position: absolute; left: var(--gl); right: var(--gr); bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
       font-family: var(--f-data); font-size: .62rem; letter-spacing: .22em; text-transform: uppercase; color: var(--cal-dim);
@@ -990,6 +1010,10 @@
       .fin-cast li { grid-template-columns: 1fr; gap: 2px; }
       .fin-cast li b, .fin-cast li span { text-align: center; }
       .fin-foot { justify-content: center; } .fin-foot span:last-child { display: none; }
+    }
+    @media (max-height: 520px) { /* móvil tumbado: todo el cierre cabe en la pantalla */
+      .fin-end { gap: 9px; padding: 66px 20px 8px; } .fin-title { --t: 8.4svh; } .fin-foot { display: none; }
+      .fin-btns { margin: 0; } .fin-btns a { padding: 8px 16px; } .lista-b { padding: 7px 16px 7px 7px; } .lista-play { width: 38px; height: 38px; } .lista-p iframe { height: 152px; }
     }
     @media (prefers-reduced-motion: reduce) { .fin { height: auto; } .fin-pin { position: relative; } .fin-view { display: none; } }
 
@@ -1285,6 +1309,10 @@
         <h2 class="fin-title" aria-label="John Johnson V"><span class="fin-glow" aria-hidden="true"></span><img class="fin-set" src="img/escena-v.webp?v=2" alt="" width="1600" height="1600" loading="lazy" decoding="async"><canvas class="fin-fire" aria-hidden="true"></canvas><span class="fin-v vm" aria-hidden="true"><img src="img/v-metal.webp?v=1" alt="" width="1100" height="1400" decoding="async"><img class="vm-luz" src="img/v-luz.webp?v=1" alt="" width="1100" height="1400" decoding="async"><i></i></span><span class="fin-jj" aria-hidden="true">John Johnson</span></h2>
         <p class="fin-soon">Próximamente</p>
         <div class="fin-btns"><a href="#previamente">Ver la saga desde el principio</a><a href="#top">Volver arriba ↑</a></div>
+        <div class="lista" id="lista">
+          <div class="lista-p" id="listaP" hidden><button type="button" class="lista-x" aria-label="Cerrar la playlist"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+          <a class="lista-b" href="https://open.spotify.com/playlist/7y2HuevtI6tl44cfBBwR4P" target="_blank" rel="noopener" aria-controls="listaP" aria-expanded="false"><i class="lista-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></i><span><small>La playlist del capítulo</small><b>John Johnson 5</b></span><i class="lista-eq" aria-hidden="true"><s></s><s></s><s></s><s></s><s></s></i></a>
+        </div>
       </div>
       <div class="fin-foot"><span><img src="img/a69.webp?v=3" alt="">© 2026 Área 69 Studios</span><span>Capítulo 05 · En preproducción</span></div>
     </div>
@@ -1456,6 +1484,22 @@
       }
       addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
       upd();
+    })();
+  </script>
+  <script>
+    (function () { // playlist del capítulo: abre el reproductor de Spotify sin salir de la web
+      var b = document.querySelector('.lista-b'), p = document.getElementById('listaP'), x = document.querySelector('.lista-x'); if (!b || !p) return;
+      function abre(on) {
+        if (on && !p.querySelector('iframe')) {
+          var f = document.createElement('iframe'); f.title = 'Playlist de John Johnson 5 en Spotify'; f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+          f.src = 'https://open.spotify.com/embed/playlist/7y2HuevtI6tl44cfBBwR4P?theme=0'; p.appendChild(f);
+        }
+        if (on && window.JJMusic && JJMusic.isPlaying()) document.getElementById('soundBtn').click(); // que no suene encima la música de la web
+        p.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false');
+      }
+      b.addEventListener('click', function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); abre(p.hidden); });
+      x.addEventListener('click', function () { abre(false); b.focus(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !p.hidden) { abre(false); b.focus(); } });
     })();
   </script>
   <script>
@@ -1679,7 +1723,7 @@
   <script src="audio.js?v=15"></script>
   <script src="portada.js?v=2" defer></script>
   <script src="glitch.js?v=2" defer></script>
-  <script src="personajes3d.js?v=2" defer></script>
+  <script src="personajes3d.js?v=3" defer></script>
   <script>
     (function () {
       var b = document.getElementById('soundBtn');
