@@ -1076,6 +1076,9 @@
     .fin-end > .bigword { left: 50%; top: 50%; translate: -50% -50%; font-size: clamp(10rem, 30vw, 34rem); -webkit-text-stroke-color: rgba(234,238,242, .05); }
     @media (max-width: 900px) { .bigword { -webkit-text-stroke-color: rgba(234,238,242, .06); } }
 
+    /* paneles casi opacos: el fondo solo se ve alrededor, nunca detrás del texto */
+    .prev-glass.glass, .banda-glass.glass { background: linear-gradient(165deg, rgba(20,30,31, .94), rgba(9,14,15, .95) 40%, rgba(5,8,9, .96)); }
+
     /* sombreado con volumen (como en los ejemplos): luz en el borde de arriba, sombra interior abajo y sombras en capas */
     .glass {
       box-shadow:
@@ -1178,7 +1181,7 @@
   </div>
 
   <section class="sino" id="sinopsis" aria-labelledby="sinoTitle">
-    <div class="gbg-w sino-ext" aria-hidden="true"><div class="gbg"><i id="sinoBg" style="background-image:url(img/bg-sino.webp?v=5)"></i></div></div>
+    <div class="gbg-w sino-ext" aria-hidden="true"><div class="gbg"><i id="sinoBg" style="background-image:url(img/bg-suave.webp?v=1)"></i></div></div>
     <div class="sino-pin">
       <div class="sino-sky" aria-hidden="true"><span class="sino-sun"></span><span class="sino-ember"></span></div>
       <div class="sino-in glass">
@@ -1200,7 +1203,7 @@
   </section>
 
   <section class="prev" id="previamente" aria-labelledby="prevTitle">
-    <div class="gbg-w" aria-hidden="true"><div class="gbg"><i style="background-image:url(img/bg-prev.webp?v=5)"></i></div></div>
+    <div class="gbg-w" aria-hidden="true"><div class="gbg"><i style="background-image:url(img/bg-suave.webp?v=1)"></i></div></div>
     <span class="rings" aria-hidden="true"></span><span class="bigword" aria-hidden="true">Saga</span>
     <div class="prev-glass glass">
     <header class="prev-head">
@@ -1215,7 +1218,7 @@
   </section>
 
   <section class="banda" id="personajes" aria-labelledby="bandaTitle">
-    <div class="gbg-w" aria-hidden="true"><div class="gbg"><i style="background-image:url(img/bg-banda.webp?v=5)"></i></div></div>
+    <div class="gbg-w" aria-hidden="true"><div class="gbg"><i style="background-image:url(img/bg-suave.webp?v=1)"></i></div></div>
     <span class="bigword" aria-hidden="true">Costa Sur</span>
     <div class="banda-glass glass sel">
       <header class="sel-head">
@@ -1229,7 +1232,7 @@
   </section>
 
   <section class="fin" id="final" aria-label="Créditos">
-    <div class="gbg-w" aria-hidden="true"><div class="gbg"><i style="background-image:url(img/bg-fin.webp?v=1)"></i></div></div>
+    <div class="gbg-w" aria-hidden="true"><div class="gbg"><i style="background-image:url(img/bg-suave.webp?v=1)"></i></div></div>
     <div class="fin-pin">
       <div class="fin-view" aria-hidden="true">
         <div class="fin-roll" id="finRoll">
