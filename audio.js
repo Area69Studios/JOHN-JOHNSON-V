@@ -214,7 +214,8 @@
   /* ---------- Partitura: [segundo, capa, argumentos…] ----------
      Re grave de base; a mitad se le pega un Mi bemol (segunda menor) y vuelve. Tres oleadas de cuerdas,
      cada una más tensa, con huecos casi vacíos entre ellas. Ninguna llega a resolver.
-     Las teclas repiten un motivo de cinco notas (La, Fa, Re… Si bemol, La) con silencios largos; TECLAS sube o baja su volumen. */
+     Las teclas van en Sol menor, graves y cálidas (Re, Si bemol, Sol… Do, Si bemol): así el Mi bemol de las cuerdas
+     las colorea en vez de chocar. Silencios largos entre frases; TECLAS sube o baja su volumen. */
   var TECLAS = .10;
   var SCORE = [
     [0, drone, 38, 34, .0935], [27, drone, 38, 34, .0935], [54, drone, 38, 34, .099],
@@ -235,20 +236,20 @@
     [18, scrape, 420, 610, 12, 1.1, .6], [58, scrape, 760, 500, 12, .99, -.6],
     [88, scrape, 380, 820, 16, 1.21, .3], [124, scrape, 640, 410, 14, 1.1, -.4],
 
-    [4, keys, 50, TECLAS * .75, -0.25], [4, keys, 69, TECLAS, 0.12], [5.5, keys, 65, TECLAS, -0.04], [7, keys, 62, TECLAS, -0.16],
-    [9, keys, 70, TECLAS, 0.16], [10.5, keys, 69, TECLAS, 0.12], [20, keys, 50, TECLAS * .75, -0.25], [20, keys, 69, TECLAS, 0.12],
-    [21.5, keys, 65, TECLAS, -0.04], [23, keys, 62, TECLAS, -0.16], [25, keys, 67, TECLAS, 0.04], [26.5, keys, 65, TECLAS, -0.04],
-    [34, keys, 46, TECLAS * .75, -0.25], [34, keys, 74, TECLAS, 0.32], [36, keys, 70, TECLAS, 0.16], [37.5, keys, 69, TECLAS, 0.12],
-    [40, keys, 65, TECLAS, -0.04], [50, keys, 50, TECLAS * .75, -0.25], [50, keys, 69, TECLAS, 0.12], [51.5, keys, 65, TECLAS, -0.04],
-    [53, keys, 62, TECLAS, -0.16], [55, keys, 70, TECLAS, 0.16], [56.5, keys, 69, TECLAS, 0.12], [66, keys, 50, TECLAS * .75, -0.25],
-    [66, keys, 65, TECLAS, -0.04], [67.5, keys, 67, TECLAS, 0.04], [69, keys, 69, TECLAS, 0.12], [72, keys, 62, TECLAS, -0.16],
-    [84, keys, 51, TECLAS * .75, -0.25], [84, keys, 70, TECLAS, 0.16], [85.5, keys, 67, TECLAS, 0.04], [87, keys, 63, TECLAS, -0.12],
-    [89, keys, 72, TECLAS, 0.24], [90.5, keys, 70, TECLAS, 0.16], [100, keys, 51, TECLAS * .75, -0.25], [100, keys, 67, TECLAS, 0.04],
-    [101.5, keys, 63, TECLAS, -0.12], [104, keys, 62, TECLAS, -0.16], [114, keys, 50, TECLAS * .75, -0.25], [114, keys, 69, TECLAS, 0.12],
-    [115.5, keys, 65, TECLAS, -0.04], [117, keys, 62, TECLAS, -0.16], [119, keys, 70, TECLAS, 0.16], [120.5, keys, 69, TECLAS, 0.12],
-    [130, keys, 46, TECLAS * .75, -0.25], [130, keys, 74, TECLAS, 0.32], [132, keys, 70, TECLAS, 0.16], [133.5, keys, 69, TECLAS, 0.12],
-    [136, keys, 65, TECLAS, -0.04], [146, keys, 50, TECLAS * .75, -0.25], [146, keys, 69, TECLAS, 0.12], [147.5, keys, 65, TECLAS, -0.04],
-    [149, keys, 62, TECLAS, -0.16], [152, keys, 57, TECLAS, -0.36]
+    [4, keys, 43, TECLAS * .75, -0.25], [4, keys, 62, TECLAS, 0.12], [5.5, keys, 58, TECLAS, -0.04], [7, keys, 55, TECLAS, -0.16],
+    [9, keys, 60, TECLAS, 0.04], [10.5, keys, 58, TECLAS, -0.04], [20, keys, 43, TECLAS * .75, -0.25], [20, keys, 62, TECLAS, 0.12],
+    [21.5, keys, 58, TECLAS, -0.04], [23, keys, 55, TECLAS, -0.16], [25, keys, 53, TECLAS, -0.24], [26.5, keys, 55, TECLAS, -0.16],
+    [34, keys, 51, TECLAS * .75, -0.25], [34, keys, 67, TECLAS, 0.32], [36, keys, 65, TECLAS, 0.24], [37.5, keys, 62, TECLAS, 0.12],
+    [40, keys, 58, TECLAS, -0.04], [50, keys, 43, TECLAS * .75, -0.25], [50, keys, 62, TECLAS, 0.12], [51.5, keys, 58, TECLAS, -0.04],
+    [53, keys, 55, TECLAS, -0.16], [55, keys, 60, TECLAS, 0.04], [56.5, keys, 58, TECLAS, -0.04], [66, keys, 51, TECLAS * .75, -0.25],
+    [66, keys, 58, TECLAS, -0.04], [67.5, keys, 60, TECLAS, 0.04], [69, keys, 62, TECLAS, 0.12], [72, keys, 55, TECLAS, -0.16],
+    [84, keys, 51, TECLAS * .75, -0.25], [84, keys, 67, TECLAS, 0.32], [85.5, keys, 62, TECLAS, 0.12], [87, keys, 58, TECLAS, -0.04],
+    [89, keys, 65, TECLAS, 0.24], [90.5, keys, 62, TECLAS, 0.12], [100, keys, 51, TECLAS * .75, -0.25], [100, keys, 62, TECLAS, 0.12],
+    [101.5, keys, 58, TECLAS, -0.04], [104, keys, 55, TECLAS, -0.16], [114, keys, 43, TECLAS * .75, -0.25], [114, keys, 62, TECLAS, 0.12],
+    [115.5, keys, 58, TECLAS, -0.04], [117, keys, 55, TECLAS, -0.16], [119, keys, 60, TECLAS, 0.04], [120.5, keys, 58, TECLAS, -0.04],
+    [130, keys, 51, TECLAS * .75, -0.25], [130, keys, 67, TECLAS, 0.32], [132, keys, 65, TECLAS, 0.24], [133.5, keys, 62, TECLAS, 0.12],
+    [136, keys, 58, TECLAS, -0.04], [146, keys, 43, TECLAS * .75, -0.25], [146, keys, 62, TECLAS, 0.12], [147.5, keys, 58, TECLAS, -0.04],
+    [149, keys, 55, TECLAS, -0.16], [152, keys, 50, TECLAS, -0.36]
   ];
 
   function schedule(t, s) {
