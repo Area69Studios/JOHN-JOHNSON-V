@@ -46,10 +46,12 @@
 
   var texs = {}, dead = false;
   cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); dead = true; cv.remove(); });
-  function tex(im) { // una textura por imagen, reducida a 1280 px
+  var movil = window.matchMedia('(pointer: coarse)').matches, usadas = [];
+  function tex(im) { // una textura por imagen, reducida a 1280 px; en móvil, a 800 px y solo se guardan las dos últimas
     var k = im.currentSrc || im.src; if (texs[k]) return texs[k];
-    var s = Math.min(1, 1280 / im.naturalWidth), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-    var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    if (movil) { usadas.push(k); if (usadas.length > 2) { var v = usadas.shift(); gl.deleteTexture(texs[v]); delete texs[v]; } }
+    var s = Math.min(1, (movil ? 800 : 1280) / im.naturalWidth), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); c.width = c.height = 0;
     [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]); });
     return (texs[k] = t);
   }

@@ -875,6 +875,7 @@
     }
     /* ---------- Final: créditos que suben como en el cine y cierre con la V ---------- */
     /* ---------- Los Krüger: siluetas a contraluz, vigiladas de una en una, con la ficha censurada ---------- */
+    .kr.lejos .kr-cam, #personajes.lejos .sel-art { display: none; } /* móvil: las capas pesadas solo existen cerca de la pantalla */
     .kr { position: relative; z-index: 3; height: 520vh; }
     .kr-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
     .kr-cam { position: absolute; inset: 0; z-index: -1; opacity: .05;
@@ -1568,7 +1569,7 @@
       });
       art.addEventListener('pointercancel', function () { sx = null; });
       if ('IntersectionObserver' in window) {
-        new IntersectionObserver(function (es, o) { es.forEach(function (e) { if (e.isIntersecting) { [].forEach.call(sec.querySelectorAll('.sa img'), function (im) { if (im.decode) im.decode().catch(function () {}); }); sec.classList.add('in'); restart(fichas[cur], 'go'); o.disconnect(); } }); }, { threshold: .15 }).observe(sec);
+        new IntersectionObserver(function (es, o) { es.forEach(function (e) { if (e.isIntersecting) { if (!matchMedia('(pointer: coarse)').matches) [].forEach.call(sec.querySelectorAll('.sa img'), function (im) { if (im.decode) im.decode().catch(function () {}); }); sec.classList.add('in'); restart(fichas[cur], 'go'); o.disconnect(); } }); }, { threshold: .15 }).observe(sec);
         new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: .45 }).observe(sec.querySelector('.sel'));
       } else { sec.classList.add('in'); visible = true; }
     })();
@@ -1720,11 +1721,18 @@
       var rt = 0; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { W = 0; if (inView) size(); }, 200); });
     })();
   </script>
-  <script src="audio.js?v=17"></script>
+  <script src="audio.js?v=18"></script>
   <script src="sonidos.js?v=2" defer></script>
-  <script src="portada.js?v=2" defer></script>
-  <script src="glitch.js?v=2" defer></script>
-  <script src="personajes3d.js?v=5" defer></script>
+  <script>
+    // En móviles y tabletas, Los Krüger y La banda sueltan sus capas de imagen cuando están lejos: con todo a la vez el iPhone cerraba la página
+    if (matchMedia('(pointer: coarse)').matches && 'IntersectionObserver' in window) (function () {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('lejos', !e.isIntersecting); }); }, { rootMargin: '110% 0px' });
+      ['kruger', 'personajes'].forEach(function (i) { io.observe(document.getElementById(i)); });
+    })();
+  </script>
+  <script src="portada.js?v=3" defer></script>
+  <script src="glitch.js?v=3" defer></script>
+  <script src="personajes3d.js?v=6" defer></script>
   <script>
     (function () {
       var b = document.getElementById('soundBtn');

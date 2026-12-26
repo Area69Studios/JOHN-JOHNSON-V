@@ -2,7 +2,9 @@
    Giran y cambia su luz al elegirlos, al bajar y con el ratón. Mientras se ven, respiran, se les mece el pelo y les cambia el reflejo de las gafas
    (zonas en img/c3-vivo.webp); Meregildo no, porque es un esqueleto y en la serie nunca se mueve. Fuera de la vista no dibuja nada; sin WebGL se ve el render fijo (img/p3-*.webp). */
 (function () {
-  var N = 1200; // lado de cada mapa dentro de la imagen (3 × 2 mapas)
+  // En móviles y tabletas la memoria es poca (el iPhone cerraba la página): mapas de 800 px (img/c3m-*.webp) en vez de 1200,
+  // solo los del personaje a la vista y sus dos vecinos, y un único lienzo.
+  var movil = window.matchMedia('(pointer: coarse)').matches;
   var FS = 'precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 a;uniform float z,lx,w,n0,al0;uniform sampler2D k;' + // a = giro (horizontal, vertical); z = grosor del volumen
     'float C(vec2 p,float i,float j){p=clamp(p,.002,.998);return texture2D(t,vec2((p.x+i)/3.,(p.y+j)/2.)).r;}float H(vec2 p){return C(p,0.,0.);}' +
     'float S(float a,float b,float x){float q=clamp((x-a)/(b-a),0.,1.);return q*q*(3.-2.*q);}' +
@@ -31,7 +33,7 @@
     'q+=(env(r,.42)*(1.-dk)+env(r,.12)*dk)*(.022+.02*dk+.5*fr)*pow(ao,1.2);q=max(q-.010,0.)*1.12;q=q*(1.+q*.10)/(1.+q*.62)*(1.06-.55*pow(v.y,2.2));' +
     'gl_FragColor=vec4(pow(clamp(q,0.,1.),vec3(1./2.2))*al,al);}';
   var Z = { jj: .325, tomas: .326, emilio: .288, shima: .26, kaia: .322, mere: .313, yen: .253 };
-  var gc = document.createElement('canvas'), gl = null, U = {}, side = 1000;
+  var gc = document.createElement('canvas'), gl = null, U = {}, side = 0;
   function sh(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(x)); return x; }
   function init() {
     gl = gc.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) return false;
@@ -41,8 +43,8 @@
     ['a', 'z', 'lx', 'w', 'n0', 'al0', 'k'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); }); return true;
   }
   function tex(im) {
-    var c = document.createElement('canvas'); c.width = N * 3; c.height = N * 2; c.getContext('2d').drawImage(im, 0, 0);
-    var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, c);
+    var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); // 3 × 2 mapas
+    var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, c); c.width = c.height = 0; // se suelta ya, sin esperar al navegador
     [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]); }); return t;
   }
   function draw(t, z, ax, ay, lx, s, n, w, vida) { if (gc.width !== s) gc.width = gc.height = s; gl.viewport(0, 0, s, s); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform2f(U.a, ax, ay); gl.uniform1f(U.z, z); gl.uniform1f(U.lx, lx); gl.uniform1f(U.w, w || 0); gl.uniform1f(U.n0, n || 0); gl.uniform1f(U.al0, vida ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
@@ -54,12 +56,14 @@
   window.JJ3D = { init: init, tex: tex, vivo: vivo, draw: draw, canvas: gc, Z: Z }; // para sacar los renders fijos
 
   var sec = document.getElementById('personajes'); if (!sec || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var P = [].slice.call(sec.querySelectorAll('.sa')).map(function (e) { var im = e.querySelector('img'); return { e: e, im: im, id: im.getAttribute('data-p'), t: null, cv: null, k: '' }; });
+  var P = [].slice.call(sec.querySelectorAll('.sa')).map(function (e) { var im = e.querySelector('img'); if (movil) im.decoding = 'sync'; return { e: e, im: im, id: im.getAttribute('data-p'), t: null, cv: null, k: '' }; });
   var raf = 0, near = false, dead = false, cur = 0, t0 = 0, mx = 0, my = 0, sx = 0, sy = 0, prev = 0, slow = 0, low = 1, vida = false, quieto = false, last = 0, movido = 0;
   function fit() { // el lienzo tiene los píxeles reales de la pantalla, para que se vea nítido
-    var w = sec.querySelector('.sa-lc').offsetWidth * Math.max(1.35, Math.min(devicePixelRatio || 1, 3)) * low; side = Math.max(560, Math.min(1400, Math.round(w / 20) * 20)); P.forEach(function (p) { p.k = ''; if (p.cv) p.cv.width = p.cv.height = side; });
+    var an = sec.querySelector('.sa-lc').offsetWidth; if (!an) return; // capa suelta por estar lejos
+    var w = an * Math.max(1.35, Math.min(devicePixelRatio || 1, 3)) * low, antes = side; side = Math.max(560, Math.min(movil ? 960 : 1400, Math.round(w / 20) * 20)); if (side === antes) return; P.forEach(function (p) { p.k = ''; if (p.cv) p.cv.width = p.cv.height = side; });
   }
-  function stop() { dead = true; P.forEach(function (p) { if (p.cv) { p.cv.remove(); p.cv = null; } p.im.style.visibility = ''; }); }
+  function suelta(p) { if (p.cv) { p.cv.width = p.cv.height = 0; p.cv.remove(); p.cv = null; } p.k = ''; p.im.style.visibility = ''; }
+  function stop() { dead = true; P.forEach(function (p) { suelta(p); if (p.t) { gl.deleteTexture(p.t); p.t = null; } }); }
   gc.addEventListener('webglcontextlost', function (e) { e.preventDefault(); stop(); });
   function paint(p, ax, ay, lx) {
     var i = P.indexOf(p), w = vida && !quieto && p.id !== 'mere' ? performance.now() / 1000 : 0, k = [ax.toFixed(3), ay.toFixed(3), lx.toFixed(2), w].join(); if (k === p.k) return false; p.k = k; draw(p.t, Z[p.id], ax, ay, lx, side, i, w, w > 0);
@@ -80,13 +84,32 @@
     if (s < 1 || Math.abs(mx - sx) + Math.abs(my - sy) > .004 || (vida && !quieto && visto && p.id !== 'mere')) kick();
   }
   function kick() { if (!raf && near && !dead) raf = requestAnimationFrame(frame); }
-  window.JJ3D.pick = function (i) { cur = i; t0 = 0; if (!dead && P[i].t) paint(P[i], -.25, sy * .09, .55); kick(); }; // el primer cuadro se pinta en el mismo clic: el cambio es instantáneo
-  var started = false;
+  window.JJ3D.pick = function (i) { cur = i; t0 = 0; if (movil) { P.forEach(function (p, j) { if (j !== i) suelta(p); }); if (started) cerca(); } if (!dead && P[i].t) paint(P[i], -.25, sy * .09, .55); kick(); }; // el primer cuadro se pinta en el mismo clic: el cambio es instantáneo
+  var started = false, pidiendo = false;
+  function carga(p, fin) {
+    var im = new Image(), listo = function () { im.onload = im.onerror = null; im.removeAttribute('src'); fin(); };
+    im.onload = function () { try { p.t = tex(im); if (P[cur] === p && movil) t0 = performance.now() - 1500; kick(); } catch (x) { dead = true; } listo(); }; // en móvil entra ya de frente, en la misma postura que el render fijo
+    im.onerror = function () { p.mal = true; listo(); }; im.src = 'img/' + (movil ? 'c3m-' : 'c3-') + p.id + '.webp?v=' + (movil ? 1 : p.id === 'yen' ? 3 : 2);
+  }
+  function cerca() { // móvil: el elegido y sus vecinos, de uno en uno; los demás se sueltan
+    var n = P.length, q = [cur, (cur + 1) % n, (cur + n - 1) % n].map(function (i) { return P[i]; });
+    q.forEach(function (p) { if (p.im.decode) p.im.decode().catch(function () {}); });
+    if (dead || pidiendo) return; P.forEach(function (p) { if (p.t && q.indexOf(p) < 0) { gl.deleteTexture(p.t); p.t = null; } });
+    var p = q.filter(function (p) { return !p.t && !p.mal; })[0]; if (!p) return;
+    pidiendo = true; carga(p, function () { setTimeout(function () { pidiendo = false; cerca(); }, 250); });
+  }
   new IntersectionObserver(function (e) {
-    near = e[0].isIntersecting; if (!near) return; kick();
-    if (started) return; started = true; if (!init()) { dead = true; return; } fit(); addEventListener('resize', function () { fit(); kick(); });
+    near = e[0].isIntersecting; if (!near) return; if (started) { if (movil && !dead) fit(); kick(); return; } kick();
+     started = true;
+    if (movil) try { // si la página se cerró sola con el 3D en marcha, al volver se quedan los renders fijos
+      if (sessionStorage.getItem('jj3d')) { dead = true; return; }
+      var marca = function () { if (document.hidden) sessionStorage.removeItem('jj3d'); else sessionStorage.setItem('jj3d', '1'); };
+      marca(); document.addEventListener('visibilitychange', marca); addEventListener('pagehide', function () { sessionStorage.removeItem('jj3d'); });
+    } catch (x) {}
+    if (!init()) { dead = true; return; } fit(); addEventListener('resize', function () { fit(); kick(); });
     var mv = new Image(); mv.onload = function () { vivo(mv); vida = true; kick(); }; mv.src = 'img/c3-vivo.webp?v=2';
-    var cola = P.slice(cur).concat(P.slice(0, cur)); (function carga() { var p = cola.shift(); if (!p) return; var im = new Image(); im.onload = function () { try { p.t = tex(im); kick(); } catch (x) { dead = true; } carga(); }; im.onerror = carga; im.src = 'img/c3-' + p.id + '.webp?v=' + (p.id === 'yen' ? 3 : 2); })(); // uno detrás de otro, empezando por el que se ve
+    if (movil) { cerca(); return; }
+    var cola = P.slice(cur).concat(P.slice(0, cur)); (function sig() { var p = cola.shift(); if (p && !dead) carga(p, sig); })(); // uno detrás de otro, empezando por el que se ve
   }, { rootMargin: '80% 0px' }).observe(sec);
   addEventListener('scroll', function () { movido = performance.now(); kick(); }, { passive: true });
   sec.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; mx = (e.clientX / innerWidth - .5) * 2; my = -(e.clientY / innerHeight - .5) * 2; kick(); }, { passive: true });

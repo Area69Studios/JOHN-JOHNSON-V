@@ -1,6 +1,6 @@
 /* JOHN JOHNSON V · Música de fondo original, generada en el navegador (Web Audio).
    Ambiente de tensión, sin batería ni ritmo: un grave sostenido que nunca se resuelve, cuerdas disonantes
-   que crecen y se retiran, armónicos agudos de cristal, roces metálicos, aire y unas teclas sueltas que dibujan una melodía mínima.
+   que crecen y se retiran, armónicos agudos de cristal, roces metálicos, aire y un tema de piano lejano.
    Composición propia de la web, sin samples ni archivos. */
 (function () {
   'use strict';
@@ -194,7 +194,7 @@
 
   // Teclas: un piano de fieltro, blando y lejano. Ataque sin brillo, caída larga y mucha sala
   function keys(n, t, level, pan) {
-    t += Math.random() * .05; level *= .88 + Math.random() * .24; // nunca dos notas iguales
+    t += Math.random() * .025; level *= .88 + Math.random() * .24; // nunca dos notas iguales
     var f = mtof(n), dur = n < 55 ? 6.5 : 5, g = ctx.createGain(), lp = ctx.createBiquadFilter(), p = panner(pan || 0);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(level, t + .018); g.gain.exponentialRampToValueAtTime(level * .42, t + .7); g.gain.exponentialRampToValueAtTime(.0004, t + dur);
     lp.type = 'lowpass'; lp.Q.value = .3; lp.frequency.setValueAtTime(1700, t); lp.frequency.exponentialRampToValueAtTime(620, t + 1.6);
@@ -213,10 +213,7 @@
 
   /* ---------- Partitura: [segundo, capa, argumentos…] ----------
      Re grave de base; a mitad se le pega un Mi bemol (segunda menor) y vuelve. Tres oleadas de cuerdas,
-     cada una más tensa, con huecos casi vacíos entre ellas. Ninguna llega a resolver.
-     Las teclas van en Sol menor, graves y cálidas (Re, Si bemol, Sol… Do, Si bemol): así el Mi bemol de las cuerdas
-     las colorea en vez de chocar. Silencios largos entre frases; TECLAS sube o baja su volumen. */
-  var TECLAS = .10;
+     cada una más tensa, con huecos casi vacíos entre ellas. Ninguna llega a resolver. */
   var SCORE = [
     [0, drone, 38, 34, .0935], [27, drone, 38, 34, .0935], [54, drone, 38, 34, .099],
     [81, drone, 39, 30, .088], [104, drone, 38, 36, .105], [133, drone, 38, 34, .0935],
@@ -225,8 +222,8 @@
 
     [10, strings, [62, 63], 20, .115, 0],
     [36, strings, [57, 62, 63], 24, .138, 0],
-    [66, strings, [57, 63, 68], 26, .149, 1],
-    [94, strings, [56, 62, 63, 69], 32, .172, 1],
+    [66, strings, [55, 62, 63], 26, .149, 0],
+    [94, strings, [55, 62, 63, 70], 32, .172, 0],
     [138, strings, [50, 57, 63], 22, .115, 0],
 
     [6, glass, 86, 14, .036, -.5], [24, glass, 93, 12, .0234, .5], [47, glass, 87, 16, .036, .4],
@@ -234,23 +231,34 @@
     [128, glass, 87, 18, .036, .5], [148, glass, 81, 14, .036, -.4],
 
     [18, scrape, 420, 610, 12, 1.1, .6], [58, scrape, 760, 500, 12, .99, -.6],
-    [88, scrape, 380, 820, 16, 1.21, .3], [124, scrape, 640, 410, 14, 1.1, -.4],
-
-    [4, keys, 43, TECLAS * .75, -0.25], [4, keys, 62, TECLAS, 0.12], [5.5, keys, 58, TECLAS, -0.04], [7, keys, 55, TECLAS, -0.16],
-    [9, keys, 60, TECLAS, 0.04], [10.5, keys, 58, TECLAS, -0.04], [20, keys, 43, TECLAS * .75, -0.25], [20, keys, 62, TECLAS, 0.12],
-    [21.5, keys, 58, TECLAS, -0.04], [23, keys, 55, TECLAS, -0.16], [25, keys, 53, TECLAS, -0.24], [26.5, keys, 55, TECLAS, -0.16],
-    [34, keys, 51, TECLAS * .75, -0.25], [34, keys, 67, TECLAS, 0.32], [36, keys, 65, TECLAS, 0.24], [37.5, keys, 62, TECLAS, 0.12],
-    [40, keys, 58, TECLAS, -0.04], [50, keys, 43, TECLAS * .75, -0.25], [50, keys, 62, TECLAS, 0.12], [51.5, keys, 58, TECLAS, -0.04],
-    [53, keys, 55, TECLAS, -0.16], [55, keys, 60, TECLAS, 0.04], [56.5, keys, 58, TECLAS, -0.04], [66, keys, 51, TECLAS * .75, -0.25],
-    [66, keys, 58, TECLAS, -0.04], [67.5, keys, 60, TECLAS, 0.04], [69, keys, 62, TECLAS, 0.12], [72, keys, 55, TECLAS, -0.16],
-    [84, keys, 51, TECLAS * .75, -0.25], [84, keys, 67, TECLAS, 0.32], [85.5, keys, 62, TECLAS, 0.12], [87, keys, 58, TECLAS, -0.04],
-    [89, keys, 65, TECLAS, 0.24], [90.5, keys, 62, TECLAS, 0.12], [100, keys, 51, TECLAS * .75, -0.25], [100, keys, 62, TECLAS, 0.12],
-    [101.5, keys, 58, TECLAS, -0.04], [104, keys, 55, TECLAS, -0.16], [114, keys, 43, TECLAS * .75, -0.25], [114, keys, 62, TECLAS, 0.12],
-    [115.5, keys, 58, TECLAS, -0.04], [117, keys, 55, TECLAS, -0.16], [119, keys, 60, TECLAS, 0.04], [120.5, keys, 58, TECLAS, -0.04],
-    [130, keys, 51, TECLAS * .75, -0.25], [130, keys, 67, TECLAS, 0.32], [132, keys, 65, TECLAS, 0.24], [133.5, keys, 62, TECLAS, 0.12],
-    [136, keys, 58, TECLAS, -0.04], [146, keys, 43, TECLAS * .75, -0.25], [146, keys, 62, TECLAS, 0.12], [147.5, keys, 58, TECLAS, -0.04],
-    [149, keys, 55, TECLAS, -0.16], [152, keys, 50, TECLAS, -0.36]
+    [88, scrape, 380, 820, 16, 1.21, .3], [124, scrape, 640, 410, 14, 1.1, -.4]
   ];
+
+  /* Tema de piano, en Sol menor. Compases de 4 segundos: [acorde, [segundo dentro del compás, nota]…].
+     El tema A suena tres veces (la última doblado a la octava) y el B, más abierto, entra con el Mi bemol del grave. */
+  var TECLAS = .105; // volumen del piano
+  var ACORDES = { Gm: [43, 50, 58, 55], Eb: [51, 58, 55, 58], Cm: [48, 55, 51, 55], D: [50, 57, 54, 57], Bb: [46, 53, 58, 53] };
+  var A = [
+    ['Gm', [0, 62], [1, 67], [1.5, 69], [2, 70]], ['Eb', [0, 70], [1, 69], [2, 67]],
+    ['Cm', [0, 63], [1, 67], [1.5, 70], [2, 72]], ['D', [0, 70], [1, 69], [3, 66]],
+    ['Gm', [0, 62], [1, 67], [1.5, 69], [2, 70]], ['Eb', [0, 74], [1, 72], [2, 70]],
+    ['Cm', [0, 72], [1, 70], [1.5, 69], [2, 67], [3, 63]], ['Gm', [0, 62], [1, 67]]
+  ];
+  var B = [
+    ['Eb', [0, 67], [1, 70], [2, 74]], ['Bb', [0, 72], [1, 70], [2, 65]],
+    ['Cm', [0, 63], [1, 67], [2, 72]], ['Gm', [0, 70], [1, 69], [2, 67]],
+    ['Eb', [0, 70], [1, 74], [2, 75]], ['Cm', [0, 74], [1, 72], [2, 67]]
+  ];
+  [[8, A], [48, A], [84, B], [112, A, true]].forEach(function (parte) {
+    parte[1].forEach(function (compas, i) {
+      var t = parte[0] + i * 4;
+      ACORDES[compas[0]].forEach(function (n, j) { SCORE.push([t + j, keys, n, TECLAS * (j ? .34 : .6), -.3]); });
+      compas.slice(1).forEach(function (n) {
+        SCORE.push([t + n[0], keys, n[1], TECLAS, .15]);
+        if (parte[2]) SCORE.push([t + n[0], keys, n[1] + 12, TECLAS * .22, .35]);
+      });
+    });
+  });
 
   function schedule(t, s) {
     var now = s * STEP;
