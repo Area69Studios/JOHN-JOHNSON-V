@@ -67,7 +67,7 @@
     /* la foto ya no hace zoom lento: cualquier movimiento a pantalla completa obliga a recomponer todo el fondo
        (con el virado mix-blend-mode y el cristal de la barra y del título) en cada fotograma */
     .photo { position: absolute; inset: 0; isolation: isolate; animation: photo-in 3s ease both; }
-    .photo img {
+    .photo img, .photo .deep {
       position: absolute; inset: 0; width: 100%; height: 100%;
       object-fit: cover;
       object-position: 0 50%;
@@ -782,7 +782,7 @@
     @media (max-width: 640px) {
       .brand span, .sound-label { display: none; }
       .nav-mid a { padding: 7px 10px; font-size: .76rem; white-space: nowrap; }
-      .nav-mid a[data-s="top"], .nav-mid a[data-s="final"] { display: none; }
+      .nav-mid a[data-s="top"], .nav-mid a[data-s="kruger"], .nav-mid a[data-s="final"] { display: none; }
       .hero { margin-top: -2vh; }
       .v { font-size: clamp(13rem, 72vw, 22rem); } .v-ring { width: calc(1.627 * clamp(13rem, 72vw, 22rem)); }
       .name { font-size: clamp(2.6rem, 14vw, 4.5rem); --sw: 1.4px; }
@@ -882,7 +882,56 @@
       .prev-glass { padding: 40px 16px; }
     }
     /* ---------- Final: créditos que suben como en el cine y cierre con la V ---------- */
-    .fin { position: relative; z-index: 3; background: var(--bg); height: 300vh; }
+    /* ---------- Los Krüger: siluetas a contraluz, vigiladas de una en una, con la ficha censurada ---------- */
+    .kr { position: relative; z-index: 3; height: 520vh; }
+    .kr-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
+    .kr-cam { position: absolute; inset: 0; z-index: -1; opacity: .05;
+      -webkit-mask: linear-gradient(180deg, transparent, #000 22%, #000 84%, transparent);
+              mask: linear-gradient(180deg, transparent, #000 22%, #000 84%, transparent); }
+    .kr.on .kr-cam { opacity: 1; animation: kr-enc 1.25s linear; }
+    .kr.off .kr-cam { opacity: .06; animation: kr-apa .7s linear; }
+    @keyframes kr-enc { 0%, 7% { opacity: .05; } 8%, 12% { opacity: .75; } 13%, 26% { opacity: .08; } 27%, 31% { opacity: .55; } 32%, 47% { opacity: .12; } 48% { opacity: .9; } 56% { opacity: .5; } 100% { opacity: 1; } }
+    @keyframes kr-apa { 0% { opacity: 1; } 12%, 26% { opacity: .15; } 30%, 44% { opacity: .8; } 46%, 100% { opacity: .06; } }
+    .kr-cam img { position: absolute; left: 0; top: 0; max-width: none; height: auto; transform-origin: 0 0; will-change: transform; pointer-events: none;
+      -webkit-mask: linear-gradient(180deg, #000 76%, transparent 98%); mask: linear-gradient(180deg, #000 76%, transparent 98%); }
+    .kr-cam img:first-child { -webkit-mask: radial-gradient(50% 50%, #000 45%, transparent); mask: radial-gradient(50% 50%, #000 45%, transparent); }
+    .kr-title { position: absolute; left: 50%; bottom: 9vh; translate: -50% 0; width: min(880px, 86vw, 118vh); display: grid; justify-items: center; gap: clamp(10px, 1.8vh, 18px); text-align: center; transition: opacity .6s, transform .9s var(--ease); }
+    .kr-title h2 { display: grid; justify-items: center; gap: clamp(6px, 1.2vh, 12px); width: 100%; }
+    .kr-los { font-family: var(--f-display); font-weight: 900; text-transform: uppercase; line-height: 1; font-size: clamp(1.5rem, 3vw, 2.6rem); letter-spacing: .34em; padding-left: .34em; color: var(--cal); }
+    .kr-title img { display: block; width: 100%; height: auto; }
+    .kr-title p { font-family: var(--f-text); font-size: clamp(1rem, 1.35vw, 1.2rem); color: var(--cal); text-wrap: balance; }
+    .kr-title, .kr-end { pointer-events: none; }
+    .kr:not(.t0) .kr-title { opacity: 0; transform: scale(1.06); }
+    .kr-box { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .35s; pointer-events: none; will-change: transform; }
+    .kr.scan .kr-box { opacity: 1; }
+    .kr-box i { position: absolute; width: 22px; height: 22px; border: solid #bff2e8; border-width: 2px 0 0 2px; }
+    .kr-box i:nth-child(1) { left: 0; top: 0; } .kr-box i:nth-child(2) { right: 0; top: 0; rotate: 90deg; } .kr-box i:nth-child(3) { right: 0; bottom: 0; rotate: 180deg; } .kr-box i:nth-child(4) { left: 0; bottom: 0; rotate: 270deg; }
+    .kr-file { position: absolute; right: max(7vw, calc(50vw - 620px)); top: 50%; translate: 0 -50%; width: min(400px, 36vw); padding: 26px 28px 28px; border-radius: 22px; text-align: left; cursor: pointer; color: var(--cal); font: inherit;
+      background: linear-gradient(170deg, rgba(20,32,33, .94), rgba(7,11,12, .94)); border: 1px solid rgba(220,250,244, .16); box-shadow: inset 0 1px 0 rgba(255,255,255, .12), 0 30px 60px -24px rgba(0,0,0, .8);
+      opacity: 0; visibility: hidden; transform: translateX(26px); transition: opacity .45s, transform .7s var(--ease), visibility 0s .45s; }
+    .kr-file.izq { right: auto; left: max(7vw, calc(50vw - 620px)); }
+    .kr.scan .kr-file { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+    .kr-file:focus-visible { outline: 2px solid var(--sol); outline-offset: 4px; }
+    .kr-n { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid rgba(220,250,244, .12); }
+    .kr-n b { font-family: var(--f-display); font-weight: 900; font-size: 2.6rem; line-height: .9; text-transform: uppercase; }
+    .kr-n small { font-family: var(--f-text); font-size: .85rem; color: var(--cal-dim); }
+    .kr-d { display: grid; gap: 5px; margin-top: 14px; }
+    .kr-d > span:first-child { font-family: var(--f-text); font-size: .85rem; color: var(--cal-dim); }
+    .kr-cz { position: relative; justify-self: start; max-width: 100%; height: 1.55em; overflow: hidden; white-space: nowrap; font-family: var(--f-data); font-size: .95rem; line-height: 1.55em; letter-spacing: .06em; color: #bff2e8; transition: width .35s var(--ease); }
+    .kr-cz::after { content: ""; position: absolute; inset: 2px 0; background: #d5e6e2; border-radius: 2px; transform-origin: 0 50%; transition: transform .28s var(--ease); }
+    .kr-file.abre .kr-cz::after { transform: scaleX(0); transform-origin: 100% 50%; }
+    .kr-end { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(980px, 88vw); text-align: center; font-family: var(--f-display); font-weight: 900; text-transform: uppercase; line-height: 1.06; font-size: clamp(2.6rem, 7vw, 6rem); color: var(--cal); text-wrap: balance; opacity: 0; transform: scale(.96); transition: opacity .5s .1s, transform 1.2s var(--ease); }
+    .kr.off .kr-end { opacity: 1; transform: none; }
+    @media (max-width: 900px) and (orientation: portrait) {
+      .kr-title { bottom: 17vh; width: 88vw; }
+      .kr-file, .kr-file.izq { left: auto; right: 50%; top: auto; bottom: calc(26px + env(safe-area-inset-bottom)); translate: 50% 0; width: min(440px, 100vw - 32px); padding: 18px 20px 20px; transform: translateY(26px); }
+      .kr-n { padding-bottom: 11px; margin-bottom: 11px; } .kr-n b { font-size: 2.1rem; }
+      .kr-d { margin-top: 9px; gap: 3px; }
+    }
+    @media (max-height: 620px) { .kr-file { translate: 0 calc(-50% + 34px); } .kr-d { margin-top: 7px; gap: 2px; } .kr-file { padding: 16px 20px; } .kr-n { padding-bottom: 8px; margin-bottom: 8px; } }
+    @media (prefers-reduced-motion: reduce) { .kr { height: auto; } .kr-pin { position: relative; } .kr .kr-cam { opacity: 1; animation: none !important; } .kr-file, .kr-box, .kr-end { display: none; } .kr-title { opacity: 1 !important; transform: none !important; } }
+
+    .fin { position: relative; z-index: 3; background: var(--bg); height: 780vh; }
     .fin-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
     .fin > .gbg-w i { opacity: .75; }
     .fin-view { /* los créditos aparecen y se van con un fundido arriba y abajo */
@@ -891,21 +940,43 @@
               mask: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
     }
     .fin-roll {
-      position: absolute; left: 50%; top: 100%; width: min(760px, 100% - 40px); translate: -50% 0;
+      position: absolute; left: 50%; top: 100%; width: min(1180px, 100% - 40px); translate: -50% 0;
       display: grid; gap: clamp(46px, 9vh, 90px); text-align: center; will-change: transform;
     }
     .fin-roll h3 { font-family: var(--f-data); font-weight: 400; font-size: .7rem; letter-spacing: .36em; text-transform: uppercase; color: var(--sol); margin-bottom: 20px; }
     .fin-big { font-family: var(--f-display); font-weight: 900; text-transform: uppercase; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: .95; color: var(--cal); }
     .fin-small { font-family: var(--f-data); font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: var(--cal-dim); }
     .fin-cast { list-style: none; display: grid; gap: 14px; }
-    .fin-cast li { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: baseline; }
-    .fin-cast b { text-align: right; font-family: var(--f-text); font-weight: 500; font-size: clamp(.98rem, 1.3vw, 1.15rem); color: var(--cal); }
-    .fin-cast span { text-align: left; font-family: var(--f-data); font-size: .68rem; letter-spacing: .24em; text-transform: uppercase; color: var(--cal-dim); }
+    .fin-cast li:not(.fc) { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: baseline; }
+    .fin-cast li:not(.fc) b { text-align: right; font-family: var(--f-text); font-weight: 500; font-size: clamp(.98rem, 1.3vw, 1.15rem); color: var(--cal); }
+    .fin-cast li:not(.fc) span { text-align: left; font-family: var(--f-data); font-size: .68rem; letter-spacing: .24em; text-transform: uppercase; color: var(--cal-dim); }
+    .fin-pj { gap: 4vh; }
+    /* cada personaje entra por un lado con su nombre; --c = distancia al centro de la pantalla */
+    .fc { --c: 0; position: relative; height: min(84vh, 760px); }
+    .fc-img { position: absolute; bottom: 0; left: -5%; height: 100%; width: 62%; }
+    .fc:nth-child(even) .fc-img { left: auto; right: -5%; }
+    .fc-img img { position: absolute; left: 0; bottom: 0; height: 100%; width: 100%; object-fit: contain; object-position: 50% 100%; transform: translate3d(0, calc(var(--c) * 9vh), 0); will-change: transform; }
+    .fc-img img:last-child { left: 50%; width: auto; max-width: 100%; translate: -50% 0;
+      -webkit-mask: linear-gradient(180deg, #000 62%, transparent 98%), linear-gradient(90deg, transparent 4%, #000 26%, #000 74%, transparent 96%); -webkit-mask-composite: source-in;
+              mask: linear-gradient(180deg, #000 62%, transparent 98%), linear-gradient(90deg, transparent 4%, #000 26%, #000 74%, transparent 96%); mask-composite: intersect; }
+    .fc-img .fc-an { height: 92%; bottom: 6%; opacity: .55; object-position: 50% 50%; transform: translate3d(0, calc(var(--c) * -7vh), 0); }
+    .fc-tx { position: absolute; z-index: 1; bottom: 24%; right: 0; width: 49%; text-align: left; transform: translate3d(calc(var(--c) * 7vw), 0, 0); }
+    .fc:nth-child(even) .fc-tx { right: auto; left: 0; text-align: right; transform: translate3d(calc(var(--c) * -7vw), 0, 0); }
+    .fc-tx b { display: block; font-family: var(--f-display); font-weight: 900; text-transform: uppercase; font-size: clamp(2.6rem, 7.2vw, 6.6rem); line-height: .88; color: var(--cal); }
+    .fc-tx { text-shadow: 0 0 5px rgba(4,8,9, .8), 0 2px 26px rgba(4,8,9, .95); }
+    .fc-tx small { display: block; margin-top: 16px; font-family: var(--f-text); font-size: clamp(.95rem, 1.2vw, 1.1rem); color: #c3d2cf; }
+    .fc-tx span { display: block; margin-top: 4px; font-family: var(--f-text); font-size: clamp(1.05rem, 1.5vw, 1.35rem); color: var(--sol); }
+    @media (max-width: 760px) {
+      .fc { height: 68vh; } .fc .fc-img { width: 100%; left: 0; right: 0; height: 88%; bottom: auto; top: 0; } .fc-img .fc-an { transform: none; }
+      .fc .fc-tx, .fc:nth-child(even) .fc-tx { width: 100%; left: 0; right: 0; bottom: 3%; text-align: center; transform: none; }
+      .fc-tx b { font-size: clamp(2.8rem, 15vw, 4.4rem); } .fc-tx small { margin-top: 10px; }
+    }
     .fin-quote { font-family: var(--f-text); font-style: italic; font-size: clamp(.95rem, 1.2vw, 1.05rem); color: var(--cal-dim); }
     .fin-end { /* el cierre: JOHN JOHNSON V, Próximamente y los botones */
       position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: clamp(18px, 3.4vh, 30px); padding: 90px 20px 40px; text-align: center;
       transition: opacity 1s var(--ease), transform 1.2s var(--ease);
     }
+    .fin-foot { transition: opacity .6s; } .fin:not(.end) .fin-foot { opacity: 0; }
     .fin:not(.end) .fin-end { opacity: 0; transform: translateY(30px) scale(.98); pointer-events: none; }
     .fin-title {
       --t: min(5.6rem, 13vw);
@@ -946,8 +1017,8 @@
     }
     .fin-foot img { width: 30px; height: 30px; border-radius: 7px; vertical-align: middle; margin-right: 10px; }
     @media (max-width: 640px) {
-      .fin-cast li { grid-template-columns: 1fr; gap: 2px; }
-      .fin-cast b, .fin-cast span { text-align: center; }
+      .fin-cast li:not(.fc) { grid-template-columns: 1fr; gap: 2px; }
+      .fin-cast li:not(.fc) b, .fin-cast li:not(.fc) span { text-align: center; }
       .fin-foot { justify-content: center; } .fin-foot span:last-child { display: none; }
     }
     @media (prefers-reduced-motion: reduce) { .fin { height: auto; } .fin-pin { position: relative; } .fin-view { display: none; } }
@@ -979,7 +1050,7 @@
     .prev-title em, .banda-title em { font-style: normal; color: rgba(222,228,234, .34); -webkit-text-stroke: 0; }
     .banda-title { color: var(--cal); -webkit-text-stroke: 0; }
     @media (max-width: 900px) { .frame { top: 84px; } }
-    @media (max-aspect-ratio: 1/1) { .photo img { translate: -25% 0; } }
+    @media (max-aspect-ratio: 1/1) { .photo img, .photo .deep { translate: -25% 0; } }
 
 
     /* ---------- Glitch de fondo (glitch.js): un lienzo que solo se ve durante cada ráfaga ---------- */
@@ -987,7 +1058,7 @@
     .gx { position: sticky; top: 0; display: block; width: 100%; height: 100%; max-height: 100vh; max-height: 100lvh; visibility: hidden; }
     .photo > .gx-w { z-index: 1; } /* encima de la foto y debajo de su sombreado */
     .sino-in > :not(.gx-w), .prev-glass > :not(.gx-w) { position: relative; z-index: 1; }
-    .fin-pin > .gx-w { z-index: -1; }
+    .fin-pin > .gx-w, .kr-pin > .gx-w { z-index: -1; }
     .sa-lc > .gx-w { z-index: 2; }
 
     /* ---------- Intro: vídeo 3D (el platillo forma el A69 y la V); la V pasa volando a su sitio en la portada ---------- */
@@ -1110,14 +1181,14 @@
         <img src="img/a69.webp?v=3" alt="" width="192" height="192">
         <span>Área 69 Studios</span>
       </a>
-      <div class="nav-mid" id="navMid"><i class="nav-ind" aria-hidden="true"></i><a href="#top" data-s="top" class="on">Inicio</a><a href="#sinopsis" data-s="sinopsis">Sinopsis</a><a href="#previamente" data-s="previamente">Saga</a><a href="#personajes" data-s="personajes">La banda</a><a href="#final" data-s="final">Créditos</a></div>
+      <div class="nav-mid" id="navMid"><i class="nav-ind" aria-hidden="true"></i><a href="#top" data-s="top" class="on">Inicio</a><a href="#sinopsis" data-s="sinopsis">Sinopsis</a><a href="#previamente" data-s="previamente">Saga</a><a href="#personajes" data-s="personajes">La banda</a><a href="#kruger" data-s="kruger">Los Krüger</a><a href="#final" data-s="final">Créditos</a></div>
       <div class="nav-actions">
       <button class="sound" id="soundBtn" data-music-toggle type="button" aria-pressed="false" aria-label="Activar música">
         <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-label">Música</span>
       </button>
       </div>
     </nav>
-    <nav class="sdots" id="sdots" aria-label="Secciones"><a href="#top" data-s="top"><span>Inicio</span></a><a href="#sinopsis" data-s="sinopsis"><span>Sinopsis</span></a><a href="#previamente" data-s="previamente"><span>Saga</span></a><a href="#personajes" data-s="personajes"><span>La banda</span></a><a href="#final" data-s="final"><span>Créditos</span></a></nav>
+    <nav class="sdots" id="sdots" aria-label="Secciones"><a href="#top" data-s="top"><span>Inicio</span></a><a href="#sinopsis" data-s="sinopsis"><span>Sinopsis</span></a><a href="#previamente" data-s="previamente"><span>Saga</span></a><a href="#personajes" data-s="personajes"><span>La banda</span></a><a href="#kruger" data-s="kruger"><span>Los Krüger</span></a><a href="#final" data-s="final"><span>Créditos</span></a></nav>
 
     <section class="hero">
       <p class="kicker"><span class="k-new">Nuevo</span>Capítulo 05 · En preproducción<svg class="k-go" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5l3.5 3.5L3 8.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></p>
@@ -1214,6 +1285,22 @@
     </div>
   </section>
 
+  <section class="kr" id="kruger" aria-labelledby="krTitle">
+    <div class="gbg-w" aria-hidden="true"><div class="gbg"><i style="background-image:url(img/bg-suave.webp?v=1)"></i></div></div>
+    <div class="kr-pin">
+      <div class="kr-cam" aria-hidden="true"><img src="img/kr-fondo.webp?v=2" alt="" data-d=".45"><img src="img/kr-lejos.webp?v=1" alt="" data-d=".8"><img src="img/kr-medio.webp?v=1" alt="" data-d="1"><img src="img/kr-cerca.webp?v=1" alt="" data-d="1.3"><img src="img/kr-niebla.webp?v=1" alt="" data-d="1.7"></div>
+      <div class="kr-box" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="kr-title"><h2 id="krTitle" aria-label="Los Krüger"><span class="kr-los" aria-hidden="true">Los</span><img src="img/kr-titulo.webp?v=2" alt="" width="1600" height="567"></h2><p>La familia a la que Costa Sur va a robar.</p></div>
+      <button class="kr-file" type="button" aria-label="Ficha de un miembro de los Krüger, con todos los datos censurados">
+        <span class="kr-n"><b>Krüger</b><small><span id="krN">1</span> de 5</small></span>
+        <span class="kr-d"><span>Nombre</span><span class="kr-cz"></span></span>
+        <span class="kr-d"><span>Papel en la familia</span><span class="kr-cz"></span></span>
+        <span class="kr-d"><span>Qué esconde</span><span class="kr-cz"></span></span>
+      </button>
+      <p class="kr-end">Mejor que no sepan que los estás mirando</p>
+    </div>
+  </section>
+
   <section class="fin" id="final" aria-label="Créditos">
     <div class="gbg-w" aria-hidden="true"><div class="gbg"><i style="background-image:url(img/bg-suave.webp?v=1)"></i></div></div>
     <div class="fin-pin">
@@ -1221,7 +1308,14 @@
         <div class="fin-roll" id="finRoll">
           <div><p class="fin-small">Área 69 Studios presenta</p></div>
           <div><p class="fin-big">Un capítulo de<br>John Johnson</p></div>
-          <div><h3>Costa Sur es</h3><ul class="fin-cast"><li><b>John Elio Johnson Suzuki II</b><span>El forajido</span></li><li><b>Tomás Carreta Silzür</b><span>El sensato</span></li><li><b>Emilio Shuang-Ye Rotonda Navajo</b><span>El imprevisible</span></li><li><b>Shima Asuka</b><span>La sombra</span></li><li><b>Kaia Vuković</b><span>La soldado</span></li><li><b>Meregildo Smith</b><span>El inexplicable</span></li></ul></div>
+          <div><h3>Costa Sur es</h3><ul class="fin-cast fin-pj">
+            <li class="fc"><div class="fc-img"><img class="fc-an" src="img/anillo.webp?v=1" alt="" loading="lazy" decoding="async"><img src="img/pjc-jj.webp?v=1" alt="" loading="lazy"></div><div class="fc-tx"><b>John<br>Johnson</b><small>John Elio Johnson Suzuki II</small><span>El forajido</span></div></li>
+            <li class="fc"><div class="fc-img"><img class="fc-an" src="img/anillo.webp?v=1" alt="" loading="lazy" decoding="async"><img src="img/pjc-tomas.webp?v=1" alt="" loading="lazy"></div><div class="fc-tx"><b>Tomás</b><small>Tomás Carreta Silzür</small><span>El sensato</span></div></li>
+            <li class="fc"><div class="fc-img"><img class="fc-an" src="img/anillo.webp?v=1" alt="" loading="lazy" decoding="async"><img src="img/pjc-emilio.webp?v=1" alt="" loading="lazy"></div><div class="fc-tx"><b>Emilio</b><small>Emilio Shuang-Ye Rotonda Navajo</small><span>El imprevisible</span></div></li>
+            <li class="fc"><div class="fc-img"><img class="fc-an" src="img/anillo.webp?v=1" alt="" loading="lazy" decoding="async"><img src="img/pjc-shima.webp?v=1" alt="" loading="lazy"></div><div class="fc-tx"><b>Shima</b><small>Shima Asuka</small><span>La sombra</span></div></li>
+            <li class="fc"><div class="fc-img"><img class="fc-an" src="img/anillo.webp?v=1" alt="" loading="lazy" decoding="async"><img src="img/pjc-kaia.webp?v=1" alt="" loading="lazy"></div><div class="fc-tx"><b>Kaia</b><small>Kaia Vuković</small><span>La soldado</span></div></li>
+            <li class="fc"><div class="fc-img"><img class="fc-an" src="img/anillo.webp?v=1" alt="" loading="lazy" decoding="async"><img src="img/pjc-mere.webp?v=1" alt="" loading="lazy"></div><div class="fc-tx"><b>Meregildo</b><small>Meregildo Smith</small><span>El inexplicable</span></div></li>
+          </ul></div>
           <div><h3>Y con la aparición de</h3><p class="fin-big">Los Krüger</p></div>
           <div><h3>La saga</h3><ul class="fin-cast"><li><b>John Johnson I</b><span>El Documental</span></li><li><b>John Johnson II</b><span>El Documental</span></li><li><b>John Johnson III</b><span>La Película</span></li><li><b>John Johnson IV</b><span>La Película</span></li></ul></div>
           <div><p class="fin-quote">Ningún extra resultó herido durante el rodaje.<br>Que se sepa.</p></div>
@@ -1390,7 +1484,7 @@
   <script>
     (function () { // al pasar de una sección a otra salta una ráfaga de glitch
       var root = document.documentElement;
-      var secs = ['sinopsis', 'previamente', 'personajes', 'final'].map(function (i) { return document.getElementById(i); }), cur = -1, raf = 0, last = 0;
+      var secs = ['sinopsis', 'previamente', 'personajes', 'kruger', 'final'].map(function (i) { return document.getElementById(i); }), cur = -1, raf = 0, last = 0;
       function upd() {
         raf = 0; var n = 0, y = innerHeight * .55;
         secs.forEach(function (s, i) { if (s.getBoundingClientRect().top < y) n = i + 1; });
@@ -1624,7 +1718,8 @@
     })();
   </script>
   <script src="audio.js?v=15"></script>
-  <script src="glitch.js?v=1" defer></script>
+  <script src="portada.js?v=1" defer></script>
+  <script src="glitch.js?v=2" defer></script>
   <script>
     (function () {
       var b = document.getElementById('soundBtn');
@@ -1661,20 +1756,73 @@
     })();
   </script>
   <script>
+    (function () { // Los Krüger: la cámara recorre las siluetas mientras bajas y la ficha se censura sola
+      var sec = document.getElementById('kruger'); if (!sec) return;
+      var pin = sec.querySelector('.kr-pin'), box = sec.querySelector('.kr-box'), file = sec.querySelector('.kr-file'), num = document.getElementById('krN');
+      var L = [].slice.call(sec.querySelectorAll('.kr-cam img')).map(function (e) { return { e: e, d: +e.getAttribute('data-d') }; });
+      var cz = [].slice.call(sec.querySelectorAll('.kr-cz')), quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // cada silueta: centro de la cabeza en la imagen (x, y), alto del recuadro, capa en la que está y largo de sus datos (letras)
+      var K = [[.249, .365, .14, 1, [17, 11, 21]], [.363, .392, .16, 2, [13, 14, 18]], [.645, .306, .17, 2, [15, 9, 24]], [.758, .355, .135, 1, [19, 13, 16]], [.5, .316, .22, 3, [22, 7, 27]]];
+      var A = .20, B = .86, cur = -1, raf = 0, mx = 0, my = 0, sx = 0, sy = 0, tm = 0, near = false;
+      var G = 'ABCDEFGHKLMNRSTUXZ0123456789#%&/=+?';
+      function noise(n) { var o = ''; while (n--) o += G.charAt(Math.random() * G.length | 0); return o; }
+      function open(i, ms) { // se destapa un instante, pero el texto está cifrado
+        clearInterval(tm); var t0 = performance.now(); file.classList.add('abre');
+        cz.forEach(function (c, k) { c.style.width = (K[i][4][k] * .66) + 'em'; });
+        tm = setInterval(function () { cz.forEach(function (c, k) { c.textContent = noise(K[i][4][k]); }); if (performance.now() - t0 > ms) { clearInterval(tm); file.classList.remove('abre'); } }, 55);
+      }
+      function ez(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * t * (t * (6 * t - 15) + 10); }
+      function draw() {
+        raf = 0; if (!near) return;
+        var r = sec.getBoundingClientRect(), vw = pin.offsetWidth, vh = pin.offsetHeight, span = sec.offsetHeight - vh, p = quiet ? .1 : Math.max(0, Math.min(1, -r.top / span)), m = vw <= 900 && vh > vw;
+        sx += (mx - sx) * .08; sy += (my - sy) * .08;
+        var W0 = Math.max(vw, vh * 16 / 9) * 1.1, wide = Math.min(1, vw / (W0 * .60)), zm = m ? .92 : 1.42; // en móvil, el plano general enseña a los cinco
+        // plano de cámara: [x, y, zoom, dónde cae en pantalla x, y]
+        var gen = [.5, .47, wide * (1.06 - .06 * ez(p / A)), .5, m ? .40 : .46], k = (p - A) / (B - A) * 5, i = Math.max(0, Math.min(4, Math.floor(k)));
+        var shot = function (j) { return [K[j][0], K[j][1], zm, m ? .5 : j < 2 ? .67 : .33, m ? .30 : .42]; }, from = gen, to = gen, t = 0;
+        if (k >= 5) { from = shot(4); t = ez((p - B) / (1 - B) * 1.6); }
+        else if (k > -.45) { to = shot(i); if (i) from = shot(i - 1); t = i ? ez((k - i) / .42) : ez((k + .45) / .75); }
+        var c = from.map(function (v, n) { return v + (to[n] - v) * t; }), W = W0 * c[2], H = W * 9 / 16, X = c[3] * vw - c[0] * W, Y = c[4] * vh - c[1] * H;
+        function off(d) { return [(.5 - c[0]) * W * (d - 1) * .16 + sx * d * 15, sy * d * 8]; }
+        L.forEach(function (l, n) { // el fondo y la niebla van más grandes que las siluetas para que nunca se vea su borde
+          var o = off(l.d), g = n === 0 || n === 4 ? 1.55 : 1; l.e.style.width = W0 + 'px';
+          l.e.style.transform = 'translate3d(' + (X + o[0] - (g - 1) * .5 * W).toFixed(1) + 'px,' + (Y + o[1] - (g - 1) * (n ? .8 : .45) * H).toFixed(1) + 'px,0) scale(' + (c[2] * g).toFixed(4) + ')';
+        });
+        var q = K[i], o2 = off(L[q[3]].d), bs = q[2] * H, sel = k > .05 && k < 5 && (k - i > .26 || i === 0);
+        box.style.width = bs * .82 + 'px'; box.style.height = bs + 'px'; box.style.transform = 'translate3d(' + (X + q[0] * W + o2[0] - bs * .41).toFixed(1) + 'px,' + (Y + q[1] * H + o2[1] - bs * .5).toFixed(1) + 'px,0)';
+        sec.classList.toggle('on', r.top < vh * .35 && p < .95); sec.classList.toggle('off', p >= .95); sec.classList.toggle('t0', p < A * .62); sec.classList.toggle('scan', k > .05 && k < 5.05 && (m || i !== 2 || sel)); // la ficha cambia de lado entre la segunda y la tercera
+        box.style.opacity = sel ? '' : 0;
+        if (sel && i !== cur) { cur = i; num.textContent = i + 1; file.classList.toggle('izq', i < 2); open(i, 620); }
+        if (Math.abs(mx - sx) + Math.abs(my - sy) > .004) kick();
+      }
+      function kick() { if (!raf) raf = requestAnimationFrame(draw); }
+      new IntersectionObserver(function (e) { near = e[0].isIntersecting; if (near) kick(); }, { rootMargin: '30% 0px' }).observe(sec);
+      addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick);
+      pin.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse' || quiet) return; mx = -(e.clientX / innerWidth - .5) * 2; my = -(e.clientY / innerHeight - .5) * 2; kick(); }, { passive: true });
+      file.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && cur >= 0) open(cur, 700); });
+      file.addEventListener('click', function () { if (cur >= 0) open(cur, 900); });
+    })();
+  </script>
+  <script>
     (function () { // Final: los créditos suben mientras bajas y al acabar aparece la V
       var sec = document.getElementById('final'), roll = document.getElementById('finRoll'); if (!sec) return;
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { sec.classList.add('end'); return; }
-      var raf = 0, isEnd = false;
+      var raf = 0, isEnd = false, fc = [].slice.call(roll.querySelectorAll('.fc'));
       function upd() {
         raf = 0;
         var r = sec.getBoundingClientRect(), span = sec.offsetHeight - innerHeight;
         var p = span > 0 ? -r.top / span : 0; p = p < 0 ? 0 : p > 1 ? 1 : p;
-        var view = roll.parentNode.offsetHeight, h = roll.offsetHeight, q = Math.min(1, p / .8);
-        roll.style.transform = 'translate3d(0,' + (-q * (view + h)).toFixed(1) + 'px,0)';
-        var end = p > .8; if (end !== isEnd) { isEnd = end; sec.classList.toggle('end', end); }
+        var view = roll.parentNode.offsetHeight, h = roll.offsetHeight, q = Math.min(1, p / .9), up = view * .4 + q * (view * .6 + h), top = view - up;
+        fc.forEach(function (e) { // el retrato y el nombre se mueven a distinta velocidad
+          var c = (top + e.offsetTop + (e.offsetParent === roll ? 0 : e.offsetParent.offsetTop) + e.offsetHeight / 2) / view - .5;
+          if (c > -1.2 && c < 1.2) e.style.setProperty('--c', c.toFixed(4));
+        });
+        roll.style.transform = 'translate3d(0,' + (-up).toFixed(1) + 'px,0)';
+        var end = p > .9; if (end !== isEnd) { isEnd = end; sec.classList.toggle('end', end); }
       }
       addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
       addEventListener('resize', upd); upd();
+      new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); fc.forEach(function (f) { f.querySelectorAll('img').forEach(function (i) { i.loading = 'eager'; if (i.decode) i.decode().catch(function () {}); }); }); } }, { rootMargin: '150% 0px' }).observe(sec); // los retratos se cargan antes de llegar
     })();
   </script>
   <script>
@@ -1691,7 +1839,7 @@
         place();
         var dl = document.querySelectorAll('#sdots a'); for (i = 0; i < dl.length; i++) dl[i].classList.toggle('on', dl[i].getAttribute('data-s') === id);
       }
-      var ids = ['sinopsis', 'previamente', 'personajes', 'final'], raf = 0;
+      var ids = ['sinopsis', 'previamente', 'personajes', 'kruger', 'final'], raf = 0;
       function upd() {
         raf = 0; var mid2 = innerHeight * .5, id = 'top';
         for (var i = 0; i < ids.length; i++) { var el = document.getElementById(ids[i]); if (el && el.getBoundingClientRect().top < mid2) id = ids[i]; }
