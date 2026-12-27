@@ -17,8 +17,8 @@
     'u+=hm*vec2(sin(w*1.05+v.y*8.+v.x*3.)*.0062+sin(w*2.2+v.y*19.)*.0018,cos(w*.85+v.x*10.)*.0024);' +
     'vec2 o=tan(a)*z;float d=1.,h=0.;vec2 p=u;for(int i=0;i<24;i++){p=u-o*(d-.5);h=H(p);if(h>=d)break;d-=1./24.;}' +
     'float d2=d+1./24.;vec2 p2=u-o*(d2-.5);float h2=H(p2);p=mix(p,p2,clamp((h-d)/max((h-d)+(d2-h2),1e-3),0.,1.));' +
-    'float w=step(.10,h-d)*step(C(p2,2.,1.),.45);' + // canto de la silueta: ahí no hay superficie, solo fondo
-    'float al=C(p,2.,1.)*(1.-w);if(al<.01){gl_FragColor=vec4(0.);return;}h=H(p);' +
+    'float canto=step(.10,h-d)*step(C(p2,2.,1.),.45);' + // canto de la silueta: ahí no hay superficie, solo fondo
+    'float al=C(p,2.,1.)*(1.-canto);if(al<.01){gl_FragColor=vec4(0.);return;}h=H(p);' +
     'vec3 n=vec3(C(p,1.,0.),C(p,2.,0.),0.)*2.-1.;n.z=sqrt(max(1.-dot(n.xy,n.xy),.02));n=normalize(n);' +
     'float cx=cos(a.x),sx=sin(a.x),cy=cos(a.y),sy=sin(a.y);n=vec3(n.x*cx+n.z*sx,n.y,n.z*cx-n.x*sx);n=vec3(n.x,n.y*cy+n.z*sy,n.z*cy-n.y*sy);' +
     'float al2=C(p,0.,1.),ao=C(p,1.,1.)/.8;vec3 K=normalize(vec3(-.62+lx,-.52,.60)),V=vec3(0.,0.,1.);' +
@@ -29,7 +29,7 @@
     'float k=pow(clamp((dot(n,K)+.12)/1.12,0.,1.),1.25)*sh,rm=pow(max(dot(n,normalize(vec3(.94,-.12,.10))),0.),1.6),bk=pow(max(dot(n,normalize(vec3(-.90,.10,-.10))),0.),2.);' +
     'vec3 li=vec3(1.,1.1,1.07)*2.*k+vec3(.08,.95,.78)*2.7*rm+vec3(.35,.9,.85)*1.4*bk+vec3(.03,.12,.11)*(.6-.4*n.y);' +
     'float sp=max(dot(n,normalize(K+V)),0.);vec3 q=c*li*pow(ao,1.3)+(pow(sp,38.)+pow(sp,9.)*.07)*sh*ao*vec3(.8,1.,.96)*(.30+.5*al2-.06*dk);' +
-    'float gl=M(p,1.);if(gl>.01){float e=(p.x-.5)+(p.y-.38)*.55-lx*.30-a.x*.45-.13*sin(w*.42)*al0;q+=gl*(S(.055,.015,abs(e))*.34+S(.014,.004,abs(e-.085))*.26+S(.42,.33,p.y)*.03)*vec3(.42,1.,.90);}' + // reflejo que cruza los cristales
+    'float gl=M(p,1.);if(gl>.01){float jj=step(n0,.5),e=(p.x-.5-.03*jj)+(p.y-.38)*.55-lx*.30-a.x*.45-mix(.13*sin(w*.6),.17*sin(w*.85),jj)*al0;q+=gl*(1.+1.1*jj)*(S(.055,.015,abs(e))*.34+S(.014,.004,abs(e-.085))*.26+S(.42,.33,p.y)*.03)*vec3(.42,1.,.90);}' + // reflejo que cruza los cristales
     'q+=(env(r,.42)*(1.-dk)+env(r,.12)*dk)*(.022+.02*dk+.5*fr)*pow(ao,1.2);q=max(q-.010,0.)*1.12;q=q*(1.+q*.10)/(1.+q*.62)*(1.06-.55*pow(v.y,2.2));' +
     'gl_FragColor=vec4(pow(clamp(q,0.,1.),vec3(1./2.2))*al,al);}';
   var Z = { jj: .184, tomas: .326, emilio: .288, shima: .26, kaia: .322, mere: .313, yen: .253 };
@@ -85,7 +85,7 @@
     if (s < 1 || Math.abs(mx - sx) + Math.abs(my - sy) > .004 || (vida && !quieto && visto && p.id !== 'mere')) kick();
   }
   function kick() { if (!raf && near && !dead) raf = requestAnimationFrame(frame); }
-  window.JJ3D.pick = function (i) { cur = i; t0 = 0; if (movil) { P.forEach(function (p, j) { if (j !== i) suelta(p); }); if (started) cerca(); } if (!dead && P[i].t) paint(P[i], -.25, sy * .08, .55); kick(); }; // el primer cuadro se pinta en el mismo clic: el cambio es instantáneo
+  window.JJ3D.pick = function (i) { cur = i; t0 = 0; quieto = false; slow = 0; if (movil) { P.forEach(function (p, j) { if (j !== i) suelta(p); }); if (started) cerca(); } if (!dead && P[i].t) paint(P[i], -.25, sy * .08, .55); kick(); }; // el primer cuadro se pinta en el mismo clic: el cambio es instantáneo
   var started = false, pidiendo = false;
   function carga(p, fin) {
     var im = new Image(), listo = function () { im.onload = im.onerror = null; im.removeAttribute('src'); fin(); };
@@ -109,7 +109,7 @@
       marca(); document.addEventListener('visibilitychange', marca); addEventListener('pagehide', function () { sessionStorage.removeItem('jj3d'); });
     } catch (x) {}
     if (!init()) { dead = true; return; } fit(); addEventListener('resize', function () { fit(); kick(); });
-    var mv = new Image(); mv.onload = function () { vivo(mv); vida = true; kick(); }; mv.src = 'img/c3-vivo.webp?v=3';
+    var mv = new Image(); mv.onload = function () { vivo(mv); vida = true; kick(); }; mv.src = 'img/c3-vivo.webp?v=4';
     if (movil) { cerca(); return; }
     var cola = P.slice(cur).concat(P.slice(0, cur)); (function sig() { var p = cola.shift(); if (p && !dead) carga(p, sig); })(); // uno detrás de otro, empezando por el que se ve
   }, { rootMargin: '80% 0px' }).observe(sec);
