@@ -129,6 +129,7 @@
       }
       function pinta(L) {
         if (!sigue()) return; quita(); li.innerHTML = ''; var id = yo(), pos = -1; L.forEach(function (r, i) { if (r.k === id) pos = i; });
+        if (pos >= 0 && (!mio || L[pos].t < mio)) { mio = L[pos].t; nombre = nombre || L[pos].n; guarda('jjduelo', mio); guarda('jjenviado', mio); } // si en la lista tienes una marca mejor que la de este navegador, vale la de la lista
         if (!L.length) li.appendChild(crea('p', '', 'Todavía no hay nadie. El primer puesto está libre.'));
         else { var ol = crea('ol'); L.forEach(function (r, i) { if (i > 9 && i !== pos) return; var f = crea('li', (i === pos ? 'yo' : '') + (i > 9 ? ' lejos' : ''), '<span></span><b></b><i></i>'); f.children[0].textContent = i + 1; f.children[1].textContent = r.n; f.children[2].textContent = r.t + ' ms'; ol.appendChild(f); }); li.appendChild(ol); }
         if (!mio) { pie.innerHTML = '<p>Gana un asalto a John y podrás apuntarte.</p>'; return; } if (edita || !nombre || +lee('jjenviado') !== mio) { formulario(); return; }
