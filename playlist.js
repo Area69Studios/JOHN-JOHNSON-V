@@ -7,7 +7,12 @@
   function suena() { return listo && !cortada && (estado === 1 || estado === 3); }
   function web(on) { if (window.JJMusic && JJMusic.isPlaying() !== on) JJMusic.toggle(); }
   function boton() { // mientras hay playlist, el botón «Música» de la barra es suyo
-    if (!mb) return; var on = suena() || (!pausada && window.JJMusic && JJMusic.isPlaying()); mb.setAttribute('aria-pressed', on ? 'true' : 'false'); mb.setAttribute('aria-label', on ? 'Silenciar música' : 'Activar música'); mb.classList.remove('waiting'); b.classList.toggle('suena', suena());
+    if (!mb) return; var on = suena() || (!pausada && window.JJMusic && JJMusic.isPlaying()); mb.setAttribute('aria-pressed', on ? 'true' : 'false'); mb.setAttribute('aria-label', on ? 'Silenciar música' : 'Activar música'); mb.classList.remove('waiting'); b.classList.toggle('suena', suena()); rotulo();
+  }
+  var rot = mb && mb.querySelector('.sound-label'), normal = rot && rot.textContent;
+  function rotulo() { // con una canción de la playlist, el botón dice «Ahora sonando...» y cuál es
+    if (!rot || cortada) return; var on = suena(), li = on && ol.children[Y.getPlaylistIndex()], t = li ? li.querySelector('b').textContent : ''; mb.classList.toggle('lista', on); if (!on) { rot.textContent = normal; return; }
+    rot.textContent = 'Ahora sonando...'; if (t) { var n = document.createElement('b'); n.textContent = t; rot.appendChild(n); mb.setAttribute('aria-label', 'Ahora sonando: ' + t + '. Pausar'); }
   }
   if (mb) mb.addEventListener('click', function (e) { if (!suena() && !pausada) return; e.stopImmediatePropagation(); if (suena()) { pausada = true; Y.pauseVideo(); } else { pausada = false; Y.playVideo(); } }, true);
 
@@ -32,7 +37,7 @@
     L.forEach(function (id, i) {
       var li = document.createElement('li'), c = document.createElement('button'), t = document.createElement('b'), a = document.createElement('small'); c.type = 'button'; t.textContent = 'Canción ' + (i + 1); c.appendChild(t); c.appendChild(a); li.appendChild(c); ol.appendChild(li);
       c.addEventListener('click', function () { quiere = true; if (i === Y.getPlaylistIndex() && estado === 1) Y.pauseVideo(); else if (i === Y.getPlaylistIndex() && estado === 2) Y.playVideo(); else Y.playVideoAt(i); });
-      fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)).then(function (r) { return r.json(); }).then(function (j) { var n = limpia(j.title), u = j.author_name.replace(/ - Topic$/, ''); if (n.toLowerCase().indexOf(u.toLowerCase() + ' - ') === 0) n = n.slice(u.length + 3); t.textContent = n; a.textContent = u; }).catch(function () {});
+      fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)).then(function (r) { return r.json(); }).then(function (j) { var n = limpia(j.title), u = j.author_name.replace(/ - Topic$/, ''); if (n.toLowerCase().indexOf(u.toLowerCase() + ' - ') === 0) n = n.slice(u.length + 3); t.textContent = n; a.textContent = u; rotulo(); }).catch(function () {});
     }); marca();
   }
   function marca() { var k = Y.getPlaylistIndex(); [].forEach.call(ol.children, function (li, i) { var on = i === k && estado !== 5 && estado !== -1; li.classList.toggle('on', on); if (on) li.firstChild.setAttribute('aria-current', 'true'); else li.firstChild.removeAttribute('aria-current'); }); }

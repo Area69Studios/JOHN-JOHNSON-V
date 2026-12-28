@@ -97,7 +97,7 @@
   var zo = 1, zt = 1, ox = 0, oy = 0, oxt = 0, oyt = 0, lx = .5, ly = .3, lxt = .5, lyt = .3, ax = 0, ay = 0, on = 0, ont = 0, tocada = 0, B = [0, 0, 1], gx = 0, vg = 0, girando = false, CERO = new Float32Array(12);
   function sh(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(x)); return x; }
   function init() {
-    gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) return false;
+    gl = cv.getContext('webgl', { alpha: asalto, antialias: false, powerPreference: 'high-performance' }); if (!gl) return false;
     var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return false; gl.useProgram(p);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'q'); gl.linkProgram(p); gl.useProgram(p); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     ['res', 'a', 'lp', 'f', 'z', 'on', 'w', 'lz', 'mv', 'pa', 'n0', 'b', 'su', 'F', 't', 'o2', 'k'].forEach(function (n) { U[n] = gl.getUniformLocation(p, n); }); gl.uniform1i(U.t, 0); gl.uniform1i(U.o2, 1); gl.uniform1i(U.k, 2); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); return true;
@@ -111,10 +111,10 @@
     zt = Math.max(1, Math.min(movil ? 3.6 : 4.2, zt)); var s = (zt - 1); oxt = Math.max(-B[2] * s * .5, Math.min(B[2] * s * .5, oxt)); oyt = Math.max(-B[2] * s * .62, Math.min(B[2] * s * .5, oyt));
   }
   function caja() { var cx = W / 2, cy = HH / 2, l = B[2] * zo; return [cx + (B[0] - cx) * zo + ox, cy + (B[1] - cy) * zo + oy, l]; }
-  /* Susto de Meregildo, en La banda: al elegirlo o pulsarlo hay una probabilidad de que, mientras lees su ficha, se vaya la luz y salte.
-     Si no toca, sube en el siguiente intento (como mucho, al tercero); cuando ya ha salido, es raro que repita. Un solo golpe de luz, sin parpadeos rápidos.
-     Usa esta misma sala sin sus botones, montada a oscuras y sin verse hasta que la imagen está lista. */
-  var AZAR = [.35, .6, 1], intento = 0, veces = 0, ultima = 0, espia = 0, asalto = false, S0 = -1, hecho = 0, SO = [], Te = 0;
+  /* Susto de Meregildo, en La banda: al elegirlo o pulsarlo hay una probabilidad de que, mientras lees su ficha, salte de golpe desde donde está y vuelva a su sitio.
+     No hay apagón ni ventana aparte: es un lienzo transparente encima de La banda (Malpa lo quiere así).
+     Si no toca, sube en el siguiente intento (como mucho, al tercero); cuando ya ha salido, es raro que repita. Usa el mismo render que la sala. */
+  var AZAR = [.35, .6, 1], intento = 0, veces = 0, ultima = 0, espia = 0, asalto = false, S0 = -1, SITIO = null;
   function libre() { // sigue en Meregildo, con la ficha a la vista y sin nada abierto
     var r = sec.getBoundingClientRect(); return IDS[actual()] === 'mere' && !document.hidden && !root.classList.contains('intro-on') && r.bottom > innerHeight * .4 && r.top < innerHeight * .6 && !document.querySelector('.sl:not(.asalto), .mg-sec, .jg, .cm, .yh');
   }
@@ -123,8 +123,8 @@
     if (Math.random() >= p) return; var listo = performance.now() + 2200 + Math.random() * 2300; monta();
     espia = setInterval(function () { // si se va a otro personaje o a otra parte, no pasa nada
       var t = performance.now(); if (!libre() || t > listo + 9000 || (gl && gl.isContextLost())) { desmonta(); return; } if (!tx || t < listo) return;
-      clearInterval(espia); espia = 0; veces++; ultima = t; S0 = hecho = 0; Te = 1.25 + Math.random() * 1.1; SO = [[0, 'falla'], [Te - .62, 'aliento'], [Te, 'susto'], [Te + 2, 'latido', .4], [Te + 2.9, 'latido', .2], [Te + 3.3, 'foco']];
-      D.classList.add('on'); mide(); if (window.JJ3D && JJ3D.pausa) JJ3D.pausa(true); if (window.JJMusic && JJMusic.calla) JJMusic.calla(true); prev = 0; raf = requestAnimationFrame(paso);
+      clearInterval(espia); espia = 0; veces++; ultima = t; S0 = 0;
+      if (window.JJ3D && JJ3D.pausa) JJ3D.pausa(true); if (window.JJMusic && JJMusic.calla) JJMusic.calla(true); suena('susto'); if (navigator.vibrate) navigator.vibrate(1100); prev = 0; raf = requestAnimationFrame(paso);
     }, 120);
   }
   function monta() {
@@ -133,20 +133,18 @@
     if (init() && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= (movil ? 3000 : 6000)) carga(cur); else desmonta();
   }
   function desmonta() { // se lo lleva todo: ventana, imagen y memoria
-    if (!asalto) return; clearInterval(espia); espia = 0; asalto = false; turno++; cancelAnimationFrame(raf); raf = 0; var d = D, g = gl, iba = S0 >= 0; D = null; gl = null; tx = null; S0 = -1; d.classList.remove('on');
-    setTimeout(function () { d.remove(); var x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }, iba ? 750 : 0);
+    if (!asalto) return; clearInterval(espia); espia = 0; asalto = false; turno++; cancelAnimationFrame(raf); raf = 0; var d = D, g = gl, iba = S0 >= 0; D = null; gl = null; tx = null; S0 = -1; sitio(true);
+    d.remove(); var x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
     if (iba) { if (window.JJ3D && JJ3D.pausa) JJ3D.pausa(false); if (window.JJMusic && JJMusic.calla) JJMusic.calla(false); }
   }
-  function susto(dt) { // cómo va la escena: oscuridad, una embestida de 1,3 s y negro
-    S0 += dt; while (hecho < SO.length && S0 >= SO[hecho][0]) { var n = SO[hecho++]; suena(n[1], n[2]); if (n[1] === 'susto' && navigator.vibrate) navigator.vibrate(1100); }
-    var r = S0 - Te; return r >= 0 && r < 1.3 ? { luz: 1.15, cara: r } : { luz: 0, no: true };
-  }
+  function sitio(ver) { var a = sec.querySelectorAll('.sa')[IDS.indexOf('mere')]; if (a) a.style.visibility = ver ? '' : 'hidden'; } // mientras salta no está en su sitio
+  function susto(dt) { if (!S0) { var r = lc.getBoundingClientRect(), c = P.mere, l = r.width / c.e; SITIO = [r.left - c.bx * l, r.top - c.by * l, l]; } S0 += dt; return { luz: 1.15, cara: S0 }; }
   // cuenta como elegirlo: su nombre, su figura, las flechas o deslizar (pasar el ratón por encima, no)
   sec.addEventListener('click', function (e) { if (e.target.closest('.st, .sel-arrow, .sel-art')) setTimeout(acecha, 0); });
   sec.addEventListener('pointerup', function (e) { if (e.pointerType === 'mouse') return; var a = actual(); setTimeout(function () { if (actual() !== a) acecha(); }, 0); }, true);
   document.addEventListener('keydown', function (e) { if (S0 >= 0 && /^(Arrow|Page|Home|End|Enter|Escape|Tab| )/.test(e.key)) { e.preventDefault(); e.stopPropagation(); return; } if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var a = actual(); setTimeout(function () { if (actual() !== a) acecha(); }, 0); } }, true);
   function paso(now) {
-    raf = 0; if (!D || document.hidden) { prev = 0; return; } if (asalto && S0 > Te + 3.3) { desmonta(); return; } var dt = prev ? Math.min(.05, (now - prev) / 1000) : .016;
+    raf = 0; if (!D || document.hidden) { prev = 0; return; } if (asalto && S0 > 1.27) { desmonta(); return; } var dt = prev ? Math.min(.05, (now - prev) / 1000) : .016;
     if (prev && now - prev < 500) { lento = now - prev > 48 ? lento + 1 : Math.max(0, lento - .5); if (lento > 14 && esc > .4) { esc *= .62; lento = 0; mide(); } } prev = now; // si el equipo va justo, baja la resolución
     var k = 1 - Math.exp(-dt * 9), kl = 1 - Math.exp(-dt * 7); zo += (zt - zo) * k; ox += (oxt - ox) * k; oy += (oyt - oy) * k;
     if (now - tocada > 2600 && !calmo) { var t = now / 1000, c = P[IDS[cur]]; lxt = c.x - .30 * Math.cos(t * .42); lyt = c.y - .12 + .13 * Math.sin(t * .55); } // si nadie la toca, la linterna pasea despacio
@@ -155,23 +153,23 @@
       var id = IDS[cur], c0 = P[id], f = caja(), q = Math.min(1, (now - t0) / 1500), viva = tx.length > 1 && !calmo, mx = Math.max(-1, Math.min(1, (f[0] + lx * f[2]) / W * 2 - 1)), my = -Math.max(-1, Math.min(1, (f[1] + ly * f[2]) / HH * 2 - 1));
       if (!girando) { vg += (-gx * 60 - vg * 7) * dt; gx += vg * dt; } // al soltarlo vuelve a su sitio, y el pelo detrás
       ax = Math.max(-.21, Math.min(.21, (viva ? (Math.sin(now * .00055) * .6 + Math.sin(now * .00131 + 1) * .4) * .05 * q : 0) - .25 * Math.pow(1 - q, 3) + mx * (movil ? .13 : .15) + gx)); ay = my * .08 + (viva ? Math.sin(now * .00083 + 2) * .022 * q : 0);
-      var X = asalto ? susto(dt) : null, lpx = lx, lpy = ly, su = [0, 0, 0], v = 1, lz = .58, gi = ''; if (X) { v = X.luz; if (X.no) su[2] = 1;
-        if (X.cara >= 0) { // una sola embestida, sin cortes: sale de lo negro, llega a la cara en una décima y sigue viniendo, cada vez más deprisa, con la mandíbula descolgándose, hasta tragarte
+      var X = asalto && S0 >= 0 ? susto(dt) : null, lpx = lx, lpy = ly, su = [0, 0, 0], v = 1, lz = .58, gi = ''; if (X) { v = X.luz;
+        if (X.cara >= 0) { // una sola embestida, sin cortes: sale de su sitio, llega a la cara en una décima y sigue viniendo, cada vez más deprisa, con la mandíbula descolgándose, hasta tragarte
           var c = X.cara, am = 1 - Math.pow(1 - Math.min(1, c / .13), 3), q1 = Math.max(0, c - .09), sv = function (a, b) { var t = Math.max(0, Math.min(1, (c - a) / (b - a))); return t * t * (3 - 2 * t); };
-          var l1 = HH * .60 * Math.exp(1.02 * am + .26 * q1 + 6 * Math.pow(Math.max(0, c - .78), 2)), T = Math.min(W, HH) * (.010 + .026 * sv(.1, .9)), fy = .325 + .012 * am + .125 * sv(.70, 1.16);
-          su = [.012 + .034 * am + .064 * sv(.12, 1.05), 1 + .8 * sv(.2, .9), 0]; f = [W / 2 - .505 * l1 + (Math.sin(c * 97) + Math.sin(c * 61)) * T * .6, HH * .5 - fy * l1 + (Math.cos(c * 113) + Math.sin(c * 71)) * T * .6 + HH * .35 * (1 - am), l1];
-          ax = Math.sin(c * 41) * .08; ay = -.06; lpx = .47; lpy = .58; lz = .26; v *= 1 - sv(1.08, 1.27); gi = 'rotate(' + (-13 + 8 * am + 9 * sv(.15, 1.1) + Math.sin(c * 57) * 1.8).toFixed(2) + 'deg) scale(1.22,' + (1.22 + .22 * sv(.05, .9)).toFixed(3) + ')';
+          var l1 = HH * (W > HH ? .76 : .60) * Math.exp(1.02 * am + .26 * q1 + 6 * Math.pow(Math.max(0, c - .78), 2)), T = Math.min(W, HH) * (.010 + .026 * sv(.1, .9)), fy = .325 + .012 * am + .125 * sv(.70, 1.16);
+          su = [.012 + .034 * am + .064 * sv(.12, 1.05), 1 + .8 * sv(.2, .9), 0]; f = [W / 2 - .505 * l1 + (Math.sin(c * 97) + Math.sin(c * 61)) * T * .6, HH * .5 - fy * l1 + (Math.cos(c * 113) + Math.sin(c * 71)) * T * .6, l1]; f = f.map(function (n, i) { return SITIO[i] + (n - SITIO[i]) * am; });
+          ax = Math.sin(c * 41) * .08; ay = -.06; lpx = .47; lpy = .58; lz = .26; gi = 'rotate(' + (am * (-5 + 9 * sv(.15, 1.1) + Math.sin(c * 57) * 1.8)).toFixed(2) + 'deg) scale(' + (1 + .22 * am).toFixed(3) + ',' + (1 + .22 * am + .22 * sv(.05, .9)).toFixed(3) + ')';
         } }
       if (cv.style.transform !== gi) cv.style.transform = gi;
       var fis = viva && window.JJ3D && JJ3D.fisica ? JJ3D.fisica(id, ax, ay, now, mx, my) : CERO, e = (now - t0) / 1600;
       var pestanea = calmo || e >= .42 ? 1 : (now - t0 < 90 ? .2 : now - t0 < 170 ? .9 : now - t0 < 330 ? .12 : now - t0 < 420 ? 1 : now - t0 < 520 ? .55 : 1); // la luz da un par de parpadeos al encenderse
       gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.res, cv.width, cv.height); gl.uniform4f(U.f, f[0] * dpr, f[1] * dpr, f[2] * dpr, 1); gl.uniform3f(U.b, c0.bx, c0.by, c0.e); gl.uniform2f(U.a, ax, ay); gl.uniform2f(U.lp, lpx, lpy); gl.uniform3fv(U.su, su); gl.uniform1f(U.z, c0.z); gl.uniform1f(U.on, on * pestanea * v); gl.uniform1f(U.w, now / 1000 % 1000); gl.uniform1f(U.lz, lz); gl.uniform1f(U.mv, viva ? 1 : 0); gl.uniform1f(U.n0, cur); gl.uniform2fv(U.F, fis);
-      pon(0, tx[0]); pon(1, tx[1] || tx[0]); if (tx[2]) pon(2, tx[2]); gl.disable(gl.BLEND); gl.uniform1f(U.pa, -1); if (gi) gl.uniform1f(U.on, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.uniform1f(U.on, on * pestanea * v);
-      if (!su[2]) { gl.enable(gl.BLEND); gl.enable(gl.SCISSOR_TEST); var s0 = Math.max(0, Math.floor((f[0] - f[2] * .03) * dpr)), s1 = Math.min(cv.width, Math.ceil((f[0] + f[2] * 1.03) * dpr)); gl.scissor(s0, 0, Math.max(0, s1 - s0), cv.height); gl.uniform1f(U.pa, tx[1] ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      pon(0, tx[0]); pon(1, tx[1] || tx[0]); if (tx[2]) pon(2, tx[2]); gl.disable(gl.BLEND); gl.uniform1f(U.pa, -1); if (asalto) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } else gl.drawArrays(gl.TRIANGLES, 0, 3); // la pared, solo en la sala
+      { gl.enable(gl.BLEND); gl.enable(gl.SCISSOR_TEST); var s0 = Math.max(0, Math.floor((f[0] - f[2] * .03) * dpr)), s1 = Math.min(cv.width, Math.ceil((f[0] + f[2] * 1.03) * dpr)); gl.scissor(s0, 0, Math.max(0, s1 - s0), cv.height); gl.uniform1f(U.pa, tx[1] ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (tx[1]) { pon(0, tx[1]); pon(1, tx[0]); gl.uniform1f(U.pa, 2); gl.drawArrays(gl.TRIANGLES, 0, 3); } gl.disable(gl.SCISSOR_TEST); }
-      if (!cv.classList.contains('on')) cv.classList.add('on');
+      if (!cv.classList.contains('on')) cv.classList.add('on'); if (X && !D.classList.contains('on')) { D.classList.add('on'); sitio(false); }
     }
-    raf = requestAnimationFrame(paso);
+    if (asalto && S0 < 0) return; raf = requestAnimationFrame(paso);
   }
   function pon(n, t) { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); }
   function tira(l) { if (l && gl) l.forEach(function (t) { gl.deleteTexture(t); }); }
@@ -184,7 +182,8 @@
     (function sig() {
       fetch('img/' + L[ts.length]).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b); }).then(function (im) {
         if (n !== turno || !D) { im.close(); if (D) tira(ts); return; } ts.push(textura(im)); if (ts.length < L.length) { sig(); return; }
-        tira(tx); tx = ts; cur = i; mide(); zo = zt = 1; ox = oy = oxt = oyt = gx = vg = 0; on = 0; ont = 1; t0 = performance.now(); if (window.JJ3D && JJ3D.calma) JJ3D.calma(); D.classList.remove('car'); if (asalto) { on = 1; t0 -= 9000; return; } D.classList.add('luz'); suena('foco');
+        tira(tx); tx = ts; cur = i; mide(); zo = zt = 1; ox = oy = oxt = oyt = gx = vg = 0; on = 0; ont = 1; t0 = performance.now(); if (window.JJ3D && JJ3D.calma) JJ3D.calma(); D.classList.remove('car'); if (asalto) { on = 1; t0 -= 9000; paso(performance.now()); return; } // un primer cuadro sin verse, para que luego salga sin tirones
+         D.classList.add('luz'); suena('foco');
       }).catch(function () { if (n === turno && D) { tira(ts); if (asalto) { desmonta(); return; } D.classList.remove('car'); fijo(i); } });
     })();
   }

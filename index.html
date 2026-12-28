@@ -207,6 +207,7 @@
     @keyframes eq { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
     .sound { position: relative; }
     .sound::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 6px rgba(77,201,182, .18); opacity: 0; pointer-events: none; }
+    .sound-label b { display: block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 3px; font: 500 .84rem/1.2 var(--f-text); letter-spacing: 0; text-transform: none; color: #eafaf6; } .sound.lista .sound-label { text-align: left; letter-spacing: .02em; text-transform: none; font-size: .7rem; line-height: 1.1; } /* con la playlist: «Ahora sonando...» y la canción */
     .sound.waiting::after { animation: wait 1.6s ease-in-out infinite; }
     .sound.waiting .eq i { animation-play-state: paused; }
     @keyframes wait { 50% { opacity: 1; } }
@@ -1102,7 +1103,7 @@
     .sl-c { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .sl-c.on { opacity: 1; }
     .sl-fi { position: absolute; left: 50%; bottom: 0; height: 94%; translate: -50% 0; }
     .sl-ro { position: absolute; left: clamp(24px, 4.4vw, 84px); bottom: clamp(30px, 6vh, 64px); max-width: min(30vw, 460px); pointer-events: none; transition: opacity .4s; } .sl.cerca .sl-ro, .sl.cerca .sl-ay { opacity: 0; }
-    .sl.asalto { pointer-events: none; transition: opacity .7s; cursor: none; } .sl.asalto.on { pointer-events: auto; transition: none; } /* el susto de Meregildo: invisible hasta que se va la luz */
+    .sl.asalto { pointer-events: none; background: none; transition: none; } .sl.asalto.on { pointer-events: auto; } /* el susto de Meregildo, encima de su ficha */
     .sl-ro p { font-size: .95rem; color: var(--sol); margin-bottom: 10px; } .sl-ro h2 { width: min-content; font: 900 clamp(2.4rem, 4vw, 4.6rem)/.92 var(--f-display); text-transform: uppercase; }
     .sl-ro.va > * { animation: sel-up .8s .5s var(--ease) both; }
     .sl button { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer; color: #eafaf6; background: rgba(12,28,28,.6); box-shadow: inset 0 1px 0 rgba(242,255,252,.32), inset 0 0 0 1px rgba(220,250,244,.18); transition: background .25s; } .sl button:hover { background: rgba(40,90,82,.75); } .sl button:focus-visible { outline: 2px solid var(--sol); outline-offset: 3px; }
@@ -1146,7 +1147,15 @@
     /* Los aliados: personajes secundarios, foto, nombre y descripción. Para añadir a alguien, otro <li> */
     .otros { position: relative; z-index: 3; background: var(--bg); overflow-x: clip; } .ot { position: relative; display: grid; gap: clamp(28px, 4.6vh, 48px); padding: clamp(96px, 13vh, 140px) max(var(--gr), clamp(48px, 5vw, 96px), calc(50vw - 780px)) clamp(72px, 11vh, 120px) max(var(--gl), clamp(28px, 5vw, 96px), calc(50vw - 780px)); }
     .ot h2 { font-size: clamp(2.4rem, min(4.4vw, 8vh), 4.4rem); } .ot-fs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(28px, 4vw, 64px); } .ot-fs li { flex: 1 1 240px; max-width: 460px; }
-    .ot-i { position: relative; display: block; width: min(100%, 44svh); margin-inline: auto; aspect-ratio: 4/5; overflow: hidden; border-radius: 22px; background: radial-gradient(90% 70% at 50% 35%, #0f3a34, #081413 75%); box-shadow: 0 30px 60px -24px rgba(0,0,0, .8); } .ot-i img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+    .ot-i { --x: 0; --y: 0; position: relative; display: block; width: min(100%, 44svh); margin-inline: auto; aspect-ratio: 4/5; perspective: 1100px; }
+    .ot-c { position: absolute; inset: 0; border-radius: 22px; box-shadow: 0 30px 60px -24px rgba(0,0,0, .8); transform: rotateY(calc(var(--x) * 9deg)) rotateX(calc(var(--y) * -8deg)); transition: box-shadow .5s; } .ot-c img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .ot-m { position: absolute; inset: 0; overflow: hidden; border-radius: 22px; background: radial-gradient(90% 70% at 50% 35%, #0f3a34, #081413 75%); } .ot-m img { transform: translate(calc(var(--x) * -2.4%), calc(var(--y) * -1.8%)) scale(1.06); }
+    .ot-p { transform-origin: 50% 100%; clip-path: inset(-20% 0 0 0 round 0 0 22px 22px); translate: calc(var(--x) * 1.6%) 0; transition: scale .6s var(--ease), clip-path .6s var(--ease); } .viva .ot-p { scale: 1.15; clip-path: inset(-20% 6.5% 0 round 0 0 19px 19px); } /* sale por arriba, no por los lados */
+    .ot-l { position: absolute; inset: 0; border-radius: 22px; pointer-events: none; opacity: 0; transition: opacity .45s; background: radial-gradient(56% 46% at calc(50% + var(--x) * 50%) calc(50% + var(--y) * 50%), rgba(150,240,222, .30), transparent 72%); mix-blend-mode: screen; } .viva .ot-l { opacity: 1; }
+    .ot-l::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: radial-gradient(64% 54% at calc(50% + var(--x) * 50%) calc(50% + var(--y) * 50%), #dcfaf4, rgba(77,201,182, .75) 45%, rgba(77,201,182, .12) 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+    .viva .ot-c { box-shadow: 0 44px 80px -26px #000, 0 0 70px -14px rgba(77,201,182, .42); } .ot-fs li { transition: opacity .45s; } @media (hover: hover) { .ot-fs.mira li:not(.viva) { opacity: .42; } }
+    .ot-fs h3 { background: linear-gradient(100deg, #4dc9b6 0 40%, #f2fffc 50%, #dcfaf4 60%) 100% 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; transition: background-position .8s var(--ease); } .ot-fs .viva h3 { background-position: 0 0; }
+    @media (prefers-reduced-motion: reduce) { .ot-c, .ot-m img { transform: none; } .ot-p { translate: none; scale: none !important; clip-path: inset(0 round 22px) !important; } }
     .ot-fs h3 { margin-top: 20px; font: 900 clamp(1.9rem, 3.2vw, 3.2rem)/.92 var(--f-display); text-transform: uppercase; text-align: center; color: #dcfaf4; text-wrap: balance; } .ot-fs p { margin-top: 14px; font-size: 1.02rem; line-height: 1.55; color: var(--cal); text-align: center; text-wrap: pretty; }
     @media (max-width: 900px) and (orientation: portrait) { .ot-i { width: 100%; } .ot { padding: 96px 22px 72px; } .ot-fs { gap: 36px; } .ot-fs li { flex: 0 0 100%; max-width: 460px; } .ot-fs h3 { margin-top: 16px; font-size: 2.6rem; } }
     /* juegos de La banda: duelo y ¿quién eres? (juegos.js). La ventana comparte botones y textos con la del secreto de Meregildo */
@@ -1454,9 +1463,9 @@
     <div class="ot">
       <h2 class="banda-title" id="otrosTitle">Los <em>aliados</em></h2>
       <ul class="ot-fs">
-        <li><span class="ot-i"><img src="img/ot-itzel.webp?v=1" width="960" height="1200" alt="Itzel Calihua" loading="lazy" decoding="async"></span><h3>Itzel Calihua</h3><p>Joven mexicana de Tijuana, vinculada a las apuestas clandestinas, las carreras ilegales y las redes criminales de la frontera. No es una combatiente: su valor está en sus contactos y su influencia. Sus conflictos personales y económicos con los Krüger la empujan a colaborar con Costa Sur.</p></li>
-        <li><span class="ot-i"><img src="img/ot-karma.webp?v=1" width="960" height="1200" alt="Karma Poep Roken" loading="lazy" decoding="async"></span><h3>Karma Poep Roken</h3><p>También conocida como Cokretta. Neerlandesa de 21 años, de Ámsterdam y con raíces jamaicanas, relajada y poco convencional. Se mueve entre falsificaciones, apuestas y negocios turbios. Es amiga de John Johnson desde que coincidieron en Adelaida, y su lealtad pesa más que el dinero.</p></li>
-        <li><span class="ot-i"><img src="img/ot-viktoria.webp?v=2" width="960" height="1200" alt="Viktoria Sokolova" loading="lazy" decoding="async"></span><h3>Viktoria Sokolova</h3><p>Joven bielorrusa de origen indonesio, desafiante y de temperamento explosivo. No tiene formación militar: aprendió a pelear en la calle. Domina el cuerpo a cuerpo y las armas blancas, y se fía más de su instinto que de cualquier plan. Por eso es tan difícil verla venir.</p></li>
+        <li><span class="ot-i"><span class="ot-c"><span class="ot-m"><img src="img/ot-itzel-fondo.webp?v=1" width="960" height="1200" alt="" loading="lazy" decoding="async"></span><img class="ot-p" src="img/ot-itzel-pj.webp?v=1" width="960" height="1200" alt="Itzel Calihua" loading="lazy" decoding="async"><i class="ot-l"></i></span></span><h3>Itzel Calihua</h3><p>Joven mexicana de Tijuana, vinculada a las apuestas clandestinas, las carreras ilegales y las redes criminales de la frontera. No es una combatiente: su valor está en sus contactos y su influencia. Sus conflictos personales y económicos con los Krüger la empujan a colaborar con Costa Sur.</p></li>
+        <li><span class="ot-i"><span class="ot-c"><span class="ot-m"><img src="img/ot-karma-fondo.webp?v=1" width="960" height="1200" alt="" loading="lazy" decoding="async"></span><img class="ot-p" src="img/ot-karma-pj.webp?v=1" width="960" height="1200" alt="Karma Poep Roken" loading="lazy" decoding="async"><i class="ot-l"></i></span></span><h3>Karma Poep Roken</h3><p>También conocida como Cokretta. Neerlandesa de 21 años, de Ámsterdam y con raíces jamaicanas, relajada y poco convencional. Se mueve entre falsificaciones, apuestas y negocios turbios. Es amiga de John Johnson desde que coincidieron en Adelaida, y su lealtad pesa más que el dinero.</p></li>
+        <li><span class="ot-i"><span class="ot-c"><span class="ot-m"><img src="img/ot-viktoria-fondo.webp?v=1" width="960" height="1200" alt="" loading="lazy" decoding="async"></span><img class="ot-p" src="img/ot-viktoria-pj.webp?v=1" width="960" height="1200" alt="Viktoria Sokolova" loading="lazy" decoding="async"><i class="ot-l"></i></span></span><h3>Viktoria Sokolova</h3><p>Joven bielorrusa de origen indonesio, desafiante y de temperamento explosivo. No tiene formación militar: aprendió a pelear en la calle. Domina el cuerpo a cuerpo y las armas blancas, y se fía más de su instinto que de cualquier plan. Por eso es tan difícil verla venir.</p></li>
       </ul>
     </div>
   </section>
@@ -1907,12 +1916,13 @@
   <script src="movimiento.js?v=2" defer></script>
   <script src="efectos.js?v=1" defer></script>
   <script src="meregildo.js?v=3" defer></script>
-  <script src="sala.js?v=8" defer></script>
-  <script src="playlist.js?v=2" defer></script>
+  <script src="sala.js?v=9" defer></script>
+  <script src="playlist.js?v=3" defer></script>
   <script src="juegos.js?v=6" defer></script>
   <script src="vigilia.js?v=1" defer></script>
   <script src="yen.js?v=2" defer></script>
   <script src="bomba.js?v=1" defer></script>
+  <script src="aliados.js?v=1" defer></script>
   <script>
     (function () {
       var b = document.getElementById('soundBtn');
