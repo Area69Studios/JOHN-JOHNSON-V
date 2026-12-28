@@ -397,6 +397,12 @@
       translate: calc(-50% + var(--px) * -16px) calc(-50.5% + var(--py) * -10px); opacity: .95; animation: fade 1.6s .2s ease backwards;
     }
     .hero .vm { transform: perspective(3.2em) rotateY(calc(var(--px) * 15deg)) rotateX(calc(var(--py) * -9deg)); } /* se inclina con el ratón */
+    /* V en vivo (v3d.js): el lienzo ocupa el sitio de las imágenes, que se quedan debajo por si no hay WebGL */
+    .vm.v3 img, .vm.v3 i { visibility: hidden; } .vm.v3 *, .vm.v3 *::before { animation: none !important; }
+    .hero .vm.v3 { transform: none; }
+    .v3-c { position: absolute; left: 50%; top: 50%; translate: -50.3% -49.9%; pointer-events: none; }
+    .lockup, .fin-title { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .v-mano { cursor: grab; } .v-coge, .v-coge * { cursor: grabbing !important; }
     /* al acabar la intro, la V no aparece: viene volando desde donde la dejó el vídeo */
     .fly .v, .fly .v-ring, .fly .v-heat { animation-name: none; }
     /* mismo efecto que la V del cierre, sin llamas: resplandor que late detrás y brasas que suben (se paran al deslizar) */
@@ -1059,6 +1065,32 @@
     .sino-in > :not(.gx-w), .prev-glass > :not(.gx-w) { position: relative; z-index: 1; }
     .fin-pin > .gx-w, .kr-pin > .gx-w { z-index: -1; }
     .sa-lc > .gx-w { z-index: 2; }
+    /* Meregildo escondido (meregildo.js) */
+    .mg { position: absolute; display: block; pointer-events: none; overflow: hidden; } .mg img { display: block; width: 100%; height: auto; max-width: none; } .mg.fuera { visibility: hidden; }
+    .mg-mano, .mg-mano * { cursor: pointer !important; }
+    .mg-v1, .mg-v2 { overflow: visible; width: 27%; top: 10%; filter: brightness(.62); } .mg-v1 { left: 82%; rotate: 13deg; } .mg-v2 { right: 82%; rotate: -13deg; } /* asoma por detrás de la V */
+    .v-move .mg { z-index: -1; } .sino-vw { position: relative; } .sino-vw .mg { z-index: 0; } .sino-vw .sino-v { z-index: 1; }
+    .mg-c1, .mg-c2 { width: 74px; height: 50px; bottom: 100%; filter: brightness(.66); } .mg-c1 { left: calc(50% * .56); } .mg-c2 { left: 78%; } /* detrás de una tarjeta de la saga */
+    .kr-cam .mg { left: 0; top: 0; filter: brightness(.34) contrast(1.15); will-change: transform; }
+    .mg-f1, .mg-f2 { filter: brightness(.6); } .fin-roll .mg-f1 { position: relative; width: 120px; margin: 26px auto 0; } .mg-f2 { width: 84px; left: calc(50% + 190px); bottom: 0; } .fin-roll > div { position: relative; }
+    @media (max-width: 900px) { .mg-c1, .mg-c2 { width: 58px; height: 38px; left: 70%; bottom: auto; top: -38px; } }
+    .mg-av { position: fixed; z-index: 60; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); translate: -50% 30px; opacity: 0; visibility: hidden; display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100vw - 32px); padding: 10px 20px 10px 10px; border-radius: 20px; background: linear-gradient(165deg, rgba(20,34,34, .97), rgba(6,11,12, .98)); box-shadow: inset 0 1px 0 rgba(220,250,244, .2), inset 0 0 0 1px rgba(127,216,200, .22), 0 24px 60px -18px #000; color: var(--cal); transition: translate .5s var(--ease), opacity .35s, visibility 0s .4s; }
+    .mg-av.on { translate: -50% 0; opacity: 1; visibility: visible; transition-delay: 0s; }
+    .mg-ca { width: 52px; height: 52px; border-radius: 13px; overflow: hidden; background: radial-gradient(#1d665b, #071514); flex: none; } .mg-ca img { display: block; width: 100%; margin-top: 5px; }
+    .mg-av b { display: block; font-family: var(--f-display); font-weight: 900; text-transform: uppercase; font-size: 1.12rem; letter-spacing: .02em; line-height: 1.15; } .mg-av small { display: block; font-size: .86rem; color: var(--cal-dim); line-height: 1.35; }
+    .mg-av em { font: 900 1.7rem/1 var(--f-display); color: var(--sol); margin-left: 6px; } .mg-av em i { font-style: normal; font-size: .62em; color: var(--cal-dim); }
+    .mg-li { font-size: .88rem; color: var(--cal-dim); display: flex; flex-wrap: wrap; gap: 4px 10px; } .mg-li b { color: var(--sol); font-weight: 600; } .mg-li button { font: inherit; color: var(--cal); background: rgba(77,201,182, .12); border: 1px solid rgba(127,216,200, .4); border-radius: 99px; padding: 8px 16px; cursor: pointer; }
+    .mg-sec { position: fixed; inset: 0; z-index: 80; display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; overflow: hidden auto; background: radial-gradient(70% 90% at 27% 46%, #0c332e, #06100f 62%, #040507); color: var(--cal); opacity: 0; transition: opacity .45s; } .mg-sec.on { opacity: 1; } .mg-ab { overflow: hidden; }
+    .mg-fi { position: relative; height: 100vh; height: 100svh; overflow: hidden; -webkit-mask: linear-gradient(#000 74%, transparent 96%); mask: linear-gradient(#000 74%, transparent 96%); } .mg-fi img { position: absolute; left: 50%; max-width: none; }
+    .mg-me { width: min(94svh, 62vw); top: 9%; translate: -50% 0; animation: mg-me 1.1s var(--ease) both; } .mg-an { width: min(96svh, 63vw); top: calc(9% + min(94svh, 62vw) * .35); translate: -50% -50%; animation: fade 1.6s .2s both; }
+    @keyframes mg-me { from { opacity: 0; transform: scale(1.12); } }
+    .mg-tx { padding: 40px clamp(24px, 6vw, 110px) 40px 0; max-width: 640px; } .mg-et { font-family: var(--f-data); font-size: .74rem; letter-spacing: .3em; text-transform: uppercase; color: var(--sol); margin-bottom: 18px; }
+    .mg-tx h2 { font: 900 clamp(2.6rem, 5.6vw, 5.2rem)/.92 var(--f-display); text-transform: uppercase; margin-bottom: 22px; } .mg-tx h2 em { font-style: normal; color: var(--sol); } .mg-tx p:not(.mg-et) { font-size: 1.06rem; line-height: 1.55; color: var(--cal-dim); max-width: 42ch; }
+    .mg-bo { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; } .mg-bo > * { font: 500 1rem var(--f-text); text-decoration: none; padding: 14px 24px; border-radius: 99px; border: 1px solid rgba(220,250,244, .3); background: rgba(12,24,24, .7); color: var(--cal); cursor: pointer; transition: transform .3s var(--ease); } .mg-bo > :hover { transform: translateY(-2px); } .mg-bo .mg-1 { background: linear-gradient(#bff2e8, #4dc9b6); color: #04110f; border-color: transparent; }
+    .mg-x { position: absolute; right: 22px; top: 22px; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(220,250,244, .28); background: rgba(6,12,12, .8); color: var(--cal); cursor: pointer; }
+    .mg-sec :focus-visible, .mg-li button:focus-visible { outline: 2px solid var(--sol); outline-offset: 3px; }
+    @media (max-width: 900px) and (orientation: portrait) { .mg-sec { grid-template-columns: 1fr; align-content: start; } .mg-fi { height: 54svh; } .mg-me { width: min(66svh, 116vw); top: 8%; } .mg-an { width: min(66svh, 112vw); top: calc(8% + min(66svh, 116vw) * .35); } .mg-tx { padding: 0 24px 36px; } .mg-bo > * { flex: 1 1 100%; text-align: center; } }
+    .fx-c { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; } .sinluz :is(.sel-info, .sel-head) { visibility: hidden; } /* golpes de efecto de La banda (efectos.js) */
 
     /* ---------- Intro: vídeo 3D (el platillo forma el A69 y la V); la V pasa volando a su sitio en la portada ---------- */
     .intro { position: fixed; inset: 0; z-index: 100; background: #010304; overflow: hidden; cursor: pointer; }
@@ -1725,7 +1757,7 @@
     })();
   </script>
   <script src="audio.js?v=19"></script>
-  <script src="sonidos.js?v=2" defer></script>
+  <script src="sonidos.js?v=3" defer></script>
   <script>
     // En móviles y tabletas, Los Krüger y La banda sueltan sus capas de imagen cuando están lejos: con todo a la vez el iPhone cerraba la página
     if (matchMedia('(pointer: coarse)').matches && 'IntersectionObserver' in window) (function () {
@@ -1734,9 +1766,12 @@
     })();
   </script>
   <script src="portada.js?v=4" defer></script>
-  <script src="glitch.js?v=3" defer></script>
-  <script src="personajes3d.js?v=11" defer></script>
+  <script src="v3d.js?v=1" defer></script>
+  <script src="glitch.js?v=4" defer></script>
+  <script src="personajes3d.js?v=12" defer></script>
   <script src="movimiento.js?v=2" defer></script>
+  <script src="efectos.js?v=1" defer></script>
+  <script src="meregildo.js?v=1" defer></script>
   <script>
     (function () {
       var b = document.getElementById('soundBtn');
@@ -1805,6 +1840,7 @@
           var o = off(l.d), g = n === 0 || n === 4 ? 1.55 : 1; l.e.style.width = W0 + 'px';
           l.e.style.transform = 'translate3d(' + (X + o[0] - (g - 1) * .5 * W).toFixed(1) + 'px,' + (Y + o[1] - (g - 1) * (n ? .8 : .45) * H).toFixed(1) + 'px,0) scale(' + (c[2] * g).toFixed(4) + ')';
         });
+        if (sec.mira) sec.mira(X, Y, W, H, off); // el escondite de Meregildo
         var q = K[i], o2 = off(L[q[3]].d), bs = q[2] * H, sel = k > .05 && k < 5 && (k - i > .26 || i === 0);
         box.style.width = bs * .82 + 'px'; box.style.height = bs + 'px'; box.style.transform = 'translate3d(' + (X + q[0] * W + o2[0] - bs * .41).toFixed(1) + 'px,' + (Y + q[1] * H + o2[1] - bs * .5).toFixed(1) + 'px,0)';
         sec.classList.toggle('on', r.top < vh * .35 && p < .95); sec.classList.toggle('off', p >= .95); sec.classList.toggle('t0', p < A * .62); sec.classList.toggle('scan', k > .05 && k < 5.05 && (m || i !== 2 || sel)); // la ficha cambia de lado entre la segunda y la tercera

@@ -65,7 +65,7 @@
     { id: 'sinopsis', host: $('.sino-in'), src: function (b) { sino = sino || load('img/sino-jj.webp?v=4'); return { im: sino, r: cover(sino, b, port() ? .22 : .26, .3) }; }, al: 1, amp: .9, ink: .6, dk: function () { return port() ? [.55, .15, 1, 1] : [.62, .16, 0, 1]; } },
     { id: 'previamente', host: $('.prev-glass'), src: function (b) { return { im: foto, r: cover(foto, b, .42, .5) }; }, al: .45, amp: .95, ink: .8, dk: [1, 1, 0, 0] },
     { id: 'personajes', host: $('.sa-lc'), src: function () { var im = $('.sa.on img'), p = pos(im); return { im: im, r: cover(im, im.getBoundingClientRect(), p[0], p[1]) }; }, al: 1, amp: .75, ink: .7, dk: [1, 1, 0, 0] },
-    { id: 'kruger', host: $('.kr-pin'), src: function () { var e = $('.kr-cam img:nth-child(4)'), r = e.getBoundingClientRect(); return { im: e, r: [r.left, r.top, r.width, r.height] }; }, al: .8, amp: .8, ink: .6, dk: [1, 1, 0, 0] },
+    { id: 'kruger', host: $('.kr-pin'), src: function () { var e = $('.kr-cam img:nth-of-type(4)'), r = e.getBoundingClientRect(); return { im: e, r: [r.left, r.top, r.width, r.height] }; }, al: .8, amp: .8, ink: .6, dk: [1, 1, 0, 0] },
     { id: 'final', host: $('.fin-pin'), src: function (b) { var e = $('.fin.end .fin-set'); if (e && e.naturalWidth) { var r = e.getBoundingClientRect(); return { im: e, r: [r.left, r.top, r.width, r.height] }; } return { im: foto, r: cover(foto, b, .42, .5) }; }, al: .48, amp: .95, ink: .8, dk: [1, 1, 0, 0] }
   ];
   S.forEach(function (s) { // hueco para el lienzo: recortado al panel y, si éste es más alto que la pantalla, siguiéndola

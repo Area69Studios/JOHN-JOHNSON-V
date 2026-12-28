@@ -106,28 +106,31 @@
     for (var g = 0; g < 12; g++) { var top = g % 2 ? .02 : g < 6 ? .037 : .04, d = (Y[g] - (g % 2 ? ry : rx)) * f[g < 6 ? 0 : 1][2]; OF[g] = top * Math.tanh(d / top); nerv = Math.max(nerv, Math.abs(VY[g])); }
     return OF;
   }
+  var mero = null; // modo Meregildo: todos los personajes son él
+  function piel(p) { return mero && mero.t ? mero : p; }
   function paint(p, ax, ay, lx) {
     if (!side) { fit(); if (!side) return false; }
-    var i = P.indexOf(p), w = vida && !quieto && p.id !== 'mere' ? performance.now() / 1000 : 0, k = [ax.toFixed(3), ay.toFixed(3), lx.toFixed(2), w].join(); if (k === p.k) return false; p.k = k; draw(p.t, Z[p.id], ax, ay, lx, side, i, w, w > 0, w ? fisica(p, ax, ay, performance.now()) : CERO);
+    var f = piel(p), i = P.indexOf(f), w = vida && !quieto && f.id !== 'mere' ? performance.now() / 1000 : 0, k = [ax.toFixed(3), ay.toFixed(3), lx.toFixed(2), w, f.id].join(); if (k === p.k) return false; p.k = k; draw(f.t, Z[f.id], ax, ay, lx, side, i, w, w > 0, w ? fisica(p, ax, ay, performance.now()) : CERO);
     if (!p.cv) { p.cv = document.createElement('canvas'); p.cv.width = p.cv.height = side; p.cv.style.objectPosition = p.im.style.objectPosition; p.e.appendChild(p.cv); p.im.style.visibility = 'hidden'; }
     var x = p.cv.getContext('2d'); x.clearRect(0, 0, side, side); x.drawImage(gc, 0, 0); return true;
   }
   function frame(now) {
     raf = 0; if (!near || dead || document.hidden) { prev = 0; return; }
-    var p = P[cur]; if (!p.t) return; if (!t0) t0 = now;
+    var p = P[cur]; if (!piel(p).t) return; if (!t0) t0 = now;
     var anda = now - t0 < 1500 || Math.abs(mx - sx) + Math.abs(my - sy) > .004 || now - movido < 200 || nerv > .02; // también mientras el pelo siga en marcha
     if (!anda && now - last < 30) { kick(); return; } last = now; // en reposo, 30 imágenes por segundo
     sx += (mx - sx) * .08; sy += (my - sy) * .08;
     var s = Math.min(1, (now - t0) / 1500), e = Math.pow(1 - s, 3), b = sec.getBoundingClientRect(), c = Math.max(-1, Math.min(1, (b.top + b.height / 2) / innerHeight - .5)); // al elegirlo llega girando
     var visto = b.top < innerHeight && b.bottom > 0;
-    var vivoya = vida && !quieto && p.id !== 'mere', bx = vivoya ? (Math.sin(now * .00055) * .6 + Math.sin(now * .00131 + 1) * .4) * .05 * s : 0, by = vivoya ? Math.sin(now * .00083 + 2) * .022 * s : 0; // en reposo mueve un poco la cabeza
+    var vivoya = vida && !quieto && piel(p).id !== 'mere', bx = vivoya ? (Math.sin(now * .00055) * .6 + Math.sin(now * .00131 + 1) * .4) * .05 * s : 0, by = vivoya ? Math.sin(now * .00083 + 2) * .022 * s : 0; // en reposo mueve un poco la cabeza
     var did = paint(p, Math.max(-.26, Math.min(.26, bx - .25 * e + c * .20 + sx * (movil ? .17 : .20))), sy * .08 + by, .55 * e - c * .35 + sx * .45);
     // si el equipo va justo, primero baja la resolución, luego deja de respirar; si aun así no llega, se quedan los renders fijos
     if (did && prev && now - prev < 500) { slow = now - prev > 55 ? slow + (now - prev > 120 ? 3 : 1) : Math.max(0, slow - 1); if (slow > 16) { if (quieto) { stop(); return; } if (low < 1) quieto = true; else { low = .6; fit(); } slow = 0; did = false; } } prev = did ? now : 0;
-    if (s < 1 || Math.abs(mx - sx) + Math.abs(my - sy) > .004 || (vida && !quieto && visto && p.id !== 'mere')) kick();
+    if (s < 1 || Math.abs(mx - sx) + Math.abs(my - sy) > .004 || (vida && !quieto && visto && piel(p).id !== 'mere')) kick();
   }
   function kick() { if (!raf && near && !dead) raf = requestAnimationFrame(frame); }
-  window.JJ3D.pick = function (i) { cur = i; t0 = 0; quieto = false; slow = 0; calma(); if (movil) { P.forEach(function (p, j) { if (j !== i) suelta(p); }); if (started) cerca(); } if (!dead && P[i].t) paint(P[i], -.25, sy * .08, .55); kick(); }; // el primer cuadro se pinta en el mismo clic: el cambio es instantáneo
+  window.JJ3D.pick = function (i) { cur = i; t0 = 0; quieto = false; slow = 0; calma(); if (movil) { P.forEach(function (p, j) { if (j !== i) suelta(p); }); if (started) cerca(); } if (!dead && piel(P[i]).t) paint(P[i], -.25, sy * .08, .55); kick(); }; // el primer cuadro se pinta en el mismo clic: el cambio es instantáneo
+  window.JJ3D.todos = function (on) { mero = on ? P.filter(function (p) { return p.id === 'mere'; })[0] : null; if (movil && started) cerca(); P[cur].k = ''; t0 = 0; kick(); };
   var started = false, pidiendo = false;
   function carga(p, fin) { // las capas de un personaje, una detrás de otra; no se enseña hasta tenerlas todas
     var m = movil ? 'm-' : '-', q = p.id === 'mere' ? ['c3' + m + 'mere.webp?v=' + (movil ? 1 : 2)] : ['c3b' + m + p.id + '.webp?v=1', 'c3h' + m + p.id + '.webp?v=1'], ts = [];
@@ -148,7 +151,7 @@
   }
   function cerca() { // móvil: el elegido y sus vecinos, de uno en uno; los demás se sueltan, y todos cuando la sección queda lejos
     if (!near) { if (!pidiendo) P.forEach(function (p) { suelta(p); tira(p); }); return; }
-    var n = P.length, q = [cur, (cur + 1) % n, (cur + n - 1) % n].map(function (i) { return P[i]; });
+    var n = P.length, q = [cur, (cur + 1) % n, (cur + n - 1) % n].map(function (i) { return P[i]; }); if (mero) q = [mero];
     q.forEach(function (p) { if (p.im.decode) p.im.decode().catch(function () {}); });
     if (dead || pidiendo) return; P.forEach(function (p) { if (q.indexOf(p) < 0) tira(p); });
     var p = q.filter(function (p) { return !p.t && !p.mal; })[0]; if (!p) return;
