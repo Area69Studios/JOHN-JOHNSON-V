@@ -16,5 +16,6 @@
   window.JJCarga.espera = espera;
   [].forEach.call(document.querySelectorAll('.pv-shot'), function (a) { espera(a, [a.querySelector('img')], '54px'); }); // capturas de la saga
   [].forEach.call(document.querySelectorAll('#personajes .sa'), function (a) { espera(a, a.querySelectorAll('img'), '84px'); }); // La banda
+  [].forEach.call(document.querySelectorAll('.ot-i'), function (a) { espera(a, a.querySelectorAll('img'), '64px'); }); // Los otros
   espera(document.querySelector('.kr-pin'), document.querySelectorAll('.kr-cam img:not(.mg img)'), '84px'); // Los Krüger
 })();
