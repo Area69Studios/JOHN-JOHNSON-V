@@ -38,7 +38,7 @@
     'float gl=ca>1.5?0.:M(p,1.);if(gl>.01){float jj=step(n0,.5),e=(p.x-.5-.03*jj)+(p.y-.38)*.55-lx*.30-a.x*.45-mix(.13*sin(w*.6),.17*sin(w*.85),jj)*al0;q+=gl*(1.+1.1*jj)*(S(.055,.015,abs(e))*.34+S(.014,.004,abs(e-.085))*.26+S(.42,.33,p.y)*.03)*vec3(.42,1.,.90);}' + // reflejo que cruza los cristales
     'q+=(env(r,.42)*(1.-dk)+env(r,.12)*dk)*(.022+.02*dk+.5*fr)*pow(ao,1.2);q=max(q-.010,0.)*1.12;q=q*(1.+q*.10)/(1.+q*.62)*(1.06-.55*pow(v.y,2.2));' +
     'gl_FragColor=vec4(pow(clamp(q,0.,1.),vec3(1./2.2))*al,al);}';
-  var Z = { jj: .184, tomas: .326, emilio: .288, shima: .26, kaia: .322, mere: .313, yen: .253 };
+  var Z = { jj: .184, tomas: .297, emilio: .288, shima: .26, kaia: .322, mere: .313, yen: .253 };
   var gc = document.createElement('canvas'), gl = null, U = {}, side = 0;
   function sh(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(x)); return x; }
   function init() {
@@ -135,7 +135,7 @@
   var pausado = false; window.JJ3D.pausa = function (on) { pausado = on; prev = 0; if (!on) { P[cur].k = ''; calma(); kick(); } }; // mientras la sala oscura tapa la página
   var started = false, pidiendo = false;
   function carga(p, fin) { // las capas de un personaje, una detrás de otra; no se enseña hasta tenerlas todas
-    var m = movil ? 'm-' : '-', q = p.id === 'mere' ? ['c3' + m + 'mere.webp?v=' + (movil ? 1 : 2)] : ['c3b' + m + p.id + '.webp?v=1', 'c3h' + m + p.id + '.webp?v=1'], ts = [];
+    var m = movil ? 'm-' : '-', q = p.id === 'mere' ? ['c3' + m + 'mere.webp?v=' + (movil ? 1 : 2)] : ['c3b' + m + p.id + '.webp?v=' + (p.id === 'tomas' ? 2 : 1), 'c3h' + m + p.id + '.webp?v=' + (p.id === 'tomas' ? 2 : 1)], ts = [];
     function mal() { p.mal = true; ts.forEach(function (t) { gl.deleteTexture(t); }); fin(); }
     function pon(im) {
       try { ts.push(tex(im)); } catch (x) { dead = true; } if (dead) { fin(); return; }
@@ -169,7 +169,7 @@
       marca(); document.addEventListener('visibilitychange', marca); addEventListener('pagehide', function () { sessionStorage.removeItem('jj3d'); });
     } catch (x) {}
     if (!init()) { dead = true; return; } fit(); addEventListener('resize', function () { fit(); kick(); });
-    var mv = new Image(); mv.onload = function () { vivo(mv); vida = true; kick(); }; mv.src = 'img/c3-vivo.webp?v=6';
+    var mv = new Image(); mv.onload = function () { vivo(mv); vida = true; kick(); }; mv.src = 'img/c3-vivo.webp?v=7';
     if (movil) { cerca(); return; }
     var cola = P.slice(cur).concat(P.slice(0, cur)); (function sig() { var p = cola.shift(); if (p && !dead) carga(p, sig); })(); // uno detrás de otro, empezando por el que se ve
   }, { rootMargin: '80% 0px' }).observe(sec);

@@ -44,6 +44,16 @@
     secreto: function (c, d, t) { nota(c, d, t, 73.4, 73.4, 3.2, .5, .02, 420); [146.8, 220, 293.7, 349.2, 440].forEach(function (f, i) { nota(c, d, t + .25 + i * .17, f, f, 2.4, .16, .02, 1300); }); aire(c, d, t, 200, 1100, 1.4, .10, .9); },
     sala: function (c, d, t) { aire(c, d, t, 1100, 90, 1.5, .26, .12); nota(c, d, t + .05, 92, 41, 1.7, .5, .05, 380); }, // se apaga todo
     foco: function (c, d, t) { nota(c, d, t, 240, 90, .07, .34, .002, 1300); aire(c, d, t, 1700, 500, .04, .26); nota(c, d, t + .16, 200, 90, .05, .16, .002, 1100); nota(c, d, t + .33, 98, 98, 1.3, .15, .05, 420); }, // la linterna se enciende
+    // el susto de Meregildo (sala.js)
+    falla: function (c, d, t) { nota(c, d, t, 110, 58, .16, .26, .003, 800); aire(c, d, t, 1500, 300, .06, .20); aire(c, d, t + .10, 1100, 300, .04, .12); },
+    cerca: function (c, d, t) { nota(c, d, t, 61, 40, 1.4, .6, .006, 360); nota(c, d, t, 65, 43, 1.4, .4, .006, 360); [0, .09, .16, .29].forEach(function (x, i) { aire(c, d, t + .22 + x, 1300 - i * 160, 420, .035, .20); nota(c, d, t + .22 + x, 300 - i * 30, 170, .05, .12, .002, 1100); }); },
+    susto: function (c, d, t) { // golpe grave y un grito de cuerdas desafinadas que se rompe
+      var g = c.createGain(), lp = c.createBiquadFilter(), sh = c.createWaveShaper(), k = new Float32Array(257), i; for (i = 0; i < 257; i++) k[i] = Math.tanh((i / 128 - 1) * 2.6); sh.curve = k; lp.type = 'lowpass'; lp.Q.value = 1.2;
+      lp.frequency.setValueAtTime(900, t); lp.frequency.exponentialRampToValueAtTime(3000, t + .09); lp.frequency.setValueAtTime(3000, t + .62); lp.frequency.exponentialRampToValueAtTime(300, t + 1.05);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.62, t + .025); g.gain.setValueAtTime(.62, t + .70); g.gain.exponentialRampToValueAtTime(.0001, t + 1.15);
+      [196, 207.6, 293.7, 311.1, 440, 466.2, 659].forEach(function (f, i) { var o = c.createOscillator(), v = c.createGain(), l = c.createOscillator(), m = c.createGain(); o.type = 'sawtooth'; v.gain.value = .13; o.frequency.setValueAtTime(f * .55, t); o.frequency.exponentialRampToValueAtTime(f, t + .08); o.frequency.exponentialRampToValueAtTime(f * (i % 2 ? 1.12 : .9), t + 1.1); l.frequency.value = 17 + i * 3.1; m.gain.value = f * .035; l.connect(m); m.connect(o.frequency); o.connect(v); v.connect(sh); o.start(t); l.start(t); o.stop(t + 1.2); l.stop(t + 1.2); });
+      sh.connect(lp); lp.connect(g); g.connect(d); nota(c, d, t, 95, 30, 1.6, .85, .003, 420); aire(c, d, t, 3000, 350, .8, .6, .004); aire(c, d, t + .7, 400, 90, 1.5, .3, .1);
+    },
     metal: function (c, d, t) { nota(c, d, t, 220, 218, .9, .16, .004, 1500); nota(c, d, t + .01, 329.6, 328, .7, .08, .006, 1700); aire(c, d, t, 1300, 300, .06, .05); }, // tocar la V
     personaje: function (c, d, t, i) { var f = ESCALA[(i || 0) % ESCALA.length]; nota(c, d, t, 130, 62, .26, .34, .003, 700); nota(c, d, t + .01, f, f, .55, .17, .012, 1500); nota(c, d, t + .03, f * 1.5, f * 1.5, .5, .055, .02, 1300); }
   };

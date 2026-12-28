@@ -259,6 +259,8 @@
     } else if (dron) { var e = dron; dron = null; clearInterval(e.tm); e.g.gain.cancelScheduledValues(t); e.g.gain.setValueAtTime(e.g.gain.value, t); e.g.gain.linearRampToValueAtTime(0, t + 1.1); setTimeout(e.fin, 1300); }
   }
 
+  function calla(on) { if (!dron || !ctx) return; var t = ctx.currentTime, p = dron.g.gain; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(on ? 0 : .2, t + (on ? 1.4 : 2.5)); } // silencio total antes del susto de Meregildo
+
   function play() {
     if (!ctx) build();
     if (ctx.state === 'suspended') ctx.resume();
@@ -338,6 +340,7 @@
     start: function () { if (!playing) play(); return audible(); },
     isPlaying: function () { return playing; },
     isAudible: audible,
+    calla: calla,
     sala: sala, // entra o sale el silencio taponado de la sala oscura (si la música está quitada, no suena nada)
     renderSala: function (seg) { var o = new OfflineAudioContext(2, 44100 * seg, 44100), cp = o.createDynamicsCompressor(); cp.threshold.value = -16; cp.knee.value = 8; cp.ratio.value = 3; cp.connect(o.destination); var d = creaDron(o, cp); d.g.gain.setValueAtTime(0, 0); d.g.gain.linearRampToValueAtTime(.2, 2.6); for (var w = 6; w < seg; w += 13) d.golpe(w); return o.startRendering(); },
     onState: function (fn) { if (ctx) ctx.addEventListener('statechange', fn); },
