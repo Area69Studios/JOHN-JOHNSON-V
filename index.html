@@ -1174,6 +1174,11 @@
     @media (max-height: 480px) { .du .jg-tx h2 { font-size: 2rem; } .du .jg-tx p { margin-top: 8px; font-size: .95rem; } .du-ms { font-size: 3.6rem !important; } .du .mg-bo { margin-top: 14px; } .du.fi .jg-p { zoom: .74; } }
     @media (min-width: 901px) { .du .jg-es { transition: transform .7s var(--ease); } .du:not(.juega, .cae, .muerto) .jg-es { transform: translateX(17vw); } }
     @media (prefers-reduced-motion: reduce) { .du.cae .jg-pj { filter: brightness(.16) !important; } .du .jg-es, .du .jg-pj { animation: none !important; } }
+    /* récords del duelo */
+    .du.rec .jg-pj { filter: brightness(.34); } .du.rec .jg-tx { bottom: auto; top: 50%; translate: 0 -50%; width: min(40vw, 480px); max-height: 100svh; overflow-y: auto; padding: 20px 4px; } .du.rec h2 { font-size: clamp(2.2rem, min(4vw, 7.4svh), 3.8rem); }
+    .du-li { position: relative; min-height: min(392px, 46svh); margin-top: 18px; } .du-li ol { list-style: none; margin: 0; padding: 0; } .du-li li { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: min(38px, 4.5svh); padding: 0 12px; border-radius: 10px; font-variant-numeric: tabular-nums; } .du-li li span { color: var(--cal-dim); } .du-li li b { font-weight: 500; color: #eafaf6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .du-li li i { font-style: normal; color: var(--sol); } .du-li li:first-child :is(span, b, i) { font: 900 1.55rem/1.3 var(--f-display); text-transform: uppercase; } .du-li li.yo { background: rgba(77,201,182, .18); } .du-li li.lejos { margin-top: 8px; }
+    .du-yo { margin-top: 14px; min-height: 3.2em; } .du .du-yo p { margin-top: 0; } .du-yo b { font-weight: 500; color: var(--sol); } .du-yo form > div { display: flex; gap: 10px; margin: 10px 0 8px; } .du-yo input { flex: 1; min-width: 0; height: 46px; padding: 0 16px; border-radius: 99px; border: 1px solid rgba(127,216,200, .45); background: rgba(4,17,15, .7); color: #eafaf6; font: 400 1rem var(--f-text); user-select: text; -webkit-user-select: text; } .du-yo input::placeholder { color: var(--cal-dim); } .du-yo form button, .du-rt { height: 46px; padding: 0 20px; border-radius: 99px; border: 1px solid rgba(127,216,200, .45); background: rgba(77,201,182, .16); color: #eafaf6; font: 500 .96rem var(--f-text); cursor: pointer; } .du-rt { margin-top: 14px; } .du-ca { padding: 6px 2px; border: 0; background: none; color: #bff2e8; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .du.rec .mg-bo { margin-top: 12px; }
+    @media (max-width: 900px) { .du.rec .jg-tx { left: 0; right: 0; width: min(100%, 520px); margin-inline: auto; padding: 64px 22px 20px; } .du.rec .jg-pj { filter: brightness(.12); } .du.rec .jg-an { opacity: .12; } }
     /* la guardia de Tomás (vigilia.js): guarda (jugando), cine (te han visto), fn (resultado) */
     .vg .jg-tx { left: clamp(24px, 6vw, 120px); top: 50%; translate: 0 -50%; width: min(42vw, 560px); } .vg .jg-an, .vg .jg-pj { transition: opacity .5s; } .vg:is(.guarda, .cine) :is(.jg-es, .jg-tx) { visibility: hidden; } .vg:is(.guarda, .cine) { background: #020505; }
     @media (min-width: 901px) { .vg .jg-es { transform: translateX(20vw); } } .vg-m { position: absolute; inset: 0; display: none; grid-template-rows: auto auto auto; align-content: center; justify-items: center; gap: 14px; padding: 16px; } .vg.guarda .vg-m { display: grid; }
@@ -1898,7 +1903,7 @@
   <script src="efectos.js?v=1" defer></script>
   <script src="meregildo.js?v=3" defer></script>
   <script src="sala.js?v=7" defer></script>
-  <script src="juegos.js?v=3" defer></script>
+  <script src="juegos.js?v=4" defer></script>
   <script src="vigilia.js?v=1" defer></script>
   <script src="yen.js?v=2" defer></script>
   <script>
