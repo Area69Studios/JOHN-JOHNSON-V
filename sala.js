@@ -111,18 +111,29 @@
     zt = Math.max(1, Math.min(movil ? 3.6 : 4.2, zt)); var s = (zt - 1); oxt = Math.max(-B[2] * s * .5, Math.min(B[2] * s * .5, oxt)); oyt = Math.max(-B[2] * s * .62, Math.min(B[2] * s * .5, oyt));
   }
   function caja() { var cx = W / 2, cy = HH / 2, l = B[2] * zo; return [cx + (B[0] - cx) * zo + ox, cy + (B[1] - cy) * zo + oy, l]; }
-  /* Susto de Meregildo. Si te quedas mirándolo (20–26 s), la luz falla; al volver está más cerca; se va otra vez y ya no está; y entonces salta.
-     Nunca se le ve moverse: todo pasa a oscuras. Un solo golpe de luz, sin parpadeos rápidos. Después vuelve a su sitio como si nada. */
-  var mira = 0, toca = 20 + Math.random() * 6, S0 = -1, hecho = 0, SO = [[.12, 'falla'], [.62, 'falla'], [1.5, 'cerca'], [3, 'falla'], [5.6, 'falla'], [6.35, 'susto'], [8.7, 'foco']];
-  function olvida() { mira = 0; if (S0 >= 0) { S0 = -1; if (cv) cv.style.transform = ''; if (window.JJMusic && JJMusic.calla) JJMusic.calla(false); if (D) D.classList.remove('sus'); } }
+  /* Susto de Meregildo. Si te quedas mirándolo, late un corazón y la luz se va apagando ; a los 12–15 s falla, y cada vez que vuelve está más cerca;
+     luego no está, se le oye a un lado y a otro, y salta sin avisar tras una espera que nunca es igual. Las veces siguientes va más directo.
+     Nunca se le ve moverse hasta el salto. Dos golpes de luz como mucho, sin parpadeos rápidos. Al acabar está en su sitio, mirándote un momento. */
+  var mira = 0, toca = 12 + Math.random() * 3, S0 = -1, hecho = 0, SO = [], Te = 0, veces = 0, late = 0;
+  function olvida() { mira = 0; late = 0; if (cv) cv.style.transform = ''; if (S0 >= 0) { S0 = -1; if (window.JJMusic && JJMusic.calla) JJMusic.calla(false); if (D) D.classList.remove('sus', 'atras'); } }
   function susto(dt) { // devuelve cómo va la escena, o null si no toca
-    if (IDS[cur] !== 'mere') { mira = 0; return null; } if (S0 < 0) { mira += dt; if (mira < toca) return null; S0 = 0; hecho = 0; D.classList.add('sus'); } else S0 += dt;
-    var s = S0; while (hecho < SO.length && s >= SO[hecho][0]) { var n = SO[hecho++][1]; suena(n); if (n === 'cerca' && window.JJMusic && JJMusic.calla) JJMusic.calla(true); if (n === 'susto' && !calmo && navigator.vibrate) navigator.vibrate([90, 40, 420]); }
-    if (s > 9.4) { olvida(); toca = 50 + Math.random() * 30; return null; }
-    if (s < .9) return { luz: s > .12 && s < .26 ? .35 : s > .62 && s < .78 ? .2 : 1 };
-    if (s < 1.5 || (s >= 3 && s < 3.7) || (s >= 5.6 && s < 6.35) || (s >= 7.25 && s < 8.7)) return { luz: 0, no: true };
-    if (s < 3) return { luz: .8, cerca: true }; if (s < 5.6) return { luz: 1, no: true }; if (s < 7.25) return calmo ? { luz: .8, cerca: true } : { luz: 1.15, cara: s - 6.35 };
-    return { luz: s < 8.8 ? .3 : s < 8.95 ? .9 : s < 9.1 ? .2 : 1 };
+    if (IDS[cur] !== 'mere') { mira = 0; return null; }
+    if (S0 < 0) {
+      mira += dt; var k = Math.max(0, 1 - (toca - mira) / 6.5); if (!k) { late = mira + .2; return null; }
+      if (mira > late) { late = mira + 1.25 - .55 * k; suena('latido', k); } if (mira < toca) return { luz: 1 - .5 * k };
+      S0 = veces ? 4.5 : 0; hecho = 0; Te = 8.4 + Math.random() * 2.4; D.classList.add('sus'); if (window.JJMusic && JJMusic.calla) JJMusic.calla(true);
+      SO = [[.12, 'falla'], [.62, 'falla'], [1.5, 'cerca'], [2.9, 'falla'], [3.3, 'cerca'], [4.5, 'falla'], [5.7, 'huesos', -1], [6.8, 'huesos', 1], [Te - 1.5, 'aliento'], [Te, 'susto'], [Te + 2, 'latido', .5], [Te + 2.9, 'latido', .25], [Te + 3.7, 'foco']].filter(function (e) { return e[0] >= S0; });
+    } else S0 += dt;
+    var s = S0, r = s - Te; while (hecho < SO.length && s >= SO[hecho][0]) { var n = SO[hecho++]; suena(n[1], n[2]); if (n[1] === 'susto' && !calmo && navigator.vibrate) navigator.vibrate([160, 60, 700]); }
+    if (s > 6.4 && r < 0) D.classList.add('atras'); else D.classList.remove('atras');
+    if (r > 6) { olvida(); veces++; toca = 40 + Math.random() * 35; return null; }
+    if (s < .9) return { luz: .5 * (s > .12 && s < .26 ? .35 : s > .62 && s < .78 ? .2 : 1) };
+    if (s < 1.5 || (s >= 2.9 && s < 3.3) || (s >= 4.5 && s < 5.3)) return { luz: 0, no: true };
+    if (s < 2.9) return { luz: .7, cerca: 1.4 }; if (s < 4.5) return { luz: .62, cerca: 2.7 + (s - 3.3) * .16, ojos: .3 };
+    if (r < 0) return { luz: .75, no: true };
+    if (r < 1.5) return calmo ? { luz: .7, cerca: 2.9, ojos: 1 } : r >= .52 && r < .60 ? { luz: 0, no: true } : { luz: 1.15, cara: r };
+    if (r < 3.7) return { luz: 0, no: true };
+    return { luz: r < 3.8 ? .3 : r < 3.95 ? .9 : r < 4.1 ? .2 : 1, ojos: Math.max(0, Math.min(1, (5.8 - r) / .5)) };
   }
   function paso(now) {
     raf = 0; if (!D || document.hidden) { prev = 0; return; } var dt = prev ? Math.min(.05, (now - prev) / 1000) : .016;
@@ -135,10 +146,13 @@
       if (!girando) { vg += (-gx * 60 - vg * 7) * dt; gx += vg * dt; } // al soltarlo vuelve a su sitio, y el pelo detrás
       ax = Math.max(-.21, Math.min(.21, (viva ? (Math.sin(now * .00055) * .6 + Math.sin(now * .00131 + 1) * .4) * .05 * q : 0) - .25 * Math.pow(1 - q, 3) + mx * (movil ? .13 : .15) + gx)); ay = my * .08 + (viva ? Math.sin(now * .00083 + 2) * .022 * q : 0);
       var X = susto(dt), lpx = lx, lpy = ly, su = [0, 0, 0], v = 1, lz = .58, gi = ''; if (X) { v = X.luz; if (X.no) su[2] = 1;
-        if (X.cerca) { var l = B[2] * 1.75; f = [W / 2 - .52 * l, HH * .5 - .30 * l, l]; su[1] = .35; ax = ay = 0; lpx = .40; lpy = .50; }
-        if (X.cara >= 0) { // se abalanza en una décima, tiembla y sigue acercándose
-          var g = Math.min(1, X.cara / .11), am = 1 - Math.pow(1 - g, 3), T = Math.exp(-X.cara * 2.2) * Math.min(W, HH) * .022, l1 = HH * (W > HH ? 1.95 : 2.2) * (.42 + .58 * am + .16 * X.cara); su = [.044 * Math.min(1, X.cara / .09), 1, 0];
-          f = [W / 2 - .515 * l1 + Math.sin(X.cara * 71) * T, HH * .5 - .318 * l1 + Math.cos(X.cara * 83) * T, l1]; ax = Math.sin(X.cara * 23) * .05; ay = -.06; lpx = .47; lpy = .56; lz = .30; gi = 'rotate(' + (-9 + 5 * am).toFixed(2) + 'deg) scale(1.16)';
+        if (X.ojos) su[1] = X.ojos;
+        if (X.cerca) { var l = B[2] * (W > HH ? X.cerca : 1 + (X.cerca - 1) * .8); f = [W / 2 - .515 * l, HH * .5 - .30 * l, l]; ax = ay = 0; lpx = .40; lpy = .50; if (X.cerca > 2) { lz = .36; gi = 'rotate(-6deg) scale(1.14)'; } }
+        if (X.cara >= 0) { // primero sube desde abajo de golpe; tras un corte a negro ya está encima, con la boca abierta, y se te traga
+          var c = X.cara, dos = c >= .6, q1 = dos ? c - .6 : c, g = Math.min(1, q1 / .09), am = 1 - Math.pow(1 - g, 3), T = Math.min(W, HH) * (dos ? .030 : .022) * Math.exp(-q1 * 1.4), come = dos ? Math.pow(Math.max(0, (q1 - .36) / .54), 2) : 0;
+          var l1 = HH * (W > HH ? 1 : 1.12) * (dos ? 2.75 * (.8 + .2 * am + .12 * q1) * Math.exp(come * 1.7) : 1.95 * (.5 + .5 * am + .2 * q1)), fy = dos ? .33 + .12 * Math.min(1, come * 2.2) : .318;
+          su = [dos ? .050 + .045 * am : .020 + .026 * am, 1, 0]; f = [W / 2 - .508 * l1 + Math.sin(c * 97) * T, HH * .5 - fy * l1 + Math.cos(c * 113) * T + (dos ? 0 : HH * .75 * (1 - am)), l1];
+          ax = Math.sin(c * 41) * .07; ay = -.06; lpx = .47; lpy = .58; lz = .26; v *= 1 - Math.min(1, come * 1.05); gi = 'rotate(' + (dos ? 7 - 4 * am + Math.sin(c * 61) * 1.6 : -12 + 7 * am + Math.sin(c * 53)).toFixed(2) + 'deg) scale(1.2,' + (dos ? 1.36 : 1.24) + ')';
         } }
       if (cv.style.transform !== gi) cv.style.transform = gi;
       var fis = viva && window.JJ3D && JJ3D.fisica ? JJ3D.fisica(id, ax, ay, now, mx, my) : CERO, e = (now - t0) / 1600;
@@ -174,7 +188,7 @@
   function entra(i) {
     if (D) return; antes = tabs[i]; elige(i);
     var X = function (d) { return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2"/></svg>'; };
-    D = crea('div', 'sl', '<div class="sl-ro"></div><button type="button" class="sl-x" aria-label="Salir de la sala">' + X('M6 6l12 12M18 6L6 18') + '</button><div class="sl-ba"><button type="button" data-n="-1" aria-label="Personaje anterior">' + X('M15 5l-7 7 7 7') + '</button><button type="button" data-z="-1" aria-label="Alejar">' + X('M5 12h14') + '</button><button type="button" data-z="1" aria-label="Acercar">' + X('M5 12h14M12 5v14') + '</button><button type="button" data-n="1" aria-label="Personaje siguiente">' + X('M9 5l7 7-7 7') + '</button></div><p class="sl-ay">' + (movil ? 'Desliza para iluminar y girarlo · Pellizca para acercar' : 'Mueve el ratón para iluminar · Rueda para acercar · Arrastra para girarlo') + '</p>');
+    D = crea('div', 'sl', '<div class="sl-ro"></div><button type="button" class="sl-x" aria-label="Salir de la sala">' + X('M6 6l12 12M18 6L6 18') + '</button><div class="sl-ba"><button type="button" data-n="-1" aria-label="Personaje anterior">' + X('M15 5l-7 7 7 7') + '</button><button type="button" data-z="-1" aria-label="Alejar">' + X('M5 12h14') + '</button><button type="button" data-z="1" aria-label="Acercar">' + X('M5 12h14M12 5v14') + '</button><button type="button" data-n="1" aria-label="Personaje siguiente">' + X('M9 5l7 7-7 7') + '</button></div><p class="sl-su" aria-hidden="true">Detrás<br>de ti</p><p class="sl-ay">' + (movil ? 'Desliza para iluminar y girarlo · Pellizca para acercar' : 'Mueve el ratón para iluminar · Rueda para acercar · Arrastra para girarlo') + '</p>');
     D.setAttribute('role', 'dialog'); D.setAttribute('aria-modal', 'true'); cv = crea('canvas', 'sl-c'); D.insertBefore(cv, D.firstChild); document.body.appendChild(D); root.classList.add('sl-ab'); tx = null; cur = i; esc = 1; lento = 0; prev = 0; rotulo(i); void D.offsetWidth; D.classList.add('on'); if (window.JJ3D && JJ3D.pausa) JJ3D.pausa(true);
     if (window.JJMusic && JJMusic.sala) JJMusic.sala(true); suena('sala'); mide(); var c = P[IDS[i]]; lx = lxt = c.x - .3; ly = lyt = c.y - .15; tocada = 0;
     var bien = init(); D.querySelector('.sl-x').focus({ preventScroll: true }); if (bien && window.createImageBitmap && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= (movil ? 3000 : 6000)) { cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (D) { tx = null; fijo(cur); } }); setTimeout(function () { if (D) carga(i); }, calmo ? 0 : 500); raf = requestAnimationFrame(paso); } else fijo(i);
