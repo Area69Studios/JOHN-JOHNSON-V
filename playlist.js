@@ -3,8 +3,8 @@
 (function () {
   var LISTA = 'PLdofRgeecOGQ', FONDO = 13, ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var b = document.querySelector('.lista-b'), p = document.getElementById('listaP'), x = document.querySelector('.lista-x'), ol = p && p.querySelector('.lista-c'), mb = document.getElementById('soundBtn'); if (!b || !p) return;
-  var Y = null, listo = false, estado = -1, base = 100, sala = false, tm = 0, antes = false, pausada = false, ids = [], fallos = 0, quiere = false;
-  function suena() { return listo && (estado === 1 || estado === 3); }
+  var Y = null, listo = false, estado = -1, base = 100, sala = false, tm = 0, antes = false, pausada = false, ids = [], fallos = 0, quiere = false, cortada = false;
+  function suena() { return listo && !cortada && (estado === 1 || estado === 3); }
   function web(on) { if (window.JJMusic && JJMusic.isPlaying() !== on) JJMusic.toggle(); }
   function boton() { // mientras hay playlist, el botón «Música» de la barra es suyo
     if (!mb) return; var on = suena() || (!pausada && window.JJMusic && JJMusic.isPlaying()); mb.setAttribute('aria-pressed', on ? 'true' : 'false'); mb.setAttribute('aria-label', on ? 'Silenciar música' : 'Activar música'); mb.classList.remove('waiting'); b.classList.toggle('suena', suena());
@@ -18,9 +18,13 @@
   function guarda(v) { try { if (v) localStorage.setItem('jjvol', v); else localStorage.removeItem('jjvol'); } catch (e) {} }
   addEventListener('jjsala', function (e) {
     if (e.detail && !sala) { sala = true; if (suena()) { base = Y.getVolume(); guarda(base); volumen(Math.min(base, FONDO), 1100); } else base = 0; }
-    else if (!e.detail && sala) { sala = false; if (base) { volumen(base, 1500); setTimeout(guarda, 1700); } }
+    else if (!e.detail && sala) { sala = false; if (base && !cortada) { volumen(base, 1500); setTimeout(guarda, 1700); } }
   });
-  addEventListener('jjcalla', function (e) { if (sala && base && suena()) volumen(e.detail ? 0 : Math.min(base, FONDO), e.detail ? 1400 : 2500); }); // silencio antes del susto de Meregildo
+  // el susto de Meregildo corta la canción de golpe cuando falla la luz, y al acabar sigue por donde iba, subiendo poco a poco
+  addEventListener('jjcalla', function (e) {
+    if (e.detail) { if (!suena()) return; cortada = true; clearInterval(tm); if (!sala || !base) base = Y.getVolume(); Y.setVolume(0); Y.pauseVideo(); }
+    else if (cortada) { cortada = false; Y.playVideo(); if (sala) volumen(Math.min(base, FONDO), 2500); else { volumen(base, 1500); setTimeout(guarda, 1700); } }
+  });
 
   function limpia(t) { return t.replace(/\s*[\[(](official|from|visions|lyric|audio|video|hd|4k)[^\])]*[\])]/gi, '').trim(); }
   function canciones() {
@@ -37,7 +41,7 @@
     function crea() {
       Y = new YT.Player(d, { width: '100%', height: '100%', playerVars: { listType: 'playlist', list: LISTA, playsinline: 1, rel: 0, color: 'white', origin: location.origin }, events: {
         onReady: function () { listo = true; quita(); var v = 0; try { v = +localStorage.getItem('jjvol'); } catch (e) {} if (v) { Y.setVolume(v); guarda(); } Y.getIframe().title = 'Playlist de John Johnson 5 en YouTube'; canciones(); },
-        onStateChange: function (e) { estado = e.data; if (estado === 1) { fallos = 0; quiere = true; pausada = false; web(false); } if (estado === 2) pausada = true; canciones(); marca(); boton(); },
+        onStateChange: function (e) { estado = e.data; if (estado === 1) { fallos = 0; quiere = true; pausada = false; web(false); } if (estado === 2 && !cortada) pausada = true; canciones(); marca(); boton(); },
         onError: function () { // canción no disponible en ese país o fuera de YouTube: se salta. Si es la primera, YouTube no da ni la lista, y hay que pedirla empezando por la siguiente
           if (++fallos > 9) return; if (!(Y.getPlaylist() || []).length) { Y.cuePlaylist({ listType: 'playlist', list: LISTA, index: fallos }); return; }
           var k = Y.getPlaylistIndex(), li = ol.children[k]; if (li) li.classList.add('sin'); if (quiere && k + 1 < ids.length) Y.playVideoAt(k + 1);

@@ -260,7 +260,7 @@
     } else if (dron) { var e = dron; dron = null; clearInterval(e.tm); e.g.gain.cancelScheduledValues(t); e.g.gain.setValueAtTime(e.g.gain.value, t); e.g.gain.linearRampToValueAtTime(0, t + 1.1); setTimeout(function () { e.fin(); if (!playing && !dron) ctx.suspend(); }, 1300); }
   }
 
-  function calla(on) { dispatchEvent(new CustomEvent('jjcalla', { detail: on })); if (!dron || !ctx) return; var t = ctx.currentTime, p = dron.g.gain; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(on ? 0 : .2, t + (on ? 1.4 : 2.5)); } // silencio total antes del susto de Meregildo
+  function calla(on) { dispatchEvent(new CustomEvent('jjcalla', { detail: on })); if (!dron || !ctx) return; var t = ctx.currentTime, p = dron.g.gain; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(on ? 0 : .2, t + (on ? .12 : 2.5)); } // silencio total antes del susto de Meregildo
 
   function play() {
     if (!ctx) build();
