@@ -1,63 +1,81 @@
-/* El arma de cada personaje, en 3D: sale de la ilustración que mandó Malpa (img/arma-NOMBRE.webp, hecha con piezas.py: dibujo, grosor y grosor ensanchado).
-   No hay malla: la tarjeta gráfica recorre el volumen píxel a píxel, así que se puede girar entera. Se gira con el dedo o el ratón y se amplía con un clic.
-   La imagen solo se pide cuando toca verla, y solo se dibuja mientras algo se mueve. ARMAS dice las medidas que imprime piezas.py. */
+/* El arma de cada personaje, en 3D: modelos de atrezo hechos pieza a pieza a partir de las ilustraciones de Malpa (img/arma-NOMBRE.bin; se rehacen con los programas de armas/m).
+   Se gira con el dedo o el ratón y se amplía con un clic. Cada modelo solo se pide cuando toca verlo, y solo se dibuja mientras algo se mueve. */
 (function () {
   var ARMAS = {
-    jj: { n: 'Dan Wesson', d: 'Revólver de 8 pulgadas', a: .4393, g: .0507, b: [.0085, .0606, .0092, .0493], t: [.150, .060, .275, .0895] },
-    tomas: { n: 'MK18', d: 'Fusil de asalto', a: .4714, g: .0647, b: [.0108, .1286, .0081, .054], t: [.364, .1755, .417, .2205] },
-    shima: { n: 'Katana', d: 'Espada japonesa', a: .15, g: .0643, b: [-1, 0, 0, 0], r: -.3 },
-    kaia: { n: 'M4 Ronin', d: 'Fusil de asalto', a: .5036, g: .0512, b: [.0057, .1358, .0071, -.0427], t: [.398, .1815, .476, .2045], m: .42 }
-  }; // a: alto entre ancho; g: grosor; b: boca del cañón; r: ladeada; m: hacia dónde mira en reposo; t: recuadro con letras, que por el otro lado saldrían al revés y se dejan lisas
-  var calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches, movil = window.matchMedia('(pointer: coarse)').matches, PI = Math.PI, RX = .13; // postura de reposo
+    jj: { n: 'Dan Wesson', d: 'Revólver de 8 pulgadas', a: .415, t: [
+      'El Dan Wesson Model 15-2 VH8 es un revólver de origen estadounidense, fabricado clásicamente en Monson, Massachusetts.',
+      'Apareció aproximadamente en 1975-1976 y se hizo muy popular a finales de los años setenta y durante los ochenta.',
+      'Utiliza munición .357 Magnum, aunque también puede disparar cartuchos .38 Special.',
+      'Destaca por su cañón pesado y ventilado de 8 pulgadas, que además podía intercambiarse por otros de distinta longitud.'] },
+    tomas: { n: 'MK18', d: 'Carabina corta', a: .445, t: [
+      'La MK18 es una carabina corta de origen estadounidense, desarrollada para unidades de operaciones especiales a partir de la plataforma M4.',
+      'Sus primeras versiones aparecieron a principios de los años 2000, popularizándose después la configuración Mod 1 hacia 2009.',
+      'Utiliza munición 5,56×45 mm OTAN, normalmente con cargadores de 30 cartuchos.',
+      'Su cañón de 10,3 pulgadas la hace muy manejable en interiores, mientras que los detalles dorados serían una personalización posterior.'] },
+    shima: { n: 'Katana', d: 'Espada japonesa', a: .15, r: -.3 },
+    kaia: { n: 'M4 Ronin', d: 'Carabina corta', a: .482, m: .42, t: [
+      'Es una carabina corta de plataforma AR-15/M4, de origen estadounidense y configuración moderna tipo SBR.',
+      'La familia M4 entró en servicio en 1994 como versión acortada del M16.',
+      'Utiliza munición 5,56×45 mm OTAN, normalmente con cargadores de 30 cartuchos.',
+      'Su cañón corto y su culata compacta la hacen especialmente manejable en espacios cerrados.'] }
+  }; // a: alto entre ancho; r: ladeada; m: hacia dónde mira en reposo; t: lo que cuenta de ella Malpa, una frase por párrafo
+  var calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches, movil = window.matchMedia('(pointer: coarse)').matches, PI = Math.PI, RX = .13;
   var gc = null, gl = null, U = {}, roto = false, tx = {};
-  var FS = 'precision highp float;varying vec2 v;uniform sampler2D m;uniform mat3 R;uniform vec3 k;uniform vec4 b,tx;uniform vec2 px;' + // k: alto, grosor máximo, zoom
-    'float T(float x,float y){return texture2D(m,vec2(clamp(x,.001,.999),y)).g;}' +
-    'float H(vec2 p){if(p.x<0.||p.y<0.||p.x>1.||p.y>k.x)return -.004;return T(p.x,.4+clamp(p.y/k.x,.003,.997)*.4)*k.y*1.012-.0009;}float A(vec2 p){return T(p.x,.8+clamp(p.y/k.x,.004,.996)*.2)*k.y;}float L(vec2 p){return T(p.x,clamp(p.y/k.x,.003,.997)*.4);}' +
-    'float F(vec3 p){float d=abs(p.z)-H(p.xy),x=b.w<0.?1.-p.x:p.x;if(x<b.x+abs(b.w))d=max(d,b.z-length(vec2(p.y-b.y,p.z)));return d;}' + // volumen, con el hueco de la boca del cañón
-    // la sala: un panel de luz arriba, otro a un lado y contraluz verde agua
-    'vec3 E(vec3 r,float q){float a=smoothstep(.80-q,.93+q*.3,r.y*.86+r.z*.42-abs(r.x)*.10),s=smoothstep(.22+q,.02,abs(r.x+.62))*smoothstep(-.35-q,.25,r.z),t=smoothstep(.16+q,.02,abs(r.x-.80))*smoothstep(-.7,.2,r.y+.4);return vec3(.90,1.,.98)*a*2.1+vec3(.55,.95,.88)*s*.95+vec3(.10,.85,.70)*t*1.15+vec3(.02,.12,.105)*(r.y*.5+.5)+vec3(.02,.20,.17)*smoothstep(.1,-1.,r.y)*.6;}' +
-    'void main(){vec3 o=R*vec3(0.,0.,2.6),d=R*normalize(vec3(v*k.z,-2.6));o.y=-o.y;d.y=-d.y;vec3 c=vec3(.5,k.x*.5,0.);o+=c;' +
-    'vec3 i=1./(abs(d)+1e-5)*sign(d+1e-7),lo=(vec3(0.,0.,-k.y)-o)*i,hi=(vec3(1.,k.x,k.y)-o)*i,mn=min(lo,hi),mx=max(lo,hi);float t=max(max(mn.x,mn.y),mn.z),e=min(min(mx.x,mx.y),mx.z);if(t>=e){gl_FragColor=vec4(0.);return;}' +
-    'float s,z=0.,w=t;bool ok=false;for(int j=0;j<180;j++){vec3 p=o+d*t;if(F(p)<0.){ok=true;break;}w=t;float f=abs(p.z)-A(p.xy);s=clamp((A(p.xy)+f*step(0.,f))*.36,.0013,.0032);t+=f>0.?max(s,min(.0185,f+s)):s;if(t>e)break;}' + // lejos del arma da pasos largos
-    'if(!ok){gl_FragColor=vec4(0.);return;}for(int j=0;j<7;j++){z=(t+w)*.5;if(F(o+d*z)<0.)t=z;else w=z;}vec3 p=o+d*t;' +
-    'float h=.0022;vec3 n=normalize(vec3(F(p+vec3(h,0,0))-F(p-vec3(h,0,0)),F(p+vec3(0,h,0))-F(p-vec3(0,h,0)),F(p+vec3(0,0,h))-F(p-vec3(0,0,h))));' +
-    'if(p.z<0.&&p.x>tx.x&&p.x<tx.z&&p.y>tx.y&&p.y<tx.w)p.y=tx.y-.002;float l=L(p.xy),u=.0011;vec2 g=vec2(L(p.xy+vec2(u,0))-L(p.xy-vec2(u,0)),L(p.xy+vec2(0,u))-L(p.xy-vec2(0,u)));float pl=smoothstep(.35,.9,abs(n.z));n=normalize(n-vec3(g,0.)*.55*pl);' + // el trazo del dibujo, en relieve
-    'vec3 N=n,V=-d;N.y=-N.y;V.y=-V.y;vec3 r=reflect(-V,N);' + 'vec3 rv=r*R,nv=N*R;' + // las luces están quietas en la sala: al girar, corren por el metal
-    'float bx=b.w<0.?1.-p.x:p.x,bw=abs(b.w),hueco=bx<b.x+bw&&length(vec2(p.y-b.y,p.z))<b.z*1.12?smoothstep(b.x+bw*.45,b.x-.004,bx)*.5:1.;' +
-    'float x=pow(clamp(l*1.12,0.,1.),.82);vec3 al=mix(vec3(.008,.022,.021),vec3(.034,.125,.114),smoothstep(.03,.34,x));al=mix(al,vec3(.17,.50,.44),smoothstep(.30,.66,x));al=mix(al,vec3(.86,1.,.97),smoothstep(.62,.95,x));' +
-    'float q=.20-.12*smoothstep(.2,.8,x),fr=pow(1.-max(dot(N,V),0.),4.);float df=max(dot(nv,normalize(vec3(-.35,.75,.62))),0.),d2=max(dot(nv,normalize(vec3(.85,.1,.25))),0.);' +
-    'vec3 co=al*(.30+1.30*df+.30*d2)+E(rv,q)*(.055+.20*smoothstep(.05,.5,x)+.45*fr)*(.35+.65*smoothstep(.015,.13,l));co+=vec3(.12,.80,.68)*pow(1.-max(dot(N,V),0.),3.)*.22;' +
-    'co*=hueco;co=co*(1.+co*.10)/(1.+co*.42);gl_FragColor=vec4(pow(clamp(co,0.,1.),vec3(1./2.2)),1.);}';
+  var VS = 'attribute vec3 p;attribute vec4 n;attribute vec2 m;uniform mat3 R;uniform vec3 k;uniform vec2 o;varying vec3 P,N,D;varying vec3 q;' + // k: zoom, alto entre ancho del lienzo, ladeo
+    'void main(){P=p/24000.;N=n.xyz;q=vec3(n.w/127.,m.x,m.y/255.);vec3 v=P*R;D=R*(vec3(0.,0.,2.6)-v);float c=cos(k.z),s=sin(k.z);v.xy=mat2(c,s,-s,c)*v.xy;gl_Position=vec4(v.x*2./k.x,v.y*2./(k.x*k.y),-v.z*1.4,(2.6-v.z)/2.6);gl_Position.xy+=o*gl_Position.w;}';
+  var FS = '#extension GL_OES_standard_derivatives:enable\nprecision highp float;uniform mat3 R;varying vec3 P,N,D;varying vec3 q;' +
+    'float h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}' +
+    'float no(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}' +
+    // la sala: dos paneles de luz arriba, uno a un lado y contraluz verde agua. g: lo borroso que refleja el material
+    'vec3 E(vec3 r,float g){float w=.05+g*.75,y=r.y*.93+r.z*.36,a=smoothstep(.62-w,.62+w*.5,y)*smoothstep(1.02+w*.6,.97-w*.6,y)*smoothstep(.95+w,.6-w*.4,abs(r.x)),a2=smoothstep(.22-w,.24+w*.4,y)*smoothstep(.36+w,.32-w*.4,y)*smoothstep(.8+w,.5,abs(r.x-.1)),s=smoothstep(.17+w,.10-w*.3,abs(r.x+.72))*smoothstep(-.4-w,.1,r.z),t=smoothstep(.16+w*.45,.06-w*.2,abs(r.x-.94))*smoothstep(-.8,0.,r.y+.3),b=smoothstep(-.35+w,-.75,r.y);' +
+    'return (vec3(.92,1.,.98)*(a*2.7+a2*.8)+vec3(.72,.94,.90)*s*(.35+1.1*smoothstep(-.35,.5,r.y))+vec3(.10,.86,.70)*t*.95+vec3(.03,.42,.34)*b*.4)/(1.+g*1.5)+vec3(.014,.034,.033)*(.6+.8*max(r.y,0.));}' +
+    'float al(int m,vec3 p){vec2 u=p.xy;if(m==10){u=mat2(.7071,.7071,-.7071,.7071)*u*230.;u.y*=.8;vec2 f=abs(fract(u)-.5);return (1.-smoothstep(.22,.5,max(f.x,f.y)))*.0011;}if(m==11){float n=no(p*430.)*.7+no(p*860.+3.)*.3;return smoothstep(.40,.60,n)*.0008;}if(m==8){vec2 g=u*165.;g.y+=mod(floor(g.x),2.)*.5;vec2 f=fract(g)-.5;return sqrt(max(0.,.2-dot(f,f)))*.0030;}' +
+    'if(m==2)return no(p*1300.)*.00006;if(m==3)return no(p*900.)*.00014;if(m==7)return no(p*vec3(1500.,1500.,700.))*.00055;if(m==5)return no(p*1500.)*.00003;return 0.;}' +
+    'void main(){int m=int(q.y+.5);vec3 n=normalize(N),v=normalize(D);if(dot(n,v)<0.)n=normalize(n-v*dot(n,v)*1.02);vec3 dx=dFdx(P),dy=dFdy(P);float px=length(dx)+length(dy),cu=(length(dFdx(N))+length(dFdy(N)))/127./(px+1e-6);' +
+    'float e=.0004,l=al(m,P),fin=clamp(1.6-px*(m==10||m==11||m==8?190.:420.),0.,1.);if(m!=0&&m!=1&&m!=4&&m!=6&&m!=9){vec3 g=vec3(al(m,P+vec3(e,0,0))-l,al(m,P+vec3(0,e,0))-l,al(m,P+vec3(0,0,e))-l)/e;n=normalize(n-(g-n*dot(g,n))*fin);}' +
+    'float ao=q.x,a=no(P*38.),b=no(P*140.+7.),ra=no(P*vec3(26.,900.,900.)),g=.3;vec3 d=vec3(0.),f=vec3(.04);' +
+    'if(m==0){d=vec3(.006,.010,.011);f=vec3(.085,.125,.13)*(.86+.28*a);g=.14+.09*b;}else if(m==1){d=vec3(.02);f=vec3(.42,.52,.51)*(.88+.18*ra);g=.05+.08*a;}else if(m==2){d=vec3(.017,.023,.024)*(.8+.4*a);f=vec3(.050);g=.34+.12*b;}else if(m==3||m==10){d=vec3(.011,.015,.016)*(m==10?.75+.6*l/.0011:1.);f=vec3(.042);g=.44;}' +
+    'else if(m==4){d=vec3(.03,.09,.07);f=vec3(.46,.90,.78)*(.9+.16*ra);g=.12+.10*b;}else if(m==5){d=vec3(.013,.019,.021);f=vec3(.056,.080,.084)*(.85+.3*a);g=.30+.10*b;}else if(m==6){d=vec3(.62,.86,.80);g=.6;}else if(m==7){d=vec3(.012,.062,.054)*(.7+.6*b);g=.75;f=vec3(.03);}else if(m==8){d=vec3(.50,.62,.58)*(.45+.55*clamp(l/.0012,0.,1.));g=.35;}else if(m==11){d=vec3(.013,.018,.019)*(.6+.7*clamp(l/.0008,0.,1.));f=vec3(.045);g=.40;}' +
+    'else{float u=q.z,o=.33+.045*sin(P.x*92.)+.022*sin(P.x*231.+1.)+.016*no(P*190.),j=smoothstep(o+.035,o-.02,u);f=mix(vec3(.50,.62,.61),vec3(.80,.92,.90),j)*(.93+.1*no(P*vec3(40.,420.,420.)));d=mix(vec3(.008),vec3(.24,.32,.30),j);g=mix(.07,.30,j)+.03*a;}' +
+    'if(m<=1||m==5||m==4){float w=smoothstep(80.,280.,cu)*smoothstep(.30,.66,b*.6+a*.5)*fin;f=mix(f,vec3(.50,.68,.65),w*(m==5?.8:.85));g=mix(g,.22,w);}' + // cantos gastados
+    'float c=max(dot(n,v),0.),F=pow(1.-c,5.);vec3 r=reflect(-v,n),rv=normalize(r*R+P*R*vec3(.75,1.3,.5)),nv=n*R;float so=clamp(pow(c+ao,exp2(-6.*g-1.))-1.+ao,0.,1.)*mix(1.,ao,.35);' +
+    'float k1=max(dot(nv,normalize(vec3(-.35,.78,.55))),0.),k2=max(dot(nv,vec3(-.72,.1,.68)),0.),k3=max(dot(nv,normalize(vec3(.9,.05,.05))),0.);vec3 di=vec3(.95,1.,.98)*(k1*2.1+k2*.55)+vec3(.12,.85,.70)*k3*1.2+vec3(.13,.22,.21)*(.7+.5*nv.y);' +
+    'vec3 co=d*di*ao*1.15+E(rv,g)*(f+(max(vec3(1.-g),f)-f)*F)*so;if(m==6)co+=d*.22;co=co*(2.51*co+.03)/(co*(2.43*co+.59)+.14);gl_FragColor=vec4(pow(clamp(co,0.,1.),vec3(1./2.2)),1.);}';
   function sh(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(x)); return x; }
   function abre() {
-    if (gl) return true; if (roto) return false; roto = true; gc = document.createElement('canvas'); gl = gc.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true }); if (!gl) return false;
-    var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, 'attribute vec2 q;varying vec2 v;uniform float as,ro;void main(){v=mat2(cos(ro),-sin(ro),sin(ro),cos(ro))*vec2(q.x*.5,q.y*.5*as);gl_Position=vec4(q,0.,1.);}')); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { gl = null; return false; } gl.useProgram(p);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); var q = gl.getAttribLocation(p, 'q'); gl.enableVertexAttribArray(q); gl.vertexAttribPointer(q, 2, gl.FLOAT, false, 0, 0);
-    ['R', 'k', 'b', 'as', 'm', 'tx', 'ro'].forEach(function (n) { U[n] = gl.getUniformLocation(p, n); });
+    if (gl) return true; if (roto) return false; roto = true; gc = document.createElement('canvas'); gl = gc.getContext('webgl', { alpha: true, antialias: true, depth: true, premultipliedAlpha: true }); if (!gl) return false;
+    if (!gl.getExtension('OES_standard_derivatives') || !gl.getExtension('OES_element_index_uint')) { gl = null; return false; }
+    var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); ['p', 'n', 'm'].forEach(function (a, i) { gl.bindAttribLocation(p, i, a); gl.enableVertexAttribArray(i); }); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(p)); gl = null; return false; } gl.useProgram(p);
+    U.R = gl.getUniformLocation(p, 'R'); U.k = gl.getUniformLocation(p, 'k'); U.o = gl.getUniformLocation(p, 'o'); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.clearColor(0, 0, 0, 0);
     gc.addEventListener('webglcontextlost', function (e) { e.preventDefault(); gl = null; tx = {}; [].forEach.call(document.querySelectorAll('.sf-arma'), function (c) { c.hidden = true; }); cierra(); }); roto = false; return true;
   }
-  function pide(id, f) { // la imagen, una sola vez; en la gráfica solo queda la del arma que se está viendo
-    if (tx[id]) return f(); var im = new Image(); im.onload = function () {
-      if (!abre()) return f(true); if (tx[id]) return f(); for (var o in tx) { gl.deleteTexture(tx[o]); delete tx[o]; }
-      var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); } catch (e) { return f(true); }
-      [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]); }); tx[id] = t; f();
-    }; im.onerror = function () { f(true); }; im.src = 'img/arma-' + id + '.webp?v=1';
+  function pide(id, f) { // el modelo, una sola vez; en la gráfica solo queda el del arma que se está viendo
+    if (tx[id]) return f(); if (!window.DecompressionStream || !abre()) return f(true);
+    fetch('img/arma-' + id + '.bin?v=2').then(function (r) { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); }).then(function (b) {
+      if (!gl) return f(true); if (tx[id]) return f(); var h = new Uint32Array(b, 0, 2), nv = h[0], ni = h[1] * 3, o = 16, D = new Int16Array(b, o, nv * 3), V = new ArrayBuffer(nv * 12), S = new Int16Array(V), B = new Int8Array(V), W = new Uint8Array(V), i, a; o += nv * 6;
+      for (a = 0; a < 3; a++) { var s = 0; for (i = 0; i < nv; i++) { s = (s + D[a * nv + i]) << 16 >> 16; S[i * 6 + a] = s; } } // viene en diferencias
+      var N = new Int8Array(b, o, nv * 3), M = new Uint8Array(b, o + nv * 3, nv * 3); o += nv * 6; for (i = 0; i < nv; i++) { a = i * 12; W[a + 6] = M[nv + i]; W[a + 7] = M[2 * nv + i]; B[a + 8] = N[i]; B[a + 9] = N[nv + i]; B[a + 10] = N[2 * nv + i]; B[a + 11] = M[i] >> 1; }
+      var Q = new Uint8Array(b, o), I = new Uint32Array(ni), t = 0; for (i = 0; i < ni; i++) { t = (t + (Q[i] | Q[ni + i] << 8 | Q[2 * ni + i] << 16 | Q[3 * ni + i] << 24)) | 0; I[i] = t; }
+      for (var k in tx) { gl.deleteBuffer(tx[k].v); gl.deleteBuffer(tx[k].i); delete tx[k]; }
+      var T = { v: gl.createBuffer(), i: gl.createBuffer(), n: ni }; gl.bindBuffer(gl.ARRAY_BUFFER, T.v); gl.bufferData(gl.ARRAY_BUFFER, V, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, T.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW); tx[id] = T; f();
+    }).catch(function (e) { console.warn('arma', e); f(true); });
   }
-  function pinta(id, W, Hh, ry, rx, zoom) {
-    var A = ARMAS[id], a = Math.cos(ry), s = Math.sin(ry), c = Math.cos(rx), e = Math.sin(rx); if (gc.width !== W || gc.height !== Hh) { gc.width = W; gc.height = Hh; } gl.viewport(0, 0, W, Hh); gl.bindTexture(gl.TEXTURE_2D, tx[id]);
-    gl.uniformMatrix3fv(U.R, false, [a, 0, s, s * e, c, -a * e, -s * c, e, a * c]); var ro = Math.abs(A.r || 0); zoom = Math.max(zoom, (A.a * Math.cos(ro) + Math.sin(ro)) * 1.07 * W / Hh); gl.uniform3f(U.k, A.a, A.g, zoom); /* que quepa entera también a lo alto */ gl.uniform4fv(U.b, A.b); gl.uniform1f(U.as, Hh / W); gl.uniform1f(U.ro, A.r || 0); gl.uniform4fv(U.tx, A.t || [0, 0, 0, 0]); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  function pinta(id, W, Hh, ry, rx, zoom, aire, cerca, px, py) {
+    var A = ARMAS[id], T = tx[id], a = Math.cos(ry), s = Math.sin(ry), c = Math.cos(rx), e = Math.sin(rx), ro = A.r || 0, q = Math.abs(ro); if (!T) return; if (gc.width !== W || gc.height !== Hh) { gc.width = W; gc.height = Hh; } gl.viewport(0, 0, W, Hh); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.bindBuffer(gl.ARRAY_BUFFER, T.v); gl.vertexAttribPointer(0, 3, gl.SHORT, false, 12, 0); gl.vertexAttribPointer(1, 4, gl.BYTE, false, 12, 8); gl.vertexAttribPointer(2, 2, gl.UNSIGNED_BYTE, false, 12, 6); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, T.i);
+    zoom = Math.max(zoom, (A.a * Math.cos(q) + Math.sin(q)) * (aire || 1.36) * W / Hh) / (cerca || 1); /* que quepa entera también a lo alto */ gl.uniformMatrix3fv(U.R, false, [a, 0, -s, s * e, c, a * e, s * c, -e, a * c]); gl.uniform3f(U.k, zoom, Hh / W, ro); cerca = (cerca || 1) - 1; gl.uniform2f(U.o, -(px || 0) * cerca, (py || 0) * cerca); gl.drawElements(gl.TRIANGLES, T.n, gl.UNSIGNED_INT, 0);
   }
 
   function visor(caja, id, op) { // un lienzo que se gira: inercia y, al rato, vuelve a su postura
-    var RY = ARMAS[id].m || -.42, cv = document.createElement('canvas'), cx = cv.getContext('2d'), raf = 0, prev = 0, ry = RY, rx = RX, vy = 0, vx = 0, mx = 0, my = 0, sx = 0, sy = 0, coge = null, suelta = 0, listo = false, W = 0, H = 0, esc = 1, lento = 0, vivo = true, movido = 0, sucio = true;
+    var RY = ARMAS[id].m || -.42, cv = document.createElement('canvas'), cx = cv.getContext('2d'), raf = 0, prev = 0, ry = RY, rx = RX, vy = 0, vx = 0, mx = 0, my = 0, sx = 0, sy = 0, coge = null, suelta = 0, listo = false, W = 0, H = 0, esc = 1, lento = 0, vivo = true, movido = 0, sucio = true, zo = 1, zq = 1, fx = 0, fy = 0, px = 0, py = 0, dedos = {}, sep = 0;
     cv.setAttribute('aria-hidden', 'true'); caja.appendChild(cv);
-    function mide() { var w = caja.clientWidth, h = caja.clientHeight; if (!w || !h) return; var d = Math.min(2, Math.max(1.6, devicePixelRatio || 1)) * esc; d = Math.min(d, (movil ? 900 : 1500) / w); W = Math.round(w * d); H = Math.round(h * d); cv.width = W; cv.height = H; sucio = true; kick(); }
+    function mide() { var w = cv.clientWidth, h = cv.clientHeight; /* el lienzo sobresale un poco: al girar no se corta */ if (!w || !h) return; var d = Math.min(2, Math.max(1.6, devicePixelRatio || 1)) * esc; d = Math.min(d, (movil ? 900 : 1500) / w); W = Math.round(w * d); H = Math.round(h * d); cv.width = W; cv.height = H; sucio = true; kick(); }
     function frame(now) {
       raf = 0; if (!vivo || !listo || !gl || !W || document.hidden || !op.activa()) { prev = 0; return; } var dt = prev ? Math.min(.05, (now - prev) / 1000) : .016;
-      if (prev && now - prev > 60 && now - prev < 500) { if (++lento > 12 && esc > .55) { esc = .55; lento = 0; mide(); } } else lento = Math.max(0, lento - .2); prev = now; sx += (mx - sx) * Math.min(1, dt * 6); sy += (my - sy) * Math.min(1, dt * 6);
+      if (prev && now - prev > 60 && now - prev < 500) { if (++lento > 12 && esc > .55) { esc = .55; lento = 0; mide(); } } else lento = Math.max(0, lento - .2); prev = now; sx += (mx - sx) * Math.min(1, dt * 6); sy += (my - sy) * Math.min(1, dt * 6); zo += (zq - zo) * Math.min(1, dt * 9); fx += (px - fx) * Math.min(1, dt * 7); fy += (py - fy) * Math.min(1, dt * 7);
       if (!coge) { var casa = RY + Math.round((ry + vy * .35 - RY) / (2 * PI)) * 2 * PI, k = Math.max(0, Math.min(1, (now - suelta) / 1100)); k *= k; vy += ((casa - ry) * 13 * k - vy * (.9 + 4.6 * k)) * dt; vx += ((RX - rx) * 22 * k - vx * (2 + 5 * k)) * dt; ry += vy * dt; rx = Math.max(-1.35, Math.min(1.35, rx + vx * dt)); }
-      pinta(id, W, H, ry + sx * .28, rx + sy * .14, op.zoom); cx.clearRect(0, 0, W, H); cx.drawImage(gc, 0, 0); sucio = false;
-      if (coge || now - suelta < 1300 || Math.abs(vy) + Math.abs(vx) > .004 || Math.abs(mx - sx) + Math.abs(my - sy) > .004) kick(); else prev = 0; // quieta, no gasta nada
+      pinta(id, W, H, ry + sx * .28, rx + sy * .14, op.zoom, op.aire, zo, fx, fy); cx.clearRect(0, 0, W, H); cx.drawImage(gc, 0, 0); sucio = false;
+      if (coge || now - suelta < 1300 || Math.abs(vy) + Math.abs(vx) > .004 || Math.abs(mx - sx) + Math.abs(my - sy) > .004 || Math.abs(zq - zo) + (zo > 1.01 ? Math.abs(px - fx) + Math.abs(py - fy) : 0) > .003) kick(); else prev = 0; // quieta, no gasta nada
     }
     function kick() { if (!raf && vivo) raf = requestAnimationFrame(frame); }
     caja.addEventListener('pointerdown', function (e) { if (e.button) return; coge = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; movido = 0; vy = vx = 0; if (e.pointerType === 'mouse') e.preventDefault(); caja.classList.add('coge'); kick(); });
@@ -67,10 +85,19 @@
     }
     function deja(e) { if (!coge || e.pointerId !== coge.id) return; if (performance.now() - coge.t > 90) vy = vx = 0; coge = null; suelta = performance.now(); caja.classList.remove('coge'); kick(); }
     function pasa(e) { if (e.pointerType !== 'mouse' || !op.activa()) return; mx = (e.clientX / innerWidth - .5) * 2; my = (e.clientY / innerHeight - .5) * 2; if (listo) kick(); } function gira(e) { if (!op.activa()) return; mx = e.detail.x; my = -e.detail.y; if (listo && Math.abs(mx - sx) + Math.abs(my - sy) > .01) kick(); }
+    if (op.libre) { // en grande, la rueda o dos dedos acercan
+      var apunta = function (x, y) { var b = caja.getBoundingClientRect(); px = Math.max(-.8, Math.min(.8, (x - b.left) / b.width * 2 - 1)); py = Math.max(-.5, Math.min(.5, (y - b.top) / b.height * 2 - 1)); };
+      caja.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && !coge) { apunta(e.clientX, e.clientY); kick(); } }, { passive: true });
+      caja.addEventListener('wheel', function (e) { e.preventDefault(); zq = Math.max(1, Math.min(3.2, zq * Math.exp(-e.deltaY * (e.deltaMode ? .05 : .0016)))); kick(); }, { passive: false });
+      var mide2 = function () { var k = Object.keys(dedos); return k.length === 2 ? Math.hypot(dedos[k[0]].x - dedos[k[1]].x, dedos[k[0]].y - dedos[k[1]].y) : 0; }, quita2 = function (e) { delete dedos[e.pointerId]; sep = 0; };
+      caja.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'touch') return; dedos[e.pointerId] = { x: e.clientX, y: e.clientY }; sep = mide2(); if (sep) { var k = Object.keys(dedos); if (zq < 1.1) apunta((dedos[k[0]].x + dedos[k[1]].x) / 2, (dedos[k[0]].y + dedos[k[1]].y) / 2); coge = null; vy = vx = 0; } });
+      caja.addEventListener('pointermove', function (e) { if (!dedos[e.pointerId]) return; dedos[e.pointerId] = { x: e.clientX, y: e.clientY }; var d = mide2(); if (d && sep) { zq = Math.max(1, Math.min(3.2, zq * d / sep)); sep = d; suelta = performance.now(); kick(); } }, { passive: true });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { caja.addEventListener(n, quita2); });
+    }
     addEventListener('pointermove', mueve, { passive: true }); addEventListener('pointerup', deja); addEventListener('pointercancel', deja); addEventListener('pointermove', pasa, { passive: true }); addEventListener('jjmueve', gira); var ro = window.ResizeObserver ? new ResizeObserver(mide) : null; if (ro) ro.observe(caja); else addEventListener('resize', mide);
     return {
       entra: function () { if (!vivo) return; var quita = !listo && window.JJCarga ? JJCarga(caja, op.carga) : null; pide(id, function (mal) { if (quita) quita(); if (!vivo) return; if (mal) { if (op.mal) op.mal(); return; } listo = true; mide(); if (!calmo) { ry = RY - 2.2; vy = 5.5; suelta = performance.now() - 300; } kick(); }); }, // al aparecer llega girando
-      gira: function (a, b) { vy += a; vx += b; suelta = performance.now(); kick(); }, kick: kick, clic: function () { return movido < 8; }, pon: function (a, b) { ry = a; rx = b; vy = vx = 0; suelta = performance.now() + 1e9; sx = sy = mx = my = 0; pinta(id, W, H, ry, rx, op.zoom); cx.clearRect(0, 0, W, H); cx.drawImage(gc, 0, 0); return cv; },
+      gira: function (a, b) { vy += a; vx += b; suelta = performance.now(); kick(); }, kick: kick, clic: function () { return movido < 8; }, pon: function (a, b) { ry = a; rx = b; vy = vx = 0; suelta = performance.now() + 1e9; sx = sy = mx = my = 0; pinta(id, W, H, ry, rx, op.zoom, op.aire, zo, fx, fy); cx.clearRect(0, 0, W, H); cx.drawImage(gc, 0, 0); return cv; },
       fuera: function () { vivo = false; cancelAnimationFrame(raf); if (ro) ro.disconnect(); else removeEventListener('resize', mide); removeEventListener('pointermove', mueve); removeEventListener('pointerup', deja); removeEventListener('pointercancel', deja); removeEventListener('pointermove', pasa); removeEventListener('jjmueve', gira); cv.remove(); }
     };
   }
@@ -79,9 +106,9 @@
   var D = null, dv = null, foco = null;
   function amplia(id, chica) {
     if (D) return; var A = ARMAS[id]; foco = document.activeElement; D = document.createElement('div'); D.className = 'ar-g'; D.setAttribute('role', 'dialog'); D.setAttribute('aria-modal', 'true'); D.setAttribute('aria-label', A.n);
-    D.innerHTML = '<div class="ar-v" tabindex="0" aria-label="Gira el arma con las flechas"></div><div class="ar-t"><h3></h3><p></p></div><button class="ar-x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>';
-    D.querySelector('h3').textContent = A.n; D.querySelector('p').textContent = A.d; document.body.appendChild(D); document.documentElement.classList.add('ar-ab'); if (window.JJ3D && JJ3D.pausa) JJ3D.pausa(true); if (window.JJSonido) JJSonido('sala');
-    dv = visor(D.querySelector('.ar-v'), id, { zoom: 1.12, libre: true, carga: '84px', activa: function () { return !!D; }, mal: cierra }); dv.entra(); requestAnimationFrame(function () { if (D) D.classList.add('on'); });
+    D.innerHTML = '<div class="ar-v" tabindex="0" aria-label="Gira el arma con las flechas"></div><div class="ar-t"><h3></h3><p class="ar-d"></p><div class="ar-p"></div></div><button class="ar-x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>';
+    D.querySelector('h3').textContent = A.n; D.querySelector('.ar-d').textContent = A.d; if (A.t) { D.classList.add('con'); A.t.forEach(function (x) { var q = document.createElement('p'); q.textContent = x; D.querySelector('.ar-p').appendChild(q); }); } document.body.appendChild(D); document.documentElement.classList.add('ar-ab'); if (window.JJ3D && JJ3D.pausa) JJ3D.pausa(true); if (window.JJSonido) JJSonido('sala');
+    dv = visor(D.querySelector('.ar-v'), id, { zoom: 1.08, aire: 1.16, libre: true, carga: '84px', activa: function () { return !!D; }, mal: cierra }); dv.entra(); requestAnimationFrame(function () { if (D) D.classList.add('on'); });
     D.querySelector('.ar-x').addEventListener('click', cierra); D.querySelector('.ar-x').focus({ preventScroll: true }); addEventListener('keydown', tecla, true); D.vuelve = chica;
   }
   function cierra() { if (!D) return; var d = D, c = d.vuelve; D = null; dv.fuera(); dv = null; removeEventListener('keydown', tecla, true); d.classList.remove('on'); setTimeout(function () { d.remove(); }, 300); document.documentElement.classList.remove('ar-ab'); if (window.JJ3D && JJ3D.pausa) JJ3D.pausa(false); if (foco && foco.focus) foco.focus({ preventScroll: true }); if (c) c.kick(); }
@@ -95,10 +122,10 @@
   var F = Object.keys(ARMAS).map(function (id) {
     var sf = document.getElementById('sf-' + id), r = sf && sf.querySelector('.sf-r'); if (!r) return null; var A = ARMAS[id], c = document.createElement('button'); c.type = 'button'; c.className = 'sf-arma'; c.setAttribute('aria-label', 'Su arma: ' + A.n + ', ' + A.d + '. Ampliar');
     c.innerHTML = '<span class="ar-c"></span><span class="ar-n"><b></b><small></small></span>'; c.querySelector('b').textContent = A.n; c.querySelector('small').textContent = A.d; r.insertBefore(c, r.firstChild);
-    var f = { id: id, sf: sf, c: c, dentro: false }; f.v = visor(c.querySelector('.ar-c'), id, { zoom: 1.06, carga: '46px', activa: function () { return f.dentro && !D; }, mal: function () { c.hidden = true; } }); c.addEventListener('click', function (e) { if (e.detail && !f.v.clic()) return; amplia(id, f.v); }); return f;
+    var f = { id: id, sf: sf, c: c, dentro: false }; f.v = visor(c.querySelector('.ar-c'), id, { zoom: 1.17, carga: '46px', activa: function () { return f.dentro && !D; }, mal: function () { c.hidden = true; } }); c.addEventListener('click', function (e) { if (e.detail && !f.v.clic()) return; amplia(id, f.v); }); return f;
   }).filter(Boolean);
   function mira() { F.forEach(function (f) { var d = cerca && !f.sf.hidden && f.c.offsetWidth > 0; if (d && !f.dentro) { f.dentro = true; f.v.entra(); } else if (!d) f.dentro = false; }); }
   new IntersectionObserver(function (e) { cerca = e[e.length - 1].isIntersecting; mira(); }, { rootMargin: '-10% 0px' }).observe(sec);
   F.forEach(function (f) { new MutationObserver(mira).observe(f.sf, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] }); });
-  window.JJArmas = { F: F, amplia: amplia, cierra: cierra, prueba: function (id) { var d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:660px;height:400px;z-index:999'; document.body.appendChild(d); var v = visor(d, id, { zoom: 1.06, carga: '46px', activa: function () { return true; } }); v.entra(); return v; } }; // prueba: para las capturas de comprobación
+  window.JJArmas = { F: F, amplia: amplia, cierra: cierra, prueba: function (id) { var d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:660px;height:400px;z-index:999'; document.body.appendChild(d); var v = visor(d, id, { zoom: 1.17, carga: '46px', activa: function () { return true; } }); v.entra(); return v; } }; // prueba: para las capturas de comprobación
 })();
