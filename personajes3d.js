@@ -115,7 +115,7 @@
     var x = p.cv.getContext('2d'); x.clearRect(0, 0, side, side); x.drawImage(gc, 0, 0); return true;
   }
   function frame(now) {
-    raf = 0; if (!near || dead || document.hidden) { prev = 0; return; }
+    raf = 0; if (!near || dead || pausado || document.hidden) { prev = 0; return; }
     var p = P[cur]; if (!piel(p).t) return; if (!t0) t0 = now;
     var anda = now - t0 < 1500 || Math.abs(mx - sx) + Math.abs(my - sy) > .004 || now - movido < 200 || nerv > .02; // también mientras el pelo siga en marcha
     if (!anda && now - last < 30) { kick(); return; } last = now; // en reposo, 30 imágenes por segundo
@@ -131,6 +131,7 @@
   function kick() { if (!raf && near && !dead) raf = requestAnimationFrame(frame); }
   window.JJ3D.pick = function (i) { cur = i; t0 = 0; quieto = false; slow = 0; calma(); if (movil) { P.forEach(function (p, j) { if (j !== i) suelta(p); }); if (started) cerca(); } if (!dead && piel(P[i]).t) paint(P[i], -.25, sy * .08, .55); kick(); }; // el primer cuadro se pinta en el mismo clic: el cambio es instantáneo
   window.JJ3D.todos = function (on) { mero = on ? P.filter(function (p) { return p.id === 'mere'; })[0] : null; if (movil && started) cerca(); P[cur].k = ''; t0 = 0; kick(); };
+  var pausado = false; window.JJ3D.pausa = function (on) { pausado = on; prev = 0; if (!on) { P[cur].k = ''; kick(); } }; // mientras la sala oscura tapa la página
   var started = false, pidiendo = false;
   function carga(p, fin) { // las capas de un personaje, una detrás de otra; no se enseña hasta tenerlas todas
     var m = movil ? 'm-' : '-', q = p.id === 'mere' ? ['c3' + m + 'mere.webp?v=' + (movil ? 1 : 2)] : ['c3b' + m + p.id + '.webp?v=1', 'c3h' + m + p.id + '.webp?v=1'], ts = [];

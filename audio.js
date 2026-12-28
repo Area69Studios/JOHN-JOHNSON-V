@@ -50,7 +50,8 @@
     comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -16; comp.knee.value = 8; comp.ratio.value = 3; comp.attack.value = .015; comp.release.value = .25;
     fade = ctx.createGain(); fade.gain.value = 1; // fundido del final de la canción
-    master.connect(fade); fade.connect(warm); warm.connect(comp); comp.connect(ctx.destination);
+    tapon = ctx.createBiquadFilter(); tapon.type = 'lowpass'; tapon.frequency.value = 18000; tapon.Q.value = .5; musica = ctx.createGain(); // la sala oscura tapona la música
+    master.connect(tapon); tapon.connect(musica); musica.connect(fade); fade.connect(warm); warm.connect(comp); comp.connect(ctx.destination);
 
     // Bus común de los graves y las cuerdas
     duck = ctx.createGain(); duck.gain.value = 1; duck.connect(master);
@@ -234,6 +235,30 @@
     }
   }
 
+  /* ---------- La sala oscura: silencio taponado ----------
+     La música se ahoga como al taparse los oídos y queda un zumbido grave con presión de aire y, muy de vez en cuando, un golpe lejano. */
+  var tapon = null, musica = null, enSala = false, dron = null;
+  function creaDron(c, dest) {
+    var g = c.createGain(), t = c.currentTime, L = [], lp = c.createBiquadFilter(); g.gain.value = 0; lp.type = 'lowpass'; lp.frequency.value = 210; lp.Q.value = .7; lp.connect(g); g.connect(dest);
+    function lento(p, hz, d) { var l = c.createOscillator(), v = c.createGain(); l.frequency.value = hz; v.gain.value = d; l.connect(v); v.connect(p); l.start(t); L.push(l); }
+    [['sine', 55, .34], ['sine', 55.37, .30], ['sine', 82.1, .13], ['triangle', 110.2, .15], ['triangle', 109.7, .13], ['sawtooth', 73.4, .035]].forEach(function (v, i) { var o = c.createOscillator(), a = c.createGain(); o.type = v[0]; o.frequency.value = v[1]; a.gain.value = v[2]; o.connect(a); a.connect(lp); lento(a.gain, .031 + i * .013, v[2] * .38); o.start(t); L.push(o); });
+    lento(lp.frequency, .043, 60);
+    // aire: ruido marrón muy cerrado, como la presión en los oídos
+    var n = c.sampleRate * 7, b = c.createBuffer(2, n, c.sampleRate); for (var k = 0; k < 2; k++) { var x = b.getChannelData(k), y = 0, i; for (i = 0; i < n; i++) { y = (y + .02 * (Math.random() * 2 - 1)) / 1.02; x[i] = y * 3.2; } for (i = 0; i < 9000; i++) { var q = i / 9000; x[i] = x[i] * q + x[n - 9000 + i] * (1 - q); } }
+    var s = c.createBufferSource(), f = c.createBiquadFilter(), a = c.createGain(); s.buffer = b; s.loop = true; s.loopEnd = (n - 9000) / c.sampleRate; f.type = 'lowpass'; f.frequency.value = 260; a.gain.value = .62; s.connect(f); f.connect(a); a.connect(g); lento(a.gain, .09, .20); lento(f.frequency, .057, 90); s.start(t); L.push(s);
+    // golpe lejano, con cola
+    function golpe(w) { var o = c.createOscillator(), v = c.createGain(), z = c.createBiquadFilter(); o.frequency.setValueAtTime(78, w); o.frequency.exponentialRampToValueAtTime(41, w + .5); v.gain.setValueAtTime(.0001, w); v.gain.linearRampToValueAtTime(.42, w + .03); v.gain.exponentialRampToValueAtTime(.0001, w + 3.6); z.type = 'lowpass'; z.frequency.value = 170; o.connect(z); z.connect(v); v.connect(g); o.start(w); o.stop(w + 3.7); }
+    return { g: g, golpe: golpe, fin: function () { L.forEach(function (o) { try { o.stop(); } catch (e) {} }); g.disconnect(); } };
+  }
+  function sala(on) {
+    enSala = on; if (!ctx) return; var t = ctx.currentTime;
+    [[tapon.frequency, on ? 130 : 18000, on ? 1.1 : 1.6], [musica.gain, on ? .0001 : 1, on ? 1.9 : 1.4]].forEach(function (p) { p[0].cancelScheduledValues(t); p[0].setValueAtTime(Math.max(.0001, p[0].value), t); p[0].exponentialRampToValueAtTime(p[1], t + p[2]); });
+    if (on) {
+      if (!playing) return; if (dron) { clearInterval(dron.tm); dron.fin(); } var d = dron = creaDron(ctx, comp); d.g.gain.setValueAtTime(0, t); d.g.gain.linearRampToValueAtTime(.2, t + 2.6);
+      var sig = t + 6; d.tm = setInterval(function () { if (ctx.currentTime > sig - .5) { d.golpe(sig); sig += 11 + Math.random() * 9; } }, 200);
+    } else if (dron) { var e = dron; dron = null; clearInterval(e.tm); e.g.gain.cancelScheduledValues(t); e.g.gain.setValueAtTime(e.g.gain.value, t); e.g.gain.linearRampToValueAtTime(0, t + 1.1); setTimeout(e.fin, 1300); }
+  }
+
   function play() {
     if (!ctx) build();
     if (ctx.state === 'suspended') ctx.resume();
@@ -313,16 +338,18 @@
     start: function () { if (!playing) play(); return audible(); },
     isPlaying: function () { return playing; },
     isAudible: audible,
+    sala: sala, // entra o sale el silencio taponado de la sala oscura (si la música está quitada, no suena nada)
+    renderSala: function (seg) { var o = new OfflineAudioContext(2, 44100 * seg, 44100), cp = o.createDynamicsCompressor(); cp.threshold.value = -16; cp.knee.value = 8; cp.ratio.value = 3; cp.connect(o.destination); var d = creaDron(o, cp); d.g.gain.setValueAtTime(0, 0); d.g.gain.linearRampToValueAtTime(.2, 2.6); for (var w = 6; w < seg; w += 13) d.golpe(w); return o.startRendering(); },
     onState: function (fn) { if (ctx) ctx.addEventListener('statechange', fn); },
     // Renderiza la pista sin sonar (para pruebas): devuelve una promesa con el AudioBuffer
     render: function (seconds, rate) {
-      var saved = [ctx, master, fade, comp, warm, duck, padBus, reverb, revSend, delay, delaySend, wow];
+      var saved = [ctx, master, fade, comp, warm, duck, padBus, reverb, revSend, delay, delaySend, wow], st = [tapon, musica];
       var off = new OfflineAudioContext(2, Math.ceil((rate || 44100) * seconds), rate || 44100);
       build(off);
       for (var s = 0, t = .05; t < seconds; s++, t += STEP) schedule(t, s % (SONG_LEN / STEP));
       var p = off.startRendering();
       ctx = saved[0]; master = saved[1]; fade = saved[2]; comp = saved[3]; warm = saved[4]; duck = saved[5]; padBus = saved[6];
-      reverb = saved[7]; revSend = saved[8]; delay = saved[9]; delaySend = saved[10]; wow = saved[11];
+      reverb = saved[7]; revSend = saved[8]; delay = saved[9]; delaySend = saved[10]; wow = saved[11]; tapon = st[0]; musica = st[1];
       return p;
     }
   };

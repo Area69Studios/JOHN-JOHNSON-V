@@ -42,6 +42,8 @@
     // Meregildo escondido
     hallazgo: function (c, d, t, i) { nota(c, d, t, 73.4, 69, .7, .5, .004, 420); var f = [293.7, 329.6, 349.2, 392, 440][(i || 1) - 1] || 440; nota(c, d, t + .16, f, f, .5, .2, .006, 1400); nota(c, d, t + .28, f * 1.5, f * 1.5, .7, .09, .01, 1500); },
     secreto: function (c, d, t) { nota(c, d, t, 73.4, 73.4, 3.2, .5, .02, 420); [146.8, 220, 293.7, 349.2, 440].forEach(function (f, i) { nota(c, d, t + .25 + i * .17, f, f, 2.4, .16, .02, 1300); }); aire(c, d, t, 200, 1100, 1.4, .10, .9); },
+    sala: function (c, d, t) { aire(c, d, t, 1100, 90, 1.5, .26, .12); nota(c, d, t + .05, 92, 41, 1.7, .5, .05, 380); }, // se apaga todo
+    foco: function (c, d, t) { nota(c, d, t, 240, 90, .07, .34, .002, 1300); aire(c, d, t, 1700, 500, .04, .26); nota(c, d, t + .16, 200, 90, .05, .16, .002, 1100); nota(c, d, t + .33, 98, 98, 1.3, .15, .05, 420); }, // la linterna se enciende
     metal: function (c, d, t) { nota(c, d, t, 220, 218, .9, .16, .004, 1500); nota(c, d, t + .01, 329.6, 328, .7, .08, .006, 1700); aire(c, d, t, 1300, 300, .06, .05); }, // tocar la V
     personaje: function (c, d, t, i) { var f = ESCALA[(i || 0) % ESCALA.length]; nota(c, d, t, 130, 62, .26, .34, .003, 700); nota(c, d, t + .01, f, f, .55, .17, .012, 1500); nota(c, d, t + .03, f * 1.5, f * 1.5, .5, .055, .02, 1300); }
   };

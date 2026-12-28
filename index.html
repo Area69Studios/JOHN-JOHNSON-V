@@ -1081,6 +1081,30 @@
     .sino-in > :not(.gx-w), .prev-glass > :not(.gx-w) { position: relative; z-index: 1; }
     .fin-pin > .gx-w, .kr-pin > .gx-w { z-index: -1; }
     .sa-lc > .gx-w { z-index: 2; }
+    /* Menú de cristal y sala oscura (sala.js) */
+    .cm { position: fixed; z-index: 70; border-radius: 20px; opacity: 0; transform: scale(.82); transition: transform .42s cubic-bezier(.2,1.35,.35,1), opacity .18s; }
+    .cm.on { opacity: 1; transform: none; }
+    .cm button { position: relative; display: flex; align-items: center; gap: 14px; padding: 13px 24px 13px 16px; border: 0; border-radius: inherit; cursor: pointer; text-align: left; color: #f2fbf9; overflow: hidden; isolation: isolate;
+      background: linear-gradient(150deg, rgba(220,250,244,.20), rgba(120,190,178,.07) 42%, rgba(6,18,18,.34)); -webkit-backdrop-filter: blur(18px) saturate(1.7) brightness(1.12); backdrop-filter: blur(18px) saturate(1.7) brightness(1.12);
+      box-shadow: inset 0 1px 0 rgba(242,255,252,.55), inset 1px 0 0 rgba(242,255,252,.18), inset 0 -10px 22px -12px rgba(191,242,232,.34), inset 0 0 0 1px rgba(220,250,244,.16), 0 24px 50px -14px rgba(0,0,0,.75), 0 4px 14px rgba(0,0,0,.35); }
+    .cm button::before { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(130px circle at var(--gx, 30%) var(--gy, 0%), rgba(220,255,248,.30), transparent 70%); } /* el brillo sigue al ratón */
+    .cm button:active { transform: scale(.97); } .cm button:focus-visible { outline: none; }
+    .cm svg { flex: none; width: 22px; height: 22px; color: #bff2e8; } .cm b { display: block; font: 600 1rem/1.2 var(--f-text); } .cm small { display: block; margin-top: 3px; font-size: .8rem; line-height: 1.2; color: rgba(226,242,238,.72); }
+    .cm-pi { position: absolute; z-index: 6; left: 50%; bottom: calc(var(--pie, 90px) + 26px); translate: -50% 10px; padding: 10px 18px; border-radius: 99px; font-size: .88rem; white-space: nowrap; color: #f2fbf9; background: rgba(8,20,20,.62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 1px 0 rgba(242,255,252,.35), inset 0 0 0 1px rgba(220,250,244,.16); opacity: 0; pointer-events: none; transition: opacity .5s, translate .5s var(--ease); } .cm-pi.on { opacity: 1; translate: -50% 0; }
+    .sel-info, .sel-info .sf { pointer-events: none; } .sel-info .sf > * { pointer-events: auto; } /* el hueco central es del personaje: ahí llegan los clics */
+    .sel-art, .st { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    .sl { position: fixed; inset: 0; z-index: 90; background: #010303; color: var(--cal); opacity: 0; transition: opacity .5s; touch-action: none; overscroll-behavior: contain; -webkit-user-select: none; user-select: none; } .sl.on { opacity: 1; } .sl.cerca { cursor: grab; } .sl.cerca.coge { cursor: grabbing; } .sl-ab { overflow: hidden; }
+    .sl-c { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .sl-c.on { opacity: 1; }
+    .sl-fi { position: absolute; left: 50%; bottom: 0; height: 94%; translate: -50% 0; }
+    .sl-ro { position: absolute; left: clamp(24px, 4.4vw, 84px); bottom: clamp(30px, 6vh, 64px); max-width: min(30vw, 460px); pointer-events: none; transition: opacity .4s; } .sl.cerca .sl-ro, .sl.cerca .sl-ay { opacity: 0; }
+    .sl-ro p { font-size: .95rem; color: var(--sol); margin-bottom: 10px; } .sl-ro h2 { width: min-content; font: 900 clamp(2.4rem, 4vw, 4.6rem)/.92 var(--f-display); text-transform: uppercase; }
+    .sl-ro.va > * { animation: sel-up .8s .5s var(--ease) both; }
+    .sl button { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer; color: #eafaf6; background: rgba(12,28,28,.6); box-shadow: inset 0 1px 0 rgba(242,255,252,.32), inset 0 0 0 1px rgba(220,250,244,.18); transition: background .25s; } .sl button:hover { background: rgba(40,90,82,.75); } .sl button:focus-visible { outline: 2px solid var(--sol); outline-offset: 3px; }
+    .sl .sl-x { position: absolute; right: max(22px, env(safe-area-inset-right)); top: max(22px, env(safe-area-inset-top)); }
+    .sl-ba { position: absolute; right: clamp(22px, 3vw, 56px); bottom: clamp(30px, 6vh, 64px); display: flex; gap: 10px; }
+    .sl-ay { position: absolute; right: clamp(22px, 3vw, 56px); bottom: calc(clamp(30px, 6vh, 64px) + 62px); max-width: 230px; text-align: right; font-size: .84rem; line-height: 1.5; color: var(--cal-dim); pointer-events: none; transition: opacity .4s; }
+    @media (max-width: 900px) and (orientation: portrait) { .sl-ro { left: 20px; top: max(24px, env(safe-area-inset-top)); bottom: auto; max-width: calc(100vw - 110px); } .sl-ro p { margin-bottom: 6px; } .sl-ro h2 { width: auto; font-size: 2.3rem; } .sl-ba { left: 0; right: 0; justify-content: center; bottom: max(20px, env(safe-area-inset-bottom)); } .sl-ay { left: 20px; right: 20px; max-width: none; text-align: center; bottom: calc(max(20px, env(safe-area-inset-bottom)) + 58px); } }
+
     /* Meregildo escondido (meregildo.js) */
     .mg { position: absolute; display: block; pointer-events: none; overflow: hidden; } .mg img { display: block; width: 100%; height: auto; max-width: none; } .mg.fuera { visibility: hidden; }
     .mg-mano, .mg-mano * { cursor: pointer !important; }
@@ -1591,6 +1615,7 @@
       [].forEach.call(sec.querySelectorAll('.sel-arrow'), function (b) {
         b.addEventListener('click', function () { pick(cur + (+b.getAttribute('data-dir'))); });
       });
+      tabs.forEach(function (t, i) { t.addEventListener('jjelige', function () { pick(i); }); }); // la sala oscura cambia de personaje sin su golpe de efecto
       // flechas del teclado mientras la sección está a la vista
       document.addEventListener('keydown', function (e) {
         if (!visible || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -1772,8 +1797,8 @@
       var rt = 0; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { W = 0; if (inView) size(); }, 200); });
     })();
   </script>
-  <script src="audio.js?v=19"></script>
-  <script src="sonidos.js?v=3" defer></script>
+  <script src="audio.js?v=20"></script>
+  <script src="sonidos.js?v=4" defer></script>
   <script>
     // En móviles y tabletas, Los Krüger y La banda sueltan sus capas de imagen cuando están lejos: con todo a la vez el iPhone cerraba la página
     if (matchMedia('(pointer: coarse)').matches && 'IntersectionObserver' in window) (function () {
@@ -1784,10 +1809,11 @@
   <script src="portada.js?v=4" defer></script>
   <script src="v3d.js?v=2" defer></script>
   <script src="glitch.js?v=4" defer></script>
-  <script src="personajes3d.js?v=12" defer></script>
+  <script src="personajes3d.js?v=13" defer></script>
   <script src="movimiento.js?v=2" defer></script>
   <script src="efectos.js?v=1" defer></script>
   <script src="meregildo.js?v=2" defer></script>
+  <script src="sala.js?v=1" defer></script>
   <script>
     (function () {
       var b = document.getElementById('soundBtn');
