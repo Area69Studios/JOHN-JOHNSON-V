@@ -66,20 +66,53 @@
 
   /* ---------- récords de todos (Firebase por REST, la misma base que la web del IV) ---------- */
   // cada persona tiene una sola fila, {n: apodo, t: ms}. La prioridad es el tiempo: así se piden ya ordenados sin tocar las reglas de la base
-  var DB = 'https://jjiv-35527-default-rtdb.firebaseio.com/jj5_duelo_v1', FEO = /put[ao]|mierd|cabr[oó]n|gilipoll|maric[oó]n|zorra|polla|co[nñ]o|folla|nazi|hitler|nigg|fuck|bitch/i;
+  // q (de cada juego): db ruta en la base · lo, hi marcas posibles (siempre gana la más baja) · env dónde se apunta lo ya enviado · mio() y pon(t) la marca de este navegador · ve(t) cómo se escribe
+  var DB = 'https://jjiv-35527-default-rtdb.firebaseio.com/', FEO = /put[ao]|mierd|cabr[oó]n|gilipoll|maric[oó]n|zorra|polla|co[nñ]o|folla|nazi|hitler|nigg|fuck|bitch/i;
   function lee(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function guarda(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function yo() { var i = lee('jjid'); if (!/^[a-z0-9]{12,}$/.test(i)) { i = ''; while (i.length < 20) i += Math.random().toString(36).slice(2); i = i.slice(0, 20); guarda('jjid', i); } return i; }
   function limpio(n) { return String(n || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16); }
   function pideDB(u, op) { var c = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, 9000); op = op || {}; if (c) op.signal = c.signal; return fetch(u, op).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) { clearTimeout(t); return j; }, function (e) { clearTimeout(t); throw e; }); }
-  function lista() { return pideDB(DB + '.json?orderBy=%22%24priority%22&startAt=70&limitToFirst=100').then(function (j) { return Object.keys(j || {}).map(function (k) { var r = j[k] || {}; return { k: k, n: limpio(r.n), t: Math.round(r.t) }; }).filter(function (r) { return r.n && !FEO.test(r.n) && r.t >= 70 && r.t <= 999; }).sort(function (a, b) { return a.t - b.t; }); }); }
-  function apunta(n, t) { return pideDB(DB + '/' + yo() + '.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ n: n, t: t, '.priority': t }) }).then(function () { guarda('jjnombre', n); guarda('jjenviado', t); }); }
+  function lista(q) { return pideDB(DB + q.db + '.json?orderBy=%22%24priority%22&startAt=' + q.lo + '&limitToFirst=100').then(function (j) { return Object.keys(j || {}).map(function (k) { var r = j[k] || {}; return { k: k, n: limpio(r.n), t: Math.round(r.t) }; }).filter(function (r) { return r.n && !FEO.test(r.n) && r.t >= q.lo && r.t <= q.hi; }).sort(function (a, b) { return a.t - b.t; }); }); }
+  function apunta(q, n, t) { return pideDB(DB + q.db + '/' + yo() + '.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ n: n, t: t, '.priority': t }) }).then(function () { guarda('jjnombre', n); guarda(q.env, t); }); }
+
+  // los diez mejores, y tu fila aunque no estés entre ellos
+  function tablaRecords(o, q, jugar, edita) {
+    var mio = q.mio(), nombre = lee('jjnombre'), vez = tablaRecords.vez = (tablaRecords.vez || 0) + 1, otra = function (e) { tablaRecords(o, q, jugar, e); };
+    var p = pon(o, '<h2>' + q.titulo + '</h2><div class="du-li" aria-live="polite"></div><div class="du-yo"></div><div class="mg-bo"><button type="button" class="mg-1">Jugar</button></div>'), li = p.querySelector('.du-li'), pie = p.querySelector('.du-yo'), quita = window.JJCarga ? JJCarga(li, '72px') : function () {};
+    p.querySelector('.mg-1').addEventListener('click', jugar);
+    function sigue() { return vez === tablaRecords.vez && li.isConnected; }
+    function fallo() { if (!sigue()) return; quita(); li.innerHTML = '<p>Ahora mismo no se pueden cargar los récords.</p>'; var b = crea('button', 'du-rt', 'Reintentar'); b.type = 'button'; b.addEventListener('click', function () { otra(); }); li.appendChild(b); }
+    function formulario() {
+      pie.innerHTML = '<form><label for="duNo">' + q.tuya + ': <b>' + q.ve(mio) + '</b></label><div><input id="duNo" type="text" maxlength="16" placeholder="Tu apodo" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button type="submit">Guardar</button></div><p role="status"></p></form>';
+      var f = pie.firstChild, i = f.querySelector('input'), b = f.querySelector('button'), av = f.querySelector('p'); i.value = nombre; if (edita && !movil) i.focus({ preventScroll: true });
+      f.addEventListener('submit', function (e) { e.preventDefault(); var n = limpio(i.value); if (n.length < 2) { av.textContent = 'Escribe un apodo de al menos dos letras.'; return; } if (FEO.test(n)) { av.textContent = 'Ese apodo no puede salir aquí. Prueba con otro.'; return; } b.disabled = true; av.textContent = ''; apunta(q, n, mio).then(function () { if (sigue()) otra(); }, function () { b.disabled = false; av.textContent = 'No se ha podido guardar. Prueba otra vez.'; }); });
+    }
+    function pinta(L) {
+      if (!sigue()) return; quita(); li.innerHTML = ''; var id = yo(), pos = -1; L.forEach(function (r, i) { if (r.k === id) pos = i; });
+      if (pos >= 0 && (!mio || L[pos].t < mio)) { mio = L[pos].t; nombre = nombre || L[pos].n; q.pon(mio); guarda(q.env, mio); } // si en la lista tienes una marca mejor que la de este navegador, vale la de la lista
+      if (!L.length) li.appendChild(crea('p', '', 'Todavía no hay nadie. El primer puesto está libre.'));
+      else { var ol = crea('ol'); L.forEach(function (r, i) { if (i > 9 && i !== pos) return; var f = crea('li', (i === pos ? 'yo' : '') + (i > 9 ? ' lejos' : ''), '<span></span><b></b><i></i>'); f.children[0].textContent = i + 1; f.children[1].textContent = r.n; f.children[2].textContent = q.ve(r.t); ol.appendChild(f); }); li.appendChild(ol); }
+      if (!mio) { pie.innerHTML = '<p>' + q.falta + '</p>'; return; } if (edita || !nombre || +lee(q.env) !== mio) { formulario(); return; }
+      pie.innerHTML = '<p>' + (pos < 0 ? 'Con <b>' + q.ve(mio) + '</b> estás fuera de los cien primeros.' : 'Vas en el puesto <b>' + (pos + 1) + '</b>.') + ' <button type="button" class="du-ca">Cambiar apodo</button></p>'; pie.querySelector('button').addEventListener('click', function () { otra(true); });
+    }
+    // si ya tienes apodo y has mejorado, tu marca se sube sola
+    (nombre && mio && +lee(q.env) !== mio ? apunta(q, nombre, mio).catch(function () {}) : Promise.resolve()).then(function () { return lista(q); }).then(pinta).catch(fallo);
+  }
+  function copia(b, url, d) { // copia un enlace de reto y lo dice en el propio botón
+    var antes = b.textContent, ok = function () { b.textContent = 'Enlace copiado'; setTimeout(function () { b.textContent = antes; }, 2200); }, a = function () { var i = crea('textarea'); i.value = url; i.style.cssText = 'position:fixed;top:0;opacity:0;user-select:text;-webkit-user-select:text'; d.appendChild(i); i.focus({ preventScroll: true }); i.select(); var y = false; try { y = document.execCommand('copy'); } catch (e) {} i.remove(); b.focus({ preventScroll: true }); if (y) ok(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, a); else a();
+  }
+  function llega(f) { // quien entra con un enlace de reto va directo al juego cuando acaba la intro
+    var mira = setInterval(function () { if (root.classList.contains('intro-on') || root.classList.contains('fly') || document.hidden) return; clearInterval(mira); setTimeout(function () { if (!A) f(); }, 900); }, 200); if (history.replaceState) history.replaceState(null, '', location.pathname + location.hash);
+  }
 
   /* ---------- duelo ---------- */
   // lo que tarda John en cada asalto (ms). Quien le gana los tres desbloquea la revancha
   var JOHN = [520, 410, 320], REVANCHA = [330, 290, 255];
   var CARTA = [['Cuando quieras, figura.', 'Esa era de calentamiento.', 'Vale. Ya no me hace gracia.'], ['Ahora con las dos manos.', 'Te estoy viendo pestañear.', 'Ve despidiéndote del récord.']];
   function rango(t) { return t < 200 ? 'Mano fantasma' : t < 240 ? 'Leyenda de Costa Sur' : t < 285 ? 'Gatillo fácil' : t < 340 ? 'Forajido con papeles' : t < 420 ? 'Ayudante del sheriff' : 'Abuelo con escopeta'; }
+  var MARCA = { db: 'jj5_duelo_v1', lo: 70, hi: 999, env: 'jjenviado', titulo: 'Los más <em>rápidos</em>', tuya: 'Tu mejor disparo', falta: 'Gana un asalto a John y podrás apuntarte.', mio: function () { return +lee('jjduelo') || 0; }, pon: function (t) { guarda('jjduelo', t); }, ve: function (t) { return t + ' ms'; } };
   var RETO = (function () { var m = /[?&]duelo=(\d{2,4})(?:&|$)/.exec(location.search), n = m ? +m[1] : 0; return n >= 70 && n <= 999 ? n : 0; })(); // enlace de reto: ?duelo=243
   var BALA = '<svg viewBox="0 0 12 34" aria-hidden="true"><path d="M1.5 12C1.5 6 4 1.5 6 .8 8 1.5 10.5 6 10.5 12Z"/><path d="M1 13.5h10V29H1zM.4 30.4h11.2v3H.4z"/></svg>';
 
@@ -115,29 +148,7 @@
       var p = pon(o, '<h2>Duelo contra <em>John</em></h2>' + (RETO ? '<p class="du-re">Te han retado con <b>' + RETO + ' ms</b></p>' : '') + '<p>Tres asaltos, y en cada uno desenfunda más rápido. Cuando se haga la luz, ' + (movil ? 'toca la pantalla' : 'haz clic o pulsa espacio') + '. Si te adelantas, pierdes, así que no te fíes de cualquier ruido.</p>' + (mejor ? '<p class="jg-da">Tu récord: <b>' + mejor + ' ms</b></p>' : '') + '<div class="mg-bo"><button type="button" class="mg-1">Empezar</button><button type="button" class="du-rc">Récords</button></div>');
       p.querySelector('.mg-1').addEventListener('click', function () { nuevo(false); }); p.querySelector('.du-rc').addEventListener('click', function () { records(); });
     }
-    // los diez mejores, y tu fila aunque no estés entre ellos
-    function records(edita) {
-      limpia(); borra(); fase = 'records'; estado('rec'); var mio = +lee('jjduelo') || 0, nombre = lee('jjnombre'), vez = records.vez = (records.vez || 0) + 1;
-      var p = pon(o, '<h2>Los más <em>rápidos</em></h2><div class="du-li" aria-live="polite"></div><div class="du-yo"></div><div class="mg-bo"><button type="button" class="mg-1">Jugar</button></div>'), li = p.querySelector('.du-li'), pie = p.querySelector('.du-yo'), quita = window.JJCarga ? JJCarga(li, '72px') : function () {};
-      p.querySelector('.mg-1').addEventListener('click', function () { nuevo(false); });
-      function sigue() { return vez === records.vez && li.isConnected; }
-      function fallo() { if (!sigue()) return; quita(); li.innerHTML = '<p>Ahora mismo no se pueden cargar los récords.</p>'; var b = crea('button', 'du-rt', 'Reintentar'); b.type = 'button'; b.addEventListener('click', function () { records(); }); li.appendChild(b); }
-      function formulario() {
-        pie.innerHTML = '<form><label for="duNo">Tu mejor disparo: <b>' + mio + ' ms</b></label><div><input id="duNo" type="text" maxlength="16" placeholder="Tu apodo" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button type="submit">Guardar</button></div><p role="status"></p></form>';
-        var f = pie.firstChild, i = f.querySelector('input'), b = f.querySelector('button'), av = f.querySelector('p'); i.value = nombre; if (edita && !movil) i.focus({ preventScroll: true });
-        f.addEventListener('submit', function (e) { e.preventDefault(); var n = limpio(i.value); if (n.length < 2) { av.textContent = 'Escribe un apodo de al menos dos letras.'; return; } if (FEO.test(n)) { av.textContent = 'Ese apodo no puede salir aquí. Prueba con otro.'; return; } b.disabled = true; av.textContent = ''; apunta(n, mio).then(function () { if (sigue()) records(); }, function () { b.disabled = false; av.textContent = 'No se ha podido guardar. Prueba otra vez.'; }); });
-      }
-      function pinta(L) {
-        if (!sigue()) return; quita(); li.innerHTML = ''; var id = yo(), pos = -1; L.forEach(function (r, i) { if (r.k === id) pos = i; });
-        if (pos >= 0 && (!mio || L[pos].t < mio)) { mio = L[pos].t; nombre = nombre || L[pos].n; guarda('jjduelo', mio); guarda('jjenviado', mio); } // si en la lista tienes una marca mejor que la de este navegador, vale la de la lista
-        if (!L.length) li.appendChild(crea('p', '', 'Todavía no hay nadie. El primer puesto está libre.'));
-        else { var ol = crea('ol'); L.forEach(function (r, i) { if (i > 9 && i !== pos) return; var f = crea('li', (i === pos ? 'yo' : '') + (i > 9 ? ' lejos' : ''), '<span></span><b></b><i></i>'); f.children[0].textContent = i + 1; f.children[1].textContent = r.n; f.children[2].textContent = r.t + ' ms'; ol.appendChild(f); }); li.appendChild(ol); }
-        if (!mio) { pie.innerHTML = '<p>Gana un asalto a John y podrás apuntarte.</p>'; return; } if (edita || !nombre || +lee('jjenviado') !== mio) { formulario(); return; }
-        pie.innerHTML = '<p>' + (pos < 0 ? 'Con <b>' + mio + ' ms</b> estás fuera de los cien primeros.' : 'Vas en el puesto <b>' + (pos + 1) + '</b>.') + ' <button type="button" class="du-ca">Cambiar apodo</button></p>'; pie.querySelector('button').addEventListener('click', function () { records(true); });
-      }
-      // si ya tienes apodo y has mejorado, tu marca se sube sola
-      (nombre && mio && +lee('jjenviado') !== mio ? apunta(nombre, mio).catch(function () {}) : Promise.resolve()).then(lista).then(pinta).catch(fallo);
-    }
+    function records() { limpia(); borra(); fase = 'records'; estado('rec'); tablaRecords(o, MARCA, function () { nuevo(false); }); }
     function nuevo(r) { duro = r; asalto = 0; T = []; ronda(); }
 
     function ronda() {
@@ -215,17 +226,13 @@
       p.querySelector('.mg-1').addEventListener('click', function () { nuevo(gana || duro); }); if (!mejor) return; sube(p.querySelector('.du-ms'), mejor);
       var url = location.origin + location.pathname + '?duelo=' + mejor, texto = (gana ? 'He ganado a John Johnson. ' : '') + 'Mi mejor disparo: ' + mejor + ' ms. ¿Lo bajas? ' + url;
       comparte(p.querySelector('.jg-c'), { id: 'jj', sobre: 'Duelo contra John Johnson', titulo: [mejor + ' ms'], frase: 'Rango: ' + rango(mejor).toLowerCase().replace('costa sur', 'Costa Sur') + '. ¿Tú cuánto tardas?', filas: [0, 1, 2].map(function (i) { var r = T[i]; return ['Asalto ' + (i + 1), r && r.g ? r.t + ' ms' : r ? 'Caído' : '–']; }) }, 'duelo-john-johnson.jpg', texto);
-      p.querySelector('.du-en').addEventListener('click', function () {
-        var b = this, ok = function () { b.textContent = 'Enlace copiado'; setTimeout(function () { b.textContent = 'Copiar reto'; }, 2200); }, a = function () { var i = crea('textarea'); i.value = url; i.style.cssText = 'position:fixed;top:0;opacity:0;user-select:text;-webkit-user-select:text'; d.appendChild(i); i.focus({ preventScroll: true }); i.select(); var y = false; try { y = document.execCommand('copy'); } catch (e) {} i.remove(); b.focus({ preventScroll: true }); if (y) ok(); };
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, a); else a();
-      });
+      p.querySelector('.du-en').addEventListener('click', function () { copia(this, url, d); });
     }
     d.addEventListener('pointerdown', function (e) { if (e.button || (e.target.closest && e.target.closest('button'))) return; if (fase === 'carta') e.preventDefault(); if (fase === 'espera' || fase === 'fuego') { e.preventDefault(); dispara(e); } });
     o.tecla = function (e) { if (e.key !== ' ' && e.key !== 'Enter') return false; if (fase === 'carta') { e.preventDefault(); return true; } if (fase !== 'espera' && fase !== 'fuego') return false; e.preventDefault(); if (!e.repeat) dispara(e); return true; };
     inicio();
   }
-  // quien llega con un enlace de reto va directo al duelo cuando acaba la intro
-  if (RETO) { var mira = setInterval(function () { if (root.classList.contains('intro-on') || root.classList.contains('fly') || document.hidden) return; clearInterval(mira); setTimeout(function () { if (!A) duelo(); }, 900); }, 200); if (history.replaceState) history.replaceState(null, '', location.pathname + location.hash); }
+  if (RETO) llega(duelo);
 
   /* ---------- ¿quién eres? ---------- */
   // cada respuesta: texto, personaje que suma y, si lo hay, a quién le da un poco
@@ -261,5 +268,5 @@
   var L = sec.querySelector('#sf-jj .sf-l'), H = sec.querySelector('.sel-head'), F = document.querySelector('.fin-btns');
   function boton(padre, c, t, f, antes) { if (!padre) return; var b = crea('button', c); b.type = 'button'; b.textContent = t; b.addEventListener('click', f); padre.insertBefore(b, antes || null); }
   boton(L, 'jg-b', 'Retar a duelo', duelo); boton(H, 'jg-b jg-q', '¿Quién eres de Costa Sur?', test); boton(F, 'fin-q', '¿Quién eres de Costa Sur?', test, F && F.children[1]);
-  window.JJJuegos = { abre: abre, pon: pon, crea: crea, carga: carga, comparte: comparte, boton: boton, tiempos: JOHN, revancha: REVANCHA, duelo: duelo, test: test, gana: gana, cartel: cartel };
+  window.JJJuegos = { abre: abre, pon: pon, crea: crea, carga: carga, comparte: comparte, boton: boton, lista: lista, tabla: tablaRecords, copia: copia, llega: llega, tiempos: JOHN, revancha: REVANCHA, duelo: duelo, test: test, gana: gana, cartel: cartel };
 })();
