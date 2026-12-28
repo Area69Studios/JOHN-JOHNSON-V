@@ -251,15 +251,16 @@
     return { g: g, golpe: golpe, fin: function () { L.forEach(function (o) { try { o.stop(); } catch (e) {} }); g.disconnect(); } };
   }
   function sala(on) {
-    enSala = on; if (!ctx) return; var t = ctx.currentTime;
+    enSala = on; dispatchEvent(new CustomEvent('jjsala', { detail: on })); if (!ctx) return; var t = ctx.currentTime, sola = !playing && window.JJLista && JJLista.dron(); // sola: suena la playlist, así que solo se pone el zumbido encima
+    if (on && sola) ctx.resume();
     [[tapon.frequency, on ? 130 : 18000, on ? 1.1 : 1.6], [musica.gain, on ? .0001 : 1, on ? 1.9 : 1.4]].forEach(function (p) { p[0].cancelScheduledValues(t); p[0].setValueAtTime(Math.max(.0001, p[0].value), t); p[0].exponentialRampToValueAtTime(p[1], t + p[2]); });
     if (on) {
-      if (!playing) return; if (dron) { clearInterval(dron.tm); dron.fin(); } var d = dron = creaDron(ctx, comp); d.g.gain.setValueAtTime(0, t); d.g.gain.linearRampToValueAtTime(.2, t + 2.6);
+      if (!playing && !sola) return; if (dron) { clearInterval(dron.tm); dron.fin(); } var d = dron = creaDron(ctx, comp); d.g.gain.setValueAtTime(0, t); d.g.gain.linearRampToValueAtTime(.2, t + 2.6);
       var sig = t + 6; d.tm = setInterval(function () { if (ctx.currentTime > sig - .5) { d.golpe(sig); sig += 11 + Math.random() * 9; } }, 200);
-    } else if (dron) { var e = dron; dron = null; clearInterval(e.tm); e.g.gain.cancelScheduledValues(t); e.g.gain.setValueAtTime(e.g.gain.value, t); e.g.gain.linearRampToValueAtTime(0, t + 1.1); setTimeout(e.fin, 1300); }
+    } else if (dron) { var e = dron; dron = null; clearInterval(e.tm); e.g.gain.cancelScheduledValues(t); e.g.gain.setValueAtTime(e.g.gain.value, t); e.g.gain.linearRampToValueAtTime(0, t + 1.1); setTimeout(function () { e.fin(); if (!playing && !dron) ctx.suspend(); }, 1300); }
   }
 
-  function calla(on) { if (!dron || !ctx) return; var t = ctx.currentTime, p = dron.g.gain; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(on ? 0 : .2, t + (on ? 1.4 : 2.5)); } // silencio total antes del susto de Meregildo
+  function calla(on) { dispatchEvent(new CustomEvent('jjcalla', { detail: on })); if (!dron || !ctx) return; var t = ctx.currentTime, p = dron.g.gain; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(on ? 0 : .2, t + (on ? 1.4 : 2.5)); } // silencio total antes del susto de Meregildo
 
   function play() {
     if (!ctx) build();
@@ -283,7 +284,7 @@
     master.gain.setValueAtTime(master.gain.value, now);
     master.gain.linearRampToValueAtTime(0, now + 1.2);
     setTimeout(function () {
-      if (!playing) { clearInterval(timer); timer = null; ctx.suspend(); }
+      if (!playing) { clearInterval(timer); timer = null; if (!dron) ctx.suspend(); }
     }, 1400);
   }
 

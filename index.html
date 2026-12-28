@@ -1009,7 +1009,7 @@
     .fin-q { padding: 12px 22px; border-radius: 999px; border: 1px solid rgba(127,216,200, .5); background: rgba(77,201,182, .16); color: #eafaf6; font: 500 .92rem var(--f-text); cursor: pointer; }
     .fin-btns a:first-child { background: var(--cal); color: #080d10; border-color: transparent; }
     .fin-btns a:hover { transform: translateY(-2px); }
-    /* la playlist del capítulo: una barra bajo los botones que abre el reproductor de Spotify (solo se carga al pulsarla) */
+    /* la playlist del capítulo: una barra bajo los botones que abre el reproductor de YouTube (playlist.js; solo se carga al pulsarla) */
     .lista { position: relative; width: min(440px, 100%); }
     .lista-b {
       display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; padding: 11px 20px 11px 11px; border-radius: 18px; text-align: left; text-decoration: none; color: var(--cal);
@@ -1027,8 +1027,12 @@
     .lista-eq s:nth-child(2) { transform: scaleY(.75); } .lista-eq s:nth-child(3) { transform: scaleY(.5); } .lista-eq s:nth-child(4) { transform: scaleY(1); } .lista-eq s:nth-child(5) { transform: scaleY(.4); }
     .lista-p { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(100% + 12px); padding: 10px; border-radius: 22px; background: #0a1514; border: 1px solid rgba(77,201,182, .35); box-shadow: 0 30px 80px -10px rgba(0,0,0, .9); animation: sel-up .5s var(--ease) both; }
     .lista-p[hidden] { display: none; }
-    .lista-p iframe { display: block; width: 100%; height: min(352px, 56svh); border: 0; border-radius: 14px; background: #0a1514; color-scheme: normal; }
-    .lista-x { position: absolute; right: -10px; top: -14px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: #080d10; background: var(--cal); border: 0; }
+    .lista-v { position: relative; aspect-ratio: 16/9; min-height: 200px; width: 100%; border-radius: 14px; overflow: hidden; background: #050b0a; } .lista-v iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .fin-end :is(.fin-title, .fin-soon, .fin-btns) { transition: opacity .4s, visibility .4s; } .fin-end.lis :is(.fin-title, .fin-soon, .fin-btns) { opacity: 0; visibility: hidden; }
+    @media (min-width: 760px) { .lista-p { display: grid; grid-template-columns: 1.25fr 1fr; gap: 4px 12px; width: min(860px, calc(100vw - 80px)); left: 50%; right: auto; translate: -50% 0; } .lista-p .lista-v { min-height: 0; } .lista-p .lista-c { margin: 0; height: 0; min-height: 100%; max-height: none; } .lista-s { grid-column: 1 / -1; } }
+    .lista-c .sin { opacity: .45; } .lista-c { list-style: none; margin: 10px 0 0; padding: 0; max-height: clamp(42px, calc(100svh - 600px), 232px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(77,201,182, .5) transparent; } .lista-c button { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: baseline; padding: 9px 12px; border: 0; border-radius: 10px; background: none; color: var(--cal); text-align: left; cursor: pointer; transition: background .2s; } .lista-c button:hover { background: rgba(77,201,182, .12); } .lista-c button:focus-visible, .lista-s:focus-visible { outline: 2px solid var(--sol); outline-offset: -2px; }
+    .lista-c b { font: 500 .95rem/1.3 var(--f-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lista-c small { font: 400 .84rem/1.3 var(--f-text); color: var(--cal-dim); max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lista-c .on button { background: rgba(77,201,182, .18); } .lista-c .on b { color: var(--sol); } .lista-no { padding: 10px 12px; font-size: .95rem; } .lista-s { display: block; width: max-content; margin: 8px auto 2px; padding: 4px 8px; font-size: .88rem; color: var(--cal-dim); text-underline-offset: 3px; }
+    .lista-x { position: absolute; right: 0; top: -44px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: #080d10; background: var(--cal); border: 0; }
     .fin-foot {
       position: absolute; left: var(--gl); right: var(--gr); bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
       font-family: var(--f-data); font-size: .62rem; letter-spacing: .22em; text-transform: uppercase; color: var(--cal-dim);
@@ -1041,7 +1045,7 @@
     }
     @media (max-height: 520px) { /* móvil tumbado: todo el cierre cabe en la pantalla */
       .fin-end { gap: 9px; padding: 66px 20px 8px; } .fin-title { --t: 8.4svh; } .fin-foot { display: none; }
-      .fin-btns { margin: 0; } .fin-btns a { padding: 8px 16px; } .lista-b { padding: 7px 16px 7px 7px; } .lista-logo { width: 34px; height: 34px; } .lista-p iframe { height: 152px; }
+      .fin-btns { margin: 0; } .fin-btns a { padding: 8px 16px; } .lista-b { padding: 7px 16px 7px 7px; } .lista-logo { width: 34px; height: 34px; } .lista-p { width: min(680px, calc(100vw - 80px)); bottom: -14px; } .lista-s { display: none; }
     }
     @media (prefers-reduced-motion: reduce) { .fin { height: auto; } .fin-pin { position: relative; } .fin-view { display: none; } }
 
@@ -1139,7 +1143,7 @@
     .yh-m { font: 900 clamp(2.4rem, 4.8vw, 5rem)/.98 var(--f-display); text-transform: uppercase; color: #f2fffc; min-height: 3em; text-wrap: balance; text-shadow: 0 0 34px #010807, 0 0 12px #010807; } .yh-m::after { content: ""; display: inline-block; width: .42em; height: .72em; margin-left: .1em; background: var(--sol); animation: yh-c 1s steps(2) infinite; } @keyframes yh-c { 50% { opacity: 0; } }
     .yh-b { display: flex; align-items: center; gap: 14px; margin-top: 26px; font: 500 .95rem var(--f-text); color: #bff2e8; font-variant-numeric: tabular-nums; } .yh-b i { width: 190px; height: 5px; border-radius: 5px; background: rgba(222,228,234, .18); overflow: hidden; } .yh-b u { display: block; height: 100%; border-radius: 5px; background: var(--sol); transition: width .4s linear; }
     @media (max-width: 899px) and (orientation: portrait) { .yh-b { margin-top: 16px; } .yh-b i { flex: 1; } .yh-b span { white-space: nowrap; }  .yh-t { left: 22px; right: 22px; width: auto; top: auto; bottom: max(26px, env(safe-area-inset-bottom)); translate: none; } .yh-e { margin-bottom: 12px; } .yh-m { font-size: 2.7rem; } }
-    /* Los otros: personajes secundarios, foto, nombre y descripción. Para añadir a alguien, otro <li> */
+    /* Los aliados: personajes secundarios, foto, nombre y descripción. Para añadir a alguien, otro <li> */
     .otros { position: relative; z-index: 3; background: var(--bg); overflow-x: clip; } .ot { position: relative; display: grid; gap: clamp(28px, 4.6vh, 48px); padding: clamp(96px, 13vh, 140px) max(var(--gr), clamp(48px, 5vw, 96px), calc(50vw - 780px)) clamp(72px, 11vh, 120px) max(var(--gl), clamp(28px, 5vw, 96px), calc(50vw - 780px)); }
     .ot h2 { font-size: clamp(2.4rem, min(4.4vw, 8vh), 4.4rem); } .ot-fs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(28px, 4vw, 64px); } .ot-fs li { flex: 1 1 240px; max-width: 460px; }
     .ot-i { position: relative; display: block; width: min(100%, 44svh); margin-inline: auto; aspect-ratio: 4/5; overflow: hidden; border-radius: 22px; background: radial-gradient(90% 70% at 50% 35%, #0f3a34, #081413 75%); box-shadow: 0 30px 60px -24px rgba(0,0,0, .8); } .ot-i img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
@@ -1432,7 +1436,7 @@
   <section class="otros" id="otros" aria-labelledby="otrosTitle">
     <div class="gbg-w" aria-hidden="true"><div class="gbg"><i style="background-image:url(img/bg-suave.webp?v=1)"></i></div></div>
     <div class="ot">
-      <h2 class="banda-title" id="otrosTitle">Los <em>otros</em></h2>
+      <h2 class="banda-title" id="otrosTitle">Los <em>aliados</em></h2>
       <ul class="ot-fs">
         <li><span class="ot-i"><img src="img/ot-itzel.webp?v=1" width="960" height="1200" alt="Itzel Calihua" loading="lazy" decoding="async"></span><h3>Itzel Calihua</h3><p>Joven mexicana de Tijuana, vinculada a las apuestas clandestinas, las carreras ilegales y las redes criminales de la frontera. No es una combatiente: su valor está en sus contactos y su influencia. Sus conflictos personales y económicos con los Krüger la empujan a colaborar con Costa Sur.</p></li>
         <li><span class="ot-i"><img src="img/ot-karma.webp?v=1" width="960" height="1200" alt="Karma Poep Roken" loading="lazy" decoding="async"></span><h3>Karma Poep Roken</h3><p>También conocida como Cokretta. Neerlandesa de 21 años, de Ámsterdam y con raíces jamaicanas, relajada y poco convencional. Se mueve entre falsificaciones, apuestas y negocios turbios. Es amiga de John Johnson desde que coincidieron en Adelaida, y su lealtad pesa más que el dinero.</p></li>
@@ -1475,8 +1479,8 @@
         <p class="fin-soon">Próximamente</p>
         <div class="fin-btns"><a href="#previamente">Ver la saga desde el principio</a><a href="#top">Volver arriba ↑</a></div>
         <div class="lista" id="lista">
-          <div class="lista-p" id="listaP" hidden><button type="button" class="lista-x" aria-label="Cerrar la playlist"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
-          <a class="lista-b" href="https://open.spotify.com/playlist/7y2HuevtI6tl44cfBBwR4P" target="_blank" rel="noopener" aria-controls="listaP" aria-expanded="false"><svg class="lista-logo" viewBox="0 0 24 24" role="img" aria-label="Spotify"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z" fill="currentColor"/></svg><span><small>La playlist del capítulo</small><b>John Johnson 5</b></span><i class="lista-eq" aria-hidden="true"><s></s><s></s><s></s><s></s><s></s></i></a>
+          <div class="lista-p" id="listaP" hidden><button type="button" class="lista-x" aria-label="Cerrar la playlist"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><div class="lista-v"></div><ol class="lista-c" aria-label="Canciones"></ol><a class="lista-s" href="https://open.spotify.com/playlist/7y2HuevtI6tl44cfBBwR4P" target="_blank" rel="noopener">Escucharla en Spotify</a></div>
+          <a class="lista-b" href="https://www.youtube.com/playlist?list=PLdofRgeecOGQ" target="_blank" rel="noopener" aria-controls="listaP" aria-expanded="false"><svg class="lista-logo" viewBox="0 0 24 24" role="img" aria-label="YouTube"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.5 15.6V8.4l6.3 3.6z"/></svg><span><small>La playlist del capítulo</small><b>John Johnson 5</b></span><i class="lista-eq" aria-hidden="true"><s></s><s></s><s></s><s></s><s></s></i></a>
         </div>
       </div>
       <div class="fin-foot"><span><img src="img/a69.webp?v=3" alt="">© 2026 Área 69 Studios</span><span>Capítulo 05 · En preproducción</span></div>
@@ -1649,22 +1653,6 @@
       }
       addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
       upd();
-    })();
-  </script>
-  <script>
-    (function () { // playlist del capítulo: abre el reproductor de Spotify sin salir de la web
-      var b = document.querySelector('.lista-b'), p = document.getElementById('listaP'), x = document.querySelector('.lista-x'); if (!b || !p) return;
-      function abre(on) {
-        if (on && !p.querySelector('iframe')) {
-          var f = document.createElement('iframe'); f.title = 'Playlist de John Johnson 5 en Spotify'; f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
-          f.src = 'https://open.spotify.com/embed/playlist/7y2HuevtI6tl44cfBBwR4P?theme=0'; p.appendChild(f); if (window.JJCarga) { var quita = JJCarga(p, '60px'); f.addEventListener('load', quita, { once: true }); setTimeout(quita, 12000); }
-        }
-        if (on && window.JJMusic && JJMusic.isPlaying()) document.getElementById('soundBtn').click(); // que no suene encima la música de la web
-        p.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false');
-      }
-      b.addEventListener('click', function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); abre(p.hidden); });
-      x.addEventListener('click', function () { abre(false); b.focus(); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !p.hidden) { abre(false); b.focus(); } });
     })();
   </script>
   <script>
@@ -1886,7 +1874,7 @@
       var rt = 0; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { W = 0; if (inView) size(); }, 200); });
     })();
   </script>
-  <script src="audio.js?v=21"></script>
+  <script src="audio.js?v=22"></script>
   <script src="sonidos.js?v=10" defer></script>
   <script>
     // En móviles y tabletas, Los Krüger y La banda sueltan sus capas de imagen cuando están lejos: con todo a la vez el iPhone cerraba la página
@@ -1904,6 +1892,7 @@
   <script src="efectos.js?v=1" defer></script>
   <script src="meregildo.js?v=3" defer></script>
   <script src="sala.js?v=7" defer></script>
+  <script src="playlist.js?v=1" defer></script>
   <script src="juegos.js?v=5" defer></script>
   <script src="vigilia.js?v=1" defer></script>
   <script src="yen.js?v=2" defer></script>
@@ -1912,6 +1901,7 @@
       var b = document.getElementById('soundBtn');
       if (!window.JJMusic) return;
       function sync() {
+        if (window.JJLista && JJLista.suena()) return; // suena la playlist: el botón lo lleva playlist.js
         var on = JJMusic.isPlaying();
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
         b.setAttribute('aria-label', on ? 'Silenciar música' : 'Activar música');
