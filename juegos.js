@@ -18,7 +18,7 @@
     if (window.JJ3D && JJ3D.pausa) JJ3D.pausa(true); if (window.JJMusic && JJMusic.sala) JJMusic.sala(true);
     var o = { d: d, tx: d.querySelector('.jg-tx'), pj: d.querySelector('.jg-pj'), fig: null, cuadro: null, vivo: true };
     o.figura = function (id) { // el personaje en 3D; si no se puede, su render fijo
-      if (o.fig) o.fig.fin(); var c = o.pj.querySelector('canvas'), im = o.pj.querySelector('img'); if (im) im.remove(); c.style.display = ''; var quita = window.JJCarga ? JJCarga(d.querySelector('.jg-es'), '84px') : function () {};
+      if (o.quita) o.quita(); o.listo = false; if (o.fig) o.fig.fin(); var c = o.pj.querySelector('canvas'), im = o.pj.querySelector('img'); if (im) im.remove(); c.style.display = ''; var quita = window.JJCarga ? JJCarga(d.querySelector('.jg-es'), '84px') : function () {};
       o.fig = !calmo && window.JJ3D && JJ3D.suelto ? JJ3D.suelto(id, c, movil ? 900 : 1300) : null; o.quita = quita; if (!o.fig) fijo(id);
       o.id = id;
     };
@@ -226,5 +226,5 @@
   var L = sec.querySelector('#sf-jj .sf-l'), H = sec.querySelector('.sel-head'), F = document.querySelector('.fin-btns');
   function boton(padre, c, t, f, antes) { if (!padre) return; var b = crea('button', c); b.type = 'button'; b.textContent = t; b.addEventListener('click', f); padre.insertBefore(b, antes || null); }
   boton(L, 'jg-b', 'Retar a duelo', duelo); boton(H, 'jg-b jg-q', '¿Quién eres de Costa Sur?', test); boton(F, 'fin-q', '¿Quién eres de Costa Sur?', test, F && F.children[1]);
-  window.JJJuegos = { tiempos: JOHN, revancha: REVANCHA, duelo: duelo, test: test, gana: gana, cartel: cartel };
+  window.JJJuegos = { abre: abre, pon: pon, crea: crea, carga: carga, comparte: comparte, boton: boton, tiempos: JOHN, revancha: REVANCHA, duelo: duelo, test: test, gana: gana, cartel: cartel };
 })();
