@@ -57,7 +57,7 @@
     vistos[h.i] = 1; guarda(); var n = cuenta(); if (window.JJSonido) JJSonido('hallazgo', n); if (window.JJGlitch) JJGlitch({ full: true, dur: 320 }); if (navigator.vibrate) navigator.vibrate([20, 60, 40]);
     document.documentElement.classList.remove('mg-mano'); setTimeout(function () { quita(h); }, 130); // se va en mitad del glitch
     if (!av) { av = document.createElement('div'); av.className = 'mg-av'; av.setAttribute('role', 'status'); document.body.appendChild(av); }
-    av.innerHTML = '<span class="mg-ca"><img src="img/mere-busto.webp?v=1" alt=""></span><span><b>Meregildo encontrado</b><small>' + FR[n - 1] + '</small></span><em>' + n + '<i>/' + N + '</i></em>'; void av.offsetWidth; av.classList.add('on'); clearTimeout(tm); tm = setTimeout(function () { av.classList.remove('on'); }, n < N ? 4200 : 1500);
+    av.innerHTML = '<span class="mg-ca"><img src="img/mere-icono.webp?v=1" alt=""></span><span><b>Meregildo encontrado</b><small>' + FR[n - 1] + '</small></span><em>' + n + '<i>/' + N + '</i></em>'; void av.offsetWidth; av.classList.add('on'); clearTimeout(tm); tm = setTimeout(function () { av.classList.remove('on'); }, n < N ? 4200 : 1500);
     linea(); if (n === N) setTimeout(abre, 1500);
   }
 

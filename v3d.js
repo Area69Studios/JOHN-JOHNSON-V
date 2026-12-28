@@ -124,5 +124,7 @@
   var lk = document.querySelector('.lockup'), hero = document.querySelector('.hero .vm'), fin = document.querySelector('.fin-v'), sec = document.getElementById('final');
   if (!hero || !init()) return;
   monta(hero, lk, function () { return !root.classList.contains('scrolled') && !root.classList.contains('intro-on'); });
+  var sv = document.querySelector('.sino-v'), sn = document.getElementById('sinopsis');
+  if (sv && sn) { var os = monta(sv, document.querySelector('.sino-title'), function () { return sn.classList.contains('in'); }); new MutationObserver(os.kick).observe(sn, { attributes: true, attributeFilter: ['class'] }); }
   if (fin) { var o = monta(fin, document.querySelector('.fin-title'), function () { return sec.classList.contains('end'); }); new MutationObserver(o.kick).observe(sec, { attributes: true, attributeFilter: ['class'] }); }
 })();
