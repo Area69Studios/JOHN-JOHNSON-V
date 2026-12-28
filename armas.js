@@ -2,36 +2,36 @@
    Se gira con el dedo o el ratón y se amplía con un clic. Cada modelo solo se pide cuando toca verlo, y solo se dibuja mientras algo se mueve. */
 (function () {
   var ARMAS = {
-    jj: { n: 'Dan Wesson', d: 'Revólver de 8 pulgadas', a: .415, t: [
+    jj: { w: 1430, p: [[0,0],[-260,0],[-350,0],[-60,190],[-260,-60],[-275,-130],[-25,-300],[160,-300],[15,-50],[95,-65],[-5,205],[130,125],[130,125,120],[0,0,120],[-160,150]], n: 'Dan Wesson', d: 'Revólver de 8 pulgadas', a: .415, t: [
       'El Dan Wesson Model 15-2 VH8 es un revólver de origen estadounidense, fabricado clásicamente en Monson, Massachusetts.',
       'Apareció aproximadamente en 1975-1976 y se hizo muy popular a finales de los años setenta y durante los ochenta.',
       'Utiliza munición .357 Magnum, aunque también puede disparar cartuchos .38 Special.',
       'Destaca por su cañón pesado y ventilado de 8 pulgadas, que además podía intercambiarse por otros de distinta longitud.'] },
-    tomas: { n: 'MK18', d: 'Carabina corta', a: .445, t: [
+    tomas: { w: 1120, p: [[0,100],[0,-60],[-90,-60],[-175,-60],[-125,60],[0,-112],[0,-180],[90,50],[60,-80],[0,60],[0,100,95],[-5,220],[50,190],[-30,235],[-15,150],[320,50],[105,50]], n: 'MK18', d: 'Carabina corta', a: .445, t: [
       'La MK18 es una carabina corta de origen estadounidense, desarrollada para unidades de operaciones especiales a partir de la plataforma M4.',
       'Sus primeras versiones aparecieron a principios de los años 2000, popularizándose después la configuración Mod 1 hacia 2009.',
       'Utiliza munición 5,56×45 mm OTAN, normalmente con cargadores de 30 cartuchos.',
       'Su cañón de 10,3 pulgadas la hace muy manejable en interiores, mientras que los detalles dorados serían una personalización posterior.'] },
-    shima: { n: 'Katana Kalimeña', d: 'Katana dentada', a: .15, r: -.3, t: [
+    shima: { w: 2250, p: [[0,0],[70,15],[135,30],[330,73],[235,52],[405,90],[525,117],[525,117,75],[650,146],[525,10]], n: 'Katana Kalimeña', d: 'Katana dentada', a: .15, r: -.3, t: [
       'La Katana dentada, también conocida como Katana Kalimeña, es una espada de inspiración japonesa con una longitud total de 105 cm.',
       'Aunque sigue la forma curva de una katana tradicional, su hoja presenta grandes muescas que le dan un aspecto agresivo y primitivo.',
       'Esas hendiduras no pertenecen a las katanas históricas, por lo que sería una pieza artesanal o personalizada, no un arma tradicional japonesa.',
       'Su diseño está pensado tanto para cortar como para desgarrar, convirtiéndola en un arma intimidante y muy característica.'] },
-    emilio: { n: 'M4', d: 'Carabina AR-15', a: .29, t: [
+    emilio: { w: 1360, p: [[0,115],[0,-70],[-110,-70],[-200,-70],[-150,55],[0,-130],[0,-190],[100,50],[75,-112],[0,52],[0,115,100],[0,230],[60,190],[-30,240],[-20,172],[390,50],[165,50],[-150,130]], n: 'M4', d: 'Carabina AR-15', a: .29, t: [
       'Es una carabina de plataforma AR-15/M4, de origen estadounidense.',
       'La M4 entró en servicio en 1994, aunque el guardamanos KeyMod y el acabado desierto son propios de configuraciones de los años 2010.',
       'Utiliza munición 5,56×45 mm OTAN, normalmente con cargadores de 30 cartuchos.',
       'Su cañón de longitud estándar ofrece un equilibrio entre alcance, precisión y manejabilidad.'] },
-    kaia: { n: 'M4 Ronin', d: 'Carabina corta', a: .482, m: .42, t: [
+    kaia: { w: 1416, p: [[0,115],[0,-75],[120,-75],[240,-75],[150,70],[0,-130],[0,-190],[-90,45],[-70,-118],[0,72],[0,115,115],[0,240],[-60,195],[30,245],[20,170],[-470,45],[-110,160],[0,-75,120],[-330,45]], n: 'M4 Ronin', d: 'Carabina corta', a: .482, m: .42, t: [
       'Es una carabina corta de plataforma AR-15/M4, de origen estadounidense y configuración moderna tipo SBR.',
       'La familia M4 entró en servicio en 1994 como versión acortada del M16.',
       'Utiliza munición 5,56×45 mm OTAN, normalmente con cargadores de 30 cartuchos.',
       'Su cañón corto y su culata compacta la hacen especialmente manejable en espacios cerrados.'] }
-  }; // a: alto entre ancho; r: ladeada; m: hacia dónde mira en reposo; t: lo que cuenta de ella Malpa, una frase por párrafo
+  }; // a: alto entre ancho; r: ladeada; m: hacia dónde mira en reposo; t: lo que cuenta de ella Malpa, una frase por párrafo; p: adónde va cada grupo de piezas al desmontarla [x, y, a cada lado], en píxeles de su dibujo, que mide w de ancho
   var calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches, movil = window.matchMedia('(pointer: coarse)').matches, PI = Math.PI, RX = .13;
   var gc = null, gl = null, U = {}, roto = false, tx = {};
-  var VS = 'attribute vec3 p;attribute vec4 n;attribute vec2 m;uniform mat3 R;uniform vec3 k;uniform vec2 o;varying vec3 P,N,D;varying vec3 q;' + // k: zoom, alto entre ancho del lienzo, ladeo
-    'void main(){P=p/24000.;N=n.xyz;q=vec3(n.w/127.,m.x,m.y/255.);vec3 v=P*R;D=R*(vec3(0.,0.,2.6)-v);float c=cos(k.z),s=sin(k.z);v.xy=mat2(c,s,-s,c)*v.xy;gl_Position=vec4(v.x*2./k.x,v.y*2./(k.x*k.y),-v.z*1.4,(2.6-v.z)/2.6);gl_Position.xy+=o*gl_Position.w;}';
+  var VS = 'attribute vec3 p;attribute vec4 n;attribute vec2 m;uniform mat3 R;uniform vec3 k;uniform vec2 o;uniform float d;uniform vec3 G[19];varying vec3 P,N,D;varying vec3 q;' + // k: zoom, alto entre ancho del lienzo, ladeo
+    'void main(){P=p/24000.;N=n.xyz;float g=floor((m.x+.5)/13.),mt=m.x-g*13.,s2=m.y/255.;vec3 w=G[int(g+.5)];q=vec3(mt>8.5&&mt<9.5?n.w/127.:mix(n.w/127.,s2,d),mt,s2);vec3 v=(P+vec3(w.xy,w.z*sign(P.z)))*R;D=R*(vec3(0.,0.,2.6)-v);float c=cos(k.z),s=sin(k.z);v.xy=mat2(c,s,-s,c)*v.xy;gl_Position=vec4(v.x*2./k.x,v.y*2./(k.x*k.y),-v.z*1.4,(2.6-v.z)/2.6);gl_Position.xy+=o*gl_Position.w;}';
   var FS = '#extension GL_OES_standard_derivatives:enable\nprecision highp float;uniform mat3 R;varying vec3 P,N,D;varying vec3 q;' +
     'float h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}' +
     'float no(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}' +
@@ -55,36 +55,42 @@
     if (gl) return true; if (roto) return false; roto = true; gc = document.createElement('canvas'); gl = gc.getContext('webgl', { alpha: true, antialias: true, depth: true, premultipliedAlpha: true }); if (!gl) return false;
     if (!gl.getExtension('OES_standard_derivatives') || !gl.getExtension('OES_element_index_uint')) { gl = null; return false; }
     var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); ['p', 'n', 'm'].forEach(function (a, i) { gl.bindAttribLocation(p, i, a); gl.enableVertexAttribArray(i); }); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(p)); gl = null; return false; } gl.useProgram(p);
-    U.R = gl.getUniformLocation(p, 'R'); U.k = gl.getUniformLocation(p, 'k'); U.o = gl.getUniformLocation(p, 'o'); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.clearColor(0, 0, 0, 0);
+    U.R = gl.getUniformLocation(p, 'R'); U.k = gl.getUniformLocation(p, 'k'); U.o = gl.getUniformLocation(p, 'o'); U.d = gl.getUniformLocation(p, 'd'); U.G = gl.getUniformLocation(p, 'G'); if (!U.G) U.G = gl.getUniformLocation(p, 'G[0]'); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.clearColor(0, 0, 0, 0);
     gc.addEventListener('webglcontextlost', function (e) { e.preventDefault(); gl = null; tx = {}; [].forEach.call(document.querySelectorAll('.sf-arma'), function (c) { c.hidden = true; }); cierra(); }); roto = false; return true;
   }
   function pide(id, f) { // el modelo, una sola vez; en la gráfica solo queda el del arma que se está viendo
     if (tx[id]) return f(); if (!window.DecompressionStream || !abre()) return f(true);
-    fetch('img/arma-' + id + '.bin?v=4').then(function (r) { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); }).then(function (b) {
+    fetch('img/arma-' + id + '.bin?v=5').then(function (r) { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); }).then(function (b) {
       if (!gl) return f(true); if (tx[id]) return f(); var h = new Uint32Array(b, 0, 2), nv = h[0], ni = h[1] * 3, o = 16, D = new Int16Array(b, o, nv * 3), V = new ArrayBuffer(nv * 12), S = new Int16Array(V), B = new Int8Array(V), W = new Uint8Array(V), i, a; o += nv * 6;
       for (a = 0; a < 3; a++) { var s = 0; for (i = 0; i < nv; i++) { s = (s + D[a * nv + i]) << 16 >> 16; S[i * 6 + a] = s; } } // viene en diferencias
-      var N = new Int8Array(b, o, nv * 3), M = new Uint8Array(b, o + nv * 3, nv * 3); o += nv * 6; for (i = 0; i < nv; i++) { a = i * 12; W[a + 6] = M[nv + i]; W[a + 7] = M[2 * nv + i]; B[a + 8] = N[i]; B[a + 9] = N[nv + i]; B[a + 10] = N[2 * nv + i]; B[a + 11] = M[i] >> 1; }
+      var gr = []; var N = new Int8Array(b, o, nv * 3), M = new Uint8Array(b, o + nv * 3, nv * 3); o += nv * 6; for (i = 0; i < nv; i++) { a = i * 12; W[a + 6] = M[nv + i]; W[a + 7] = M[2 * nv + i]; B[a + 8] = N[i]; B[a + 9] = N[nv + i]; B[a + 10] = N[2 * nv + i]; B[a + 11] = M[i] >> 1; var g = gr[M[nv + i] / 13 | 0] || (gr[M[nv + i] / 13 | 0] = [9e9, -9e9, 9e9, -9e9]), x = S[i * 6], y = S[i * 6 + 1]; if (x < g[0]) g[0] = x; if (x > g[1]) g[1] = x; if (y < g[2]) g[2] = y; if (y > g[3]) g[3] = y; }
       var Q = new Uint8Array(b, o), I = new Uint32Array(ni), t = 0; for (i = 0; i < ni; i++) { t = (t + (Q[i] | Q[ni + i] << 8 | Q[2 * ni + i] << 16 | Q[3 * ni + i] << 24)) | 0; I[i] = t; }
       for (var k in tx) { gl.deleteBuffer(tx[k].v); gl.deleteBuffer(tx[k].i); delete tx[k]; }
-      var T = { v: gl.createBuffer(), i: gl.createBuffer(), n: ni }; gl.bindBuffer(gl.ARRAY_BUFFER, T.v); gl.bufferData(gl.ARRAY_BUFFER, V, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, T.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW); tx[id] = T; f();
+      var T = { v: gl.createBuffer(), i: gl.createBuffer(), n: ni, e: abierta(id, gr) }; gl.bindBuffer(gl.ARRAY_BUFFER, T.v); gl.bufferData(gl.ARRAY_BUFFER, V, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, T.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW); tx[id] = T; f();
     }).catch(function (e) { console.warn('arma', e); f(true); });
   }
-  function pinta(id, W, Hh, ry, rx, zoom, aire, cerca, px, py) {
+  function abierta(id, gr) { // lo que ocupa desmontada, para que quepa entera, y en qué orden sale cada grupo: primero los que van más lejos
+    var A = ARMAS[id], b = [9, -9, 9, -9], L = 0, far = A.p.map(function (q) { var l = Math.hypot(q[0], q[1], q[2] || 0); L = Math.max(L, l); return l; }); gr.forEach(function (g, i) { var q = A.p[i], x = q[0] / A.w, y = -q[1] / A.w; b[0] = Math.min(b[0], g[0] / 24000 + x); b[1] = Math.max(b[1], g[1] / 24000 + x); b[2] = Math.min(b[2], g[2] / 24000 + y); b[3] = Math.max(b[3], g[3] / 24000 + y); });
+    return { x: (b[0] + b[1]) / 2, y: (b[2] + b[3]) / 2, w: b[1] - b[0], h: b[3] - b[2], r: far.map(function (l) { return 1 - l / L; }) };
+  }
+  var GG = new Float32Array(57), suave = function (t) { t = Math.max(0, Math.min(1, t)); return t * t * t * (t * (6 * t - 15) + 10); };
+  function pinta(id, W, Hh, ry, rx, zoom, aire, cerca, px, py, des) {
     var A = ARMAS[id], T = tx[id], a = Math.cos(ry), s = Math.sin(ry), c = Math.cos(rx), e = Math.sin(rx), ro = A.r || 0, q = Math.abs(ro); if (!T) return; if (gc.width !== W || gc.height !== Hh) { gc.width = W; gc.height = Hh; } gl.viewport(0, 0, W, Hh); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.bindBuffer(gl.ARRAY_BUFFER, T.v); gl.vertexAttribPointer(0, 3, gl.SHORT, false, 12, 0); gl.vertexAttribPointer(1, 4, gl.BYTE, false, 12, 8); gl.vertexAttribPointer(2, 2, gl.UNSIGNED_BYTE, false, 12, 6); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, T.i);
-    zoom = Math.max(zoom, (A.a * Math.cos(q) + Math.sin(q)) * (aire || 1.36) * W / Hh) / (cerca || 1); /* que quepa entera también a lo alto */ gl.uniformMatrix3fv(U.R, false, [a, 0, -s, s * e, c, a * e, s * c, -e, a * c]); gl.uniform3f(U.k, zoom, Hh / W, ro); cerca = (cerca || 1) - 1; gl.uniform2f(U.o, -(px || 0) * cerca, (py || 0) * cerca); gl.drawElements(gl.TRIANGLES, T.n, gl.UNSIGNED_INT, 0);
+    des = des || 0; var X = T.e, ds = suave(des), i; for (i = 0; i < A.p.length; i++) { var g = A.p[i], t = suave(des * 1.45 - X.r[i] * .45); GG[i * 3] = g[0] / A.w * t - X.x * ds; GG[i * 3 + 1] = -g[1] / A.w * t - X.y * ds; GG[i * 3 + 2] = (g[2] || 0) / A.w * t; } gl.uniform3fv(U.G, GG); gl.uniform1f(U.d, ds);
+    zoom = Math.max(zoom, (A.a * Math.cos(q) + Math.sin(q)) * (aire || 1.36) * W / Hh); if (ds) zoom += (Math.max((X.w * Math.cos(q) + X.h * Math.sin(q)) * 1.1, (X.h * Math.cos(q) + X.w * Math.sin(q)) * 1.28 * W / Hh) - zoom) * ds; zoom /= cerca || 1; /* que quepa entera también a lo alto */ gl.uniformMatrix3fv(U.R, false, [a, 0, -s, s * e, c, a * e, s * c, -e, a * c]); gl.uniform3f(U.k, zoom, Hh / W, ro); cerca = (cerca || 1) - 1; gl.uniform2f(U.o, -(px || 0) * cerca, (py || 0) * cerca); gl.drawElements(gl.TRIANGLES, T.n, gl.UNSIGNED_INT, 0);
   }
 
   function visor(caja, id, op) { // un lienzo que se gira: inercia y, al rato, vuelve a su postura
-    var RY = ARMAS[id].m || -.42, cv = document.createElement('canvas'), cx = cv.getContext('2d'), raf = 0, prev = 0, ry = RY, rx = RX, vy = 0, vx = 0, mx = 0, my = 0, sx = 0, sy = 0, coge = null, suelta = 0, listo = false, W = 0, H = 0, esc = 1, lento = 0, vivo = true, movido = 0, sucio = true, zo = 1, zq = 1, fx = 0, fy = 0, px = 0, py = 0, dedos = {}, sep = 0;
+    var RY = ARMAS[id].m || -.42, cv = document.createElement('canvas'), cx = cv.getContext('2d'), raf = 0, prev = 0, ry = RY, rx = RX, vy = 0, vx = 0, mx = 0, my = 0, sx = 0, sy = 0, coge = null, suelta = 0, listo = false, W = 0, H = 0, esc = 1, lento = 0, vivo = true, movido = 0, sucio = true, zo = 1, zq = 1, fx = 0, fy = 0, px = 0, py = 0, dedos = {}, sep = 0, des = 0, dq = 0;
     cv.setAttribute('aria-hidden', 'true'); caja.appendChild(cv);
     function mide() { var w = cv.clientWidth, h = cv.clientHeight; /* el lienzo sobresale un poco: al girar no se corta */ if (!w || !h) return; var d = Math.min(2, Math.max(1.6, devicePixelRatio || 1)) * esc; d = Math.min(d, (movil ? 900 : 1500) / w); W = Math.round(w * d); H = Math.round(h * d); cv.width = W; cv.height = H; sucio = true; kick(); }
     function frame(now) {
       raf = 0; if (!vivo || !listo || !gl || !W || document.hidden || !op.activa()) { prev = 0; return; } var dt = prev ? Math.min(.05, (now - prev) / 1000) : .016;
-      if (prev && now - prev > 60 && now - prev < 500) { if (++lento > 12 && esc > .55) { esc = .55; lento = 0; mide(); } } else lento = Math.max(0, lento - .2); prev = now; sx += (mx - sx) * Math.min(1, dt * 6); sy += (my - sy) * Math.min(1, dt * 6); zo += (zq - zo) * Math.min(1, dt * 9); fx += (px - fx) * Math.min(1, dt * 7); fy += (py - fy) * Math.min(1, dt * 7);
+      if (prev && now - prev > 60 && now - prev < 500) { if (++lento > 12 && esc > .55) { esc = .55; lento = 0; mide(); } } else lento = Math.max(0, lento - .2); prev = now; if (des !== dq) des = calmo ? dq : dq > des ? Math.min(1, des + dt / 1.7) : Math.max(0, des - dt / 1.35); sx += (mx - sx) * Math.min(1, dt * 6); sy += (my - sy) * Math.min(1, dt * 6); zo += (zq - zo) * Math.min(1, dt * 9); fx += (px - fx) * Math.min(1, dt * 7); fy += (py - fy) * Math.min(1, dt * 7);
       if (!coge) { var casa = RY + Math.round((ry + vy * .35 - RY) / (2 * PI)) * 2 * PI, k = Math.max(0, Math.min(1, (now - suelta) / 1100)); k *= k; vy += ((casa - ry) * 13 * k - vy * (.9 + 4.6 * k)) * dt; vx += ((RX - rx) * 22 * k - vx * (2 + 5 * k)) * dt; ry += vy * dt; rx = Math.max(-1.35, Math.min(1.35, rx + vx * dt)); }
-      pinta(id, W, H, ry + sx * .28, rx + sy * .14, op.zoom, op.aire, zo, fx, fy); cx.clearRect(0, 0, W, H); cx.drawImage(gc, 0, 0); sucio = false;
-      if (coge || now - suelta < 1300 || Math.abs(vy) + Math.abs(vx) > .004 || Math.abs(mx - sx) + Math.abs(my - sy) > .004 || Math.abs(zq - zo) + (zo > 1.01 ? Math.abs(px - fx) + Math.abs(py - fy) : 0) > .003) kick(); else prev = 0; // quieta, no gasta nada
+      pinta(id, W, H, ry + sx * .28, rx + sy * .14, op.zoom, op.aire, zo, fx, fy, des); cx.clearRect(0, 0, W, H); cx.drawImage(gc, 0, 0); sucio = false;
+      if (des !== dq || coge || now - suelta < 1300 || Math.abs(vy) + Math.abs(vx) > .004 || Math.abs(mx - sx) + Math.abs(my - sy) > .004 || Math.abs(zq - zo) + (zo > 1.01 ? Math.abs(px - fx) + Math.abs(py - fy) : 0) > .003) kick(); else prev = 0; // quieta, no gasta nada
     }
     function kick() { if (!raf && vivo) raf = requestAnimationFrame(frame); }
     caja.addEventListener('pointerdown', function (e) { if (e.button) return; coge = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; movido = 0; vy = vx = 0; if (e.pointerType === 'mouse') e.preventDefault(); caja.classList.add('coge'); kick(); });
@@ -105,8 +111,8 @@
     }
     addEventListener('pointermove', mueve, { passive: true }); addEventListener('pointerup', deja); addEventListener('pointercancel', deja); addEventListener('pointermove', pasa, { passive: true }); addEventListener('jjmueve', gira); var ro = window.ResizeObserver ? new ResizeObserver(mide) : null; if (ro) ro.observe(caja); else addEventListener('resize', mide);
     return {
-      entra: function () { if (!vivo) return; var quita = !listo && window.JJCarga ? JJCarga(caja, op.carga) : null; pide(id, function (mal) { if (quita) quita(); if (!vivo) return; if (mal) { if (op.mal) op.mal(); return; } listo = true; mide(); if (!calmo) { ry = RY - 2.2; vy = 5.5; suelta = performance.now() - 300; } kick(); }); }, // al aparecer llega girando
-      gira: function (a, b) { vy += a; vx += b; suelta = performance.now(); kick(); }, kick: kick, clic: function () { return movido < 8; }, pon: function (a, b) { ry = a; rx = b; vy = vx = 0; suelta = performance.now() + 1e9; sx = sy = mx = my = 0; pinta(id, W, H, ry, rx, op.zoom, op.aire, zo, fx, fy); cx.clearRect(0, 0, W, H); cx.drawImage(gc, 0, 0); return cv; },
+      entra: function () { if (!vivo) return; var quita = !listo && window.JJCarga ? JJCarga(caja, op.carga) : null; pide(id, function (mal) { if (quita) quita(); if (!vivo) return; if (mal) { if (op.mal) op.mal(); return; } listo = true; if (op.lista) op.lista(); mide(); if (!calmo) { ry = RY - 2.2; vy = 5.5; suelta = performance.now() - 300; } kick(); }); }, // al aparecer llega girando
+      desmonta: function (si, ya) { dq = si ? 1 : 0; if (ya) des = dq; zq = 1; kick(); }, gira: function (a, b) { vy += a; vx += b; suelta = performance.now(); kick(); }, kick: kick, clic: function () { return movido < 8; }, pon: function (a, b) { ry = a; rx = b; vy = vx = 0; suelta = performance.now() + 1e9; sx = sy = mx = my = 0; pinta(id, W, H, ry, rx, op.zoom, op.aire, zo, fx, fy, des); cx.clearRect(0, 0, W, H); cx.drawImage(gc, 0, 0); return cv; },
       fuera: function () { vivo = false; cancelAnimationFrame(raf); if (ro) ro.disconnect(); else removeEventListener('resize', mide); removeEventListener('pointermove', mueve); removeEventListener('pointerup', deja); removeEventListener('pointercancel', deja); removeEventListener('pointermove', pasa); removeEventListener('jjmueve', gira); cv.remove(); }
     };
   }
@@ -115,15 +121,16 @@
   var D = null, dv = null, foco = null;
   function amplia(id, chica) {
     if (D) return; var A = ARMAS[id]; foco = document.activeElement; D = document.createElement('div'); D.className = 'ar-g'; D.setAttribute('role', 'dialog'); D.setAttribute('aria-modal', 'true'); D.setAttribute('aria-label', A.n);
-    D.innerHTML = '<div class="ar-v" tabindex="0" aria-label="Gira el arma con las flechas"></div><div class="ar-t"><h3></h3><p class="ar-d"></p><div class="ar-p"></div></div><button class="ar-x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>';
+    D.innerHTML = '<div class="ar-v" tabindex="0" aria-label="Gira el arma con las flechas"></div><button class="ar-b" type="button" hidden>Desmontar</button><div class="ar-t"><h3></h3><p class="ar-d"></p><div class="ar-p"></div></div><button class="ar-x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>';
     D.querySelector('h3').textContent = A.n; D.querySelector('.ar-d').textContent = A.d; if (A.t) { D.classList.add('con'); A.t.forEach(function (x) { var q = document.createElement('p'); q.textContent = x; D.querySelector('.ar-p').appendChild(q); }); } document.body.appendChild(D); document.documentElement.classList.add('ar-ab'); if (window.JJ3D && JJ3D.pausa) JJ3D.pausa(true); if (window.JJSonido) JJSonido('sala');
-    dv = visor(D.querySelector('.ar-v'), id, { zoom: 1.08, aire: 1.16, libre: true, carga: '84px', activa: function () { return !!D; }, mal: cierra }); dv.entra(); requestAnimationFrame(function () { if (D) D.classList.add('on'); });
+    dv = visor(D.querySelector('.ar-v'), id, { zoom: 1.08, aire: 1.16, libre: true, carga: '84px', activa: function () { return !!D; }, mal: cierra, lista: function () { if (D) D.querySelector('.ar-b').hidden = false; } }); dv.entra(); requestAnimationFrame(function () { if (D) D.classList.add('on'); });
+    var B = D.querySelector('.ar-b'), suelto = false; B.addEventListener('click', function () { suelto = !suelto; dv.desmonta(suelto); B.textContent = suelto ? 'Volver a montar' : 'Desmontar'; if (window.JJSonido) { JJSonido(suelto ? 'gira' : 'hierro'); clearTimeout(B.t); if (!suelto && !calmo) B.t = setTimeout(function () { if (D) JJSonido('tope'); }, 1150); } });
     D.querySelector('.ar-x').addEventListener('click', cierra); D.querySelector('.ar-x').focus({ preventScroll: true }); addEventListener('keydown', tecla, true); D.vuelve = chica;
   }
   function cierra() { if (!D) return; var d = D, c = d.vuelve; D = null; dv.fuera(); dv = null; removeEventListener('keydown', tecla, true); d.classList.remove('on'); setTimeout(function () { d.remove(); }, 300); document.documentElement.classList.remove('ar-ab'); if (window.JJ3D && JJ3D.pausa) JJ3D.pausa(false); if (foco && foco.focus) foco.focus({ preventScroll: true }); if (c) c.kick(); }
   function tecla(e) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cierra(); return; } var m = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key]; if (m) { e.preventDefault(); e.stopPropagation(); dv.gira(m[0], m[1]); return; }
-    if (e.key === 'Tab') { e.preventDefault(); var L = [D.querySelector('.ar-x'), D.querySelector('.ar-v')]; L[document.activeElement === L[0] ? 1 : 0].focus(); }
+    if (e.key === 'Tab') { e.preventDefault(); var L = [D.querySelector('.ar-x'), D.querySelector('.ar-v'), D.querySelector('.ar-b')].filter(function (x) { return !x.hidden; }); L[(L.indexOf(document.activeElement) + (e.shiftKey ? L.length - 1 : 1)) % L.length].focus(); }
   }
 
   /* ---- en la ficha de cada personaje ---- */
