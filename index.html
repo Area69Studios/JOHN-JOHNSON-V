@@ -1139,12 +1139,12 @@
     .yh-m { font: 900 clamp(2.4rem, 4.8vw, 5rem)/.98 var(--f-display); text-transform: uppercase; color: #f2fffc; min-height: 3em; text-wrap: balance; text-shadow: 0 0 34px #010807, 0 0 12px #010807; } .yh-m::after { content: ""; display: inline-block; width: .42em; height: .72em; margin-left: .1em; background: var(--sol); animation: yh-c 1s steps(2) infinite; } @keyframes yh-c { 50% { opacity: 0; } }
     .yh-b { display: flex; align-items: center; gap: 14px; margin-top: 26px; font: 500 .95rem var(--f-text); color: #bff2e8; font-variant-numeric: tabular-nums; } .yh-b i { width: 190px; height: 5px; border-radius: 5px; background: rgba(222,228,234, .18); overflow: hidden; } .yh-b u { display: block; height: 100%; border-radius: 5px; background: var(--sol); transition: width .4s linear; }
     @media (max-width: 899px) and (orientation: portrait) { .yh-b { margin-top: 16px; } .yh-b i { flex: 1; } .yh-b span { white-space: nowrap; }  .yh-t { left: 22px; right: 22px; width: auto; top: auto; bottom: max(26px, env(safe-area-inset-bottom)); translate: none; } .yh-e { margin-bottom: 12px; } .yh-m { font-size: 2.7rem; } }
-    /* Los otros: personajes secundarios, solo foto y nombre. Para añadir a alguien, otro <li> */
+    /* Los otros: personajes secundarios, foto, nombre y descripción. Para añadir a alguien, otro <li> */
     .otros { position: relative; z-index: 3; background: var(--bg); overflow-x: clip; } .ot { position: relative; display: grid; gap: clamp(28px, 4.6vh, 48px); padding: clamp(96px, 13vh, 140px) max(var(--gr), clamp(48px, 5vw, 96px), calc(50vw - 780px)) clamp(72px, 11vh, 120px) max(var(--gl), clamp(28px, 5vw, 96px), calc(50vw - 780px)); }
-    .ot h2 { font-size: clamp(2.4rem, min(4.4vw, 8vh), 4.4rem); } .ot-fs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(28px, 4vw, 64px); } .ot-fs li { width: min(38vw, 460px, 47svh); }
-    .ot-i { position: relative; display: block; aspect-ratio: 4/5; overflow: hidden; border-radius: 22px; background: radial-gradient(90% 70% at 50% 35%, #0f3a34, #081413 75%); box-shadow: 0 30px 60px -24px rgba(0,0,0, .8); } .ot-i img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
-    .ot-fs h3 { margin-top: 20px; font: 900 clamp(1.9rem, 3.2vw, 3.2rem)/.92 var(--f-display); text-transform: uppercase; text-align: center; color: #dcfaf4; text-wrap: balance; }
-    @media (max-width: 900px) and (orientation: portrait) { .ot { padding: 96px 22px 72px; } .ot-fs { gap: 36px; } .ot-fs li { width: 100%; max-width: 460px; } .ot-fs h3 { margin-top: 16px; font-size: 2.6rem; } }
+    .ot h2 { font-size: clamp(2.4rem, min(4.4vw, 8vh), 4.4rem); } .ot-fs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(28px, 4vw, 64px); } .ot-fs li { width: min(40vw, 460px); }
+    .ot-i { position: relative; display: block; width: min(100%, 44svh); margin-inline: auto; aspect-ratio: 4/5; overflow: hidden; border-radius: 22px; background: radial-gradient(90% 70% at 50% 35%, #0f3a34, #081413 75%); box-shadow: 0 30px 60px -24px rgba(0,0,0, .8); } .ot-i img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+    .ot-fs h3 { margin-top: 20px; font: 900 clamp(1.9rem, 3.2vw, 3.2rem)/.92 var(--f-display); text-transform: uppercase; text-align: center; color: #dcfaf4; text-wrap: balance; } .ot-fs p { margin-top: 14px; font-size: 1.02rem; line-height: 1.55; color: var(--cal); text-align: center; text-wrap: pretty; }
+    @media (max-width: 900px) and (orientation: portrait) { .ot-i { width: 100%; } .ot { padding: 96px 22px 72px; } .ot-fs { gap: 36px; } .ot-fs li { width: 100%; max-width: 460px; } .ot-fs h3 { margin-top: 16px; font-size: 2.6rem; } }
     /* juegos de La banda: duelo y ¿quién eres? (juegos.js). La ventana comparte botones y textos con la del secreto de Meregildo */
     .jg { position: fixed; inset: 0; z-index: 82; overflow: hidden; overflow: clip; background: radial-gradient(60% 80% at 50% 42%, #0c332e, #06100f 62%, #030506); color: var(--cal); opacity: 0; transition: opacity .45s; -webkit-user-select: none; user-select: none; } .jg.on { opacity: 1; }
     .jg-es { --l: min(96svh, 74vw); position: absolute; inset: 0; }
@@ -1429,8 +1429,8 @@
     <div class="ot">
       <h2 class="banda-title" id="otrosTitle">Los <em>otros</em></h2>
       <ul class="ot-fs">
-        <li><span class="ot-i"><!-- foto: img/ot-itzel.webp --></span><h3>Itzel Calihua</h3></li>
-        <li><span class="ot-i"><!-- foto: img/ot-karma.webp --></span><h3>Karma Poep Roken</h3></li>
+        <li><span class="ot-i"><!-- foto: img/ot-itzel.webp --></span><h3>Itzel Calihua</h3><p>Joven mexicana de Tijuana, vinculada a las apuestas clandestinas, las carreras ilegales y las redes criminales de la frontera. No es una combatiente: su valor está en sus contactos y su influencia. Sus conflictos personales y económicos con los Krüger la empujan a colaborar con Costa Sur.</p></li>
+        <li><span class="ot-i"><!-- foto: img/ot-karma.webp --></span><h3>Karma Poep Roken</h3><p>También conocida como Cokretta. Neerlandesa de 21 años, de Ámsterdam y con raíces jamaicanas, relajada y poco convencional. Se mueve entre falsificaciones, apuestas y negocios turbios. Es amiga de John Johnson desde que coincidieron en Adelaida, y su lealtad pesa más que el dinero.</p></li>
       </ul>
     </div>
   </section>
