@@ -1138,19 +1138,20 @@
     .intro video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .intro.out { opacity: 0; transition: opacity .6s ease; pointer-events: none; }
     .intro.out.quick { transition-duration: .4s; }
-    .intro-load { /* solo se ve si el vídeo tarda en llegar */
-      position: absolute; left: 50%; top: 50%; width: min(180px, 40vw); height: 1px; translate: -50% 0;
-      background: rgba(77,201,182, .15); overflow: hidden; opacity: 0; animation: intro-wait .4s .7s ease forwards;
-    }
-    .intro-load::after { content: ""; position: absolute; inset: 0; background: var(--sol); animation: intro-run 1.1s ease-in-out infinite; }
-    .intro.on .intro-load { display: none; }
-    @keyframes intro-wait { to { opacity: 1; } }
-    @keyframes intro-run { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+    /* la V de carga: la V en 3D girando, en cualquier espera (carga.js) */
+    .vc { position: absolute; z-index: 3; left: 50%; top: 50%; width: var(--vc, 64px); aspect-ratio: 168 / 214; translate: -50% -50%; overflow: hidden; pointer-events: none; opacity: 0; animation: vc-ve .35s .25s ease forwards; }
+    .vc i { position: absolute; left: 0; top: 0; width: 3600%; height: 100%; background: url(img/v-carga.webp?v=1) 0 0 / 100% 100% no-repeat; animation: vc-gira 1.15s steps(36) infinite; }
+    .vc.no { opacity: 0 !important; animation: none; transition: opacity .3s; }
+    @keyframes vc-ve { to { opacity: 1; } }
+    @keyframes vc-gira { to { transform: translateX(-100%); } }
+    .sa:has(canvas) .vc { display: none; } .kr-pin > .vc { top: 25%; } /* con el 3D ya puesto no hace falta; en Los Krüger, por encima del título */
+    .intro .vc { --vc: clamp(84px, 9vw, 120px); animation-delay: .5s; } .intro.on .vc { display: none; } /* solo se ve si el vídeo tarda en llegar */
+    .sl .vc { --vc: 96px; left: 51%; top: 46%; animation: none; transition: opacity .25s; } .sl.car .vc { opacity: 1; transition: opacity .35s .25s; } .sl:not(.car) .vc i { animation-play-state: paused; }
     /* mientras dura la intro, la portada espera para animarse después */
     .intro-on .ui *, .intro-on .bg *, .intro-on .vm *::before { animation-play-state: paused !important; }
 
     @media (prefers-reduced-motion: reduce) {
-      .intro { display: none; }
+      .intro { display: none; } .vc { opacity: 1; } .sl:not(.car) .vc { opacity: 0; }
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
@@ -1226,7 +1227,7 @@
 </head>
 <body>
   <script>document.documentElement.classList.add('js', 'intro-on');</script>
-  <div class="intro" id="intro" aria-hidden="true"><video id="introV" muted playsinline disablepictureinpicture></video><span class="intro-load"></span></div>
+  <div class="intro" id="intro" aria-hidden="true"><video id="introV" muted playsinline disablepictureinpicture></video><span class="vc"><i></i></span></div>
   <script>
     (function () { // se pide cuanto antes, en el formato de la pantalla
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1569,7 +1570,7 @@
       function abre(on) {
         if (on && !p.querySelector('iframe')) {
           var f = document.createElement('iframe'); f.title = 'Playlist de John Johnson 5 en Spotify'; f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
-          f.src = 'https://open.spotify.com/embed/playlist/7y2HuevtI6tl44cfBBwR4P?theme=0'; p.appendChild(f);
+          f.src = 'https://open.spotify.com/embed/playlist/7y2HuevtI6tl44cfBBwR4P?theme=0'; p.appendChild(f); if (window.JJCarga) { var quita = JJCarga(p, '60px'); f.addEventListener('load', quita, { once: true }); setTimeout(quita, 12000); }
         }
         if (on && window.JJMusic && JJMusic.isPlaying()) document.getElementById('soundBtn').click(); // que no suene encima la música de la web
         p.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false');
@@ -1807,14 +1808,15 @@
       ['kruger', 'personajes'].forEach(function (i) { io.observe(document.getElementById(i)); });
     })();
   </script>
+  <script src="carga.js?v=1" defer></script>
   <script src="portada.js?v=4" defer></script>
   <script src="v3d.js?v=2" defer></script>
   <script src="glitch.js?v=4" defer></script>
   <script src="personajes3d.js?v=16" defer></script>
   <script src="movimiento.js?v=2" defer></script>
   <script src="efectos.js?v=1" defer></script>
-  <script src="meregildo.js?v=2" defer></script>
-  <script src="sala.js?v=6" defer></script>
+  <script src="meregildo.js?v=3" defer></script>
+  <script src="sala.js?v=7" defer></script>
   <script>
     (function () {
       var b = document.getElementById('soundBtn');
