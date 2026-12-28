@@ -17,10 +17,16 @@
     var now = performance.now(), dt = now - antes; antes = now;
     if (!X || dt > 1500) { X = x; Y = y; } else { var k = Math.min(1, dt / VUELVE); X = hacia(X, x, k); Y = hacia(Y, y, k); }
     var nx = -dot(X, z) * GIRO, ny = -dot(Y, z) * GIRO, o = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * rad, co = Math.cos(o), so = Math.sin(o);
-    dispatchEvent(new CustomEvent('jjmueve', { detail: { x: tope(nx * co - ny * so), y: tope(nx * so + ny * co) } }));
+    dispatchEvent(new CustomEvent('jjmueve', { detail: { x: tope(nx * co - ny * so), y: tope(nx * so + ny * co), gx: -(x[2] * co - y[2] * so) } })); // gx: hacia qué lado de la pantalla tira la gravedad
+  }
+  // Sacudidas: aceleración del móvil sin la gravedad. Lo suelto se queda atrás, así que el tirón va al contrario
+  function sacude(e) {
+    var a = e.acceleration; if (!a || a.x === null || document.hidden) return; var m = Math.abs(a.x) + Math.abs(a.y); if (m < .8) return;
+    var o = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * rad, co = Math.cos(o), so = Math.sin(o);
+    dispatchEvent(new CustomEvent('jjsacude', { detail: { x: -(a.x * co - a.y * so) * .11, y: (a.x * so + a.y * co) * .08 } }));
   }
   var puesto = false, bt = null, sec = document.getElementById('personajes');
-  function pon() { if (!puesto) { puesto = true; addEventListener('deviceorientation', lee); } if (bt) { bt.remove(); bt = null; } }
+  function pon() { if (!puesto) { puesto = true; addEventListener('deviceorientation', lee); addEventListener('devicemotion', sacude); } if (bt) { bt.remove(); bt = null; } }
   if (typeof D.requestPermission === 'function') {
     var pide = function () { sec.removeEventListener('click', pide); D.requestPermission().then(function (r) { if (r === 'granted') pon(); else if (bt) { bt.remove(); bt = null; } }).catch(function () {}); };
     bt = document.createElement('button'); bt.type = 'button'; bt.className = 'mueve';

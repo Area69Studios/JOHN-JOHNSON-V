@@ -5,16 +5,19 @@
   // En móviles y tabletas la memoria es poca (el iPhone cerraba la página): mapas de 800 px (img/c3m-*.webp) en vez de 1200,
   // solo los del personaje a la vista y sus dos vecinos, y un único lienzo.
   var movil = window.matchMedia('(pointer: coarse)').matches;
-  var FS = 'precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 a;uniform float z,lx,w,n0,al0;uniform sampler2D k;' + // a = giro (horizontal, vertical); z = grosor del volumen
+  var FS = 'precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 a;uniform float z,lx,w,n0,al0;uniform sampler2D k;uniform vec2 F[6];' + // a = giro (horizontal, vertical); z = grosor del volumen
     'float C(vec2 p,float i,float j){p=clamp(p,.002,.998);return texture2D(t,vec2((p.x+i)/3.,(p.y+j)/2.)).r;}float H(vec2 p){return C(p,0.,0.);}' +
     'float S(float a,float b,float x){float q=clamp((x-a)/(b-a),0.,1.);return q*q*(3.-2.*q);}' +
     'vec3 env(vec3 r,float o){float y=-r.y,s=.10+o*.9,az=atan(r.x,r.z),g=1./(1.+o*1.6);' +
     'float L=S(.18+s,.18-s*.4,abs(az+1.-lx*.6))*S(-.8-o,-.2,y),Q=S(.22+s,.22-s*.4,abs(az-1.5))*S(-.9-o,-.3,y),T=S(.35-o*.6,1.,y);' +
     'return L*vec3(.86,1.,.97)*2.7*g+Q*vec3(.12,.98,.80)*3.*g+T*vec3(.42,.86,.8)*.9+vec3(.010,.055,.050)*(1.+y);}' +
-    'float M(vec2 p,float j){p=clamp(p,.004,.996);return texture2D(k,vec2((p.x+n0)/7.,(p.y+j)/2.)).r;}' +
-    'void main(){float br=sin(w*1.45)*al0,hm=M(v,0.);vec2 u=v;' +
+    'float M(vec2 p,float j){p=clamp(p,.004,.996);return texture2D(k,vec2((p.x+n0)/7.,(p.y+j)/3.)).r;}' +
+    // cada mechón u objeto son tres tramos con su propio muelle (ver «Física»): el gris del mapa dice en qué tramo cae el punto
+    'vec2 Q(vec2 a,vec2 b,vec2 c,float m){m*=3.;return a*min(m,1.)+(b-a)*clamp(m-1.,0.,1.)+(c-b)*max(m-2.,0.);}' +
+    'void main(){float br=sin(w*1.45)*al0,hm=M(v,0.),om=M(v,2.);vec2 u=v;' +
     'u.y+=br*(.0014+.0042*S(.58,.92,v.y));u.x-=(v.x-.5)*br*.011*S(.60,.92,v.y);u.x+=al0*sin(w*.62)*.0016*S(.8,.3,v.y);' + // el pecho sube y se ensancha; la cabeza apenas
-    'u+=hm*vec2(sin(w*1.05+v.y*8.+v.x*3.)*.0062+sin(w*2.2+v.y*19.)*.0018,cos(w*.85+v.x*10.)*.0024);' +
+    'u+=hm*vec2(sin(w*1.05+v.y*8.+v.x*3.)*.0062+sin(w*2.2+v.y*19.)*.0018,cos(w*.85+v.x*10.)*.0024)+om*vec2(sin(w*.9+v.y*5.)*.0045,0.);' +
+    'float vr=1.+.16*sin(v.x*27.+v.y*8.)*hm;u-=Q(F[0],F[1],F[2],hm)*vr+Q(F[3],F[4],F[5],om);' +
     'vec2 o=tan(a)*z;float d=1.,h=0.;vec2 p=u;for(int i=0;i<24;i++){p=u-o*(d-.5);h=H(p);if(h>=d)break;d-=1./24.;}' +
     'float d2=d+1./24.;vec2 p2=u-o*(d2-.5);float h2=H(p2);p=mix(p,p2,clamp((h-d)/max((h-d)+(d2-h2),1e-3),0.,1.));' +
     'float canto=step(.10,h-d)*step(C(p2,2.,1.),.45);' + // canto de la silueta: ahí no hay superficie, solo fondo
@@ -40,14 +43,15 @@
     var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 q;varying vec2 v;void main(){v=vec2(q.x*.5+.5,.5-q.y*.5);gl_Position=vec4(q,0.,1.);}')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false; gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); var q = gl.getAttribLocation(pr, 'q'); gl.enableVertexAttribArray(q); gl.vertexAttribPointer(q, 2, gl.FLOAT, false, 0, 0);
-    ['a', 'z', 'lx', 'w', 'n0', 'al0', 'k'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); }); return true;
+    ['a', 'z', 'lx', 'w', 'n0', 'al0', 'k', 'F'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); }); return true;
   }
   function tex(im) {
     var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); // 3 × 2 mapas
     var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, c); c.width = c.height = 0; // se suelta ya, sin esperar al navegador
     [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]); }); return t;
   }
-  function draw(t, z, ax, ay, lx, s, n, w, vida) { if (gc.width !== s) gc.width = gc.height = s; gl.viewport(0, 0, s, s); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform2f(U.a, ax, ay); gl.uniform1f(U.z, z); gl.uniform1f(U.lx, lx); gl.uniform1f(U.w, w || 0); gl.uniform1f(U.n0, n || 0); gl.uniform1f(U.al0, vida ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  var CERO = new Float32Array(12);
+  function draw(t, z, ax, ay, lx, s, n, w, vida, fis) { gl.uniform2fv(U.F, fis || CERO); if (gc.width !== s) gc.width = gc.height = s; gl.viewport(0, 0, s, s); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform2f(U.a, ax, ay); gl.uniform1f(U.z, z); gl.uniform1f(U.lx, lx); gl.uniform1f(U.w, w || 0); gl.uniform1f(U.n0, n || 0); gl.uniform1f(U.al0, vida ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   function vivo(im) { // mapa de zonas que se mueven, en la segunda unidad de textura
     var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, im);
     [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]); });
@@ -65,27 +69,54 @@
   function suelta(p) { if (p.cv) { p.cv.width = p.cv.height = 0; p.cv.remove(); p.cv = null; } p.k = ''; p.im.style.visibility = ''; }
   function stop() { dead = true; P.forEach(function (p) { suelta(p); if (p.t) { gl.deleteTexture(p.t); p.t = null; } }); }
   gc.addEventListener('webglcontextlost', function (e) { e.preventDefault(); stop(); });
+  /* Física. Cada personaje tiene dos cadenas de tres muelles: el pelo (ligero) y los objetos que cuelgan (pesados, tardan más en pararse).
+     La raíz va pegada a la cabeza: cuando gira por el ratón, el móvil, el scroll o al entrar, los tramos se quedan atrás, la adelantan y rebotan. */
+  var FIS = { // [rigidez, freno, cuánto se nota] del pelo y de los objetos
+    jj: [[105, 8.4, 1.05], [48, 4.4, 1.15]], tomas: [[280, 12, .9], [90, 6, 0]], emilio: [[55, 5.6, 1.15], [80, 6, 1]],
+    shima: [[72, 6.8, 1.15], [70, 5.6, 1]], kaia: [[135, 9.4, 1.05], [130, 6, 1]], yen: [[90, 7.6, 1.15], [70, 5.6, 1]] };
+  var Y = new Float32Array(12), VY = new Float32Array(12), OF = new Float32Array(12), rx = 0, ry = 0, tf = 0, nerv = 0, gx = 0, emx = 0, emy = 0, sy0 = 0, vs = 0;
+  function calma() { Y.fill(0); VY.fill(0); OF.fill(0); tf = 0; nerv = 0; emx = emy = 0; }
+  function fisica(p, ax, ay, now) {
+    var f = FIS[p.id]; if (!f) return CERO;
+    var nx = ax * .20 + mx * .018, ny = ay * .22 + my * .012, dt = tf ? Math.min(.05, (now - tf) / 1000) : 0, sc = window.scrollY;
+    if (!tf) { rx = nx; ry = ny; sy0 = sc; for (var q = 0; q < 6; q++) { Y[q * 2] = nx; Y[q * 2 + 1] = ny; } } tf = now;
+    if (dt) vs += (Math.max(-1, Math.min(1, (sc - sy0) / innerHeight / dt / 2.5)) - vs) * .3; sy0 = sc;
+    var n = Math.max(1, Math.ceil(dt * 120)), h = dt / n, x0 = rx, y0 = ry; nerv = 0;
+    for (var s = 1; s <= n && h; s++) { // pasos cortos y fijos: el muelle no se descontrola aunque el móvil vaya lento
+      var kx = x0 + (nx - x0) * s / n, ky = y0 + (ny - y0) * s / n;
+      for (var c = 0; c < 2; c++) for (var j = 0; j < 3; j++) {
+        var i = c * 6 + j * 2, ax0 = j ? Y[i - 2] : kx, ay0 = j ? Y[i - 1] : ky, K = f[c][0], C = f[c][1], peso = K * (c ? .017 : .010);
+        VY[i] += ((ax0 - Y[i]) * K - VY[i] * C + gx * peso + emx * (c ? 1.3 : 1)) * h; // peso: con el móvil inclinado cuelgan hacia abajo
+        VY[i + 1] += ((ay0 - Y[i + 1]) * K * 1.25 - VY[i + 1] * C + vs * .55 + emy * (c ? 1.3 : 1)) * h;
+        Y[i] += VY[i] * h; Y[i + 1] += VY[i + 1] * h;
+      }
+    }
+    emx *= Math.pow(.02, dt); emy *= Math.pow(.02, dt); rx = nx; ry = ny;
+    for (var g = 0; g < 12; g++) { var top = g % 2 ? .02 : g < 6 ? .037 : .04, d = (Y[g] - (g % 2 ? ry : rx)) * f[g < 6 ? 0 : 1][2]; OF[g] = top * Math.tanh(d / top); nerv = Math.max(nerv, Math.abs(VY[g])); }
+    return OF;
+  }
   function paint(p, ax, ay, lx) {
     if (!side) { fit(); if (!side) return false; }
-    var i = P.indexOf(p), w = vida && !quieto && p.id !== 'mere' ? performance.now() / 1000 : 0, k = [ax.toFixed(3), ay.toFixed(3), lx.toFixed(2), w].join(); if (k === p.k) return false; p.k = k; draw(p.t, Z[p.id], ax, ay, lx, side, i, w, w > 0);
+    var i = P.indexOf(p), w = vida && !quieto && p.id !== 'mere' ? performance.now() / 1000 : 0, k = [ax.toFixed(3), ay.toFixed(3), lx.toFixed(2), w].join(); if (k === p.k) return false; p.k = k; draw(p.t, Z[p.id], ax, ay, lx, side, i, w, w > 0, w ? fisica(p, ax, ay, performance.now()) : CERO);
     if (!p.cv) { p.cv = document.createElement('canvas'); p.cv.width = p.cv.height = side; p.cv.style.objectPosition = p.im.style.objectPosition; p.e.appendChild(p.cv); p.im.style.visibility = 'hidden'; }
     var x = p.cv.getContext('2d'); x.clearRect(0, 0, side, side); x.drawImage(gc, 0, 0); return true;
   }
   function frame(now) {
     raf = 0; if (!near || dead || document.hidden) { prev = 0; return; }
     var p = P[cur]; if (!p.t) return; if (!t0) t0 = now;
-    var anda = now - t0 < 1500 || Math.abs(mx - sx) + Math.abs(my - sy) > .004 || now - movido < 200;
+    var anda = now - t0 < 1500 || Math.abs(mx - sx) + Math.abs(my - sy) > .004 || now - movido < 200 || nerv > .02; // también mientras el pelo siga en marcha
     if (!anda && now - last < 30) { kick(); return; } last = now; // en reposo, 30 imágenes por segundo
     sx += (mx - sx) * .08; sy += (my - sy) * .08;
     var s = Math.min(1, (now - t0) / 1500), e = Math.pow(1 - s, 3), b = sec.getBoundingClientRect(), c = Math.max(-1, Math.min(1, (b.top + b.height / 2) / innerHeight - .5)); // al elegirlo llega girando
     var visto = b.top < innerHeight && b.bottom > 0;
-    var did = paint(p, Math.max(-.26, Math.min(.26, -.25 * e + c * .20 + sx * (movil ? .17 : .20))), sy * .08, .55 * e - c * .35 + sx * .45);
+    var vivoya = vida && !quieto && p.id !== 'mere', bx = vivoya ? (Math.sin(now * .00055) * .6 + Math.sin(now * .00131 + 1) * .4) * .05 * s : 0, by = vivoya ? Math.sin(now * .00083 + 2) * .022 * s : 0; // en reposo mueve un poco la cabeza
+    var did = paint(p, Math.max(-.26, Math.min(.26, bx - .25 * e + c * .20 + sx * (movil ? .17 : .20))), sy * .08 + by, .55 * e - c * .35 + sx * .45);
     // si el equipo va justo, primero baja la resolución, luego deja de respirar; si aun así no llega, se quedan los renders fijos
     if (did && prev && now - prev < 500) { slow = now - prev > 55 ? slow + (now - prev > 120 ? 3 : 1) : Math.max(0, slow - 1); if (slow > 16) { if (quieto) { stop(); return; } if (low < 1) quieto = true; else { low = .6; fit(); } slow = 0; did = false; } } prev = did ? now : 0;
     if (s < 1 || Math.abs(mx - sx) + Math.abs(my - sy) > .004 || (vida && !quieto && visto && p.id !== 'mere')) kick();
   }
   function kick() { if (!raf && near && !dead) raf = requestAnimationFrame(frame); }
-  window.JJ3D.pick = function (i) { cur = i; t0 = 0; quieto = false; slow = 0; if (movil) { P.forEach(function (p, j) { if (j !== i) suelta(p); }); if (started) cerca(); } if (!dead && P[i].t) paint(P[i], -.25, sy * .08, .55); kick(); }; // el primer cuadro se pinta en el mismo clic: el cambio es instantáneo
+  window.JJ3D.pick = function (i) { cur = i; t0 = 0; quieto = false; slow = 0; calma(); if (movil) { P.forEach(function (p, j) { if (j !== i) suelta(p); }); if (started) cerca(); } if (!dead && P[i].t) paint(P[i], -.25, sy * .08, .55); kick(); }; // el primer cuadro se pinta en el mismo clic: el cambio es instantáneo
   var started = false, pidiendo = false;
   function carga(p, fin) {
     var im = new Image(), listo = function () { im.onload = im.onerror = null; im.removeAttribute('src'); fin(); };
@@ -109,11 +140,12 @@
       marca(); document.addEventListener('visibilitychange', marca); addEventListener('pagehide', function () { sessionStorage.removeItem('jj3d'); });
     } catch (x) {}
     if (!init()) { dead = true; return; } fit(); addEventListener('resize', function () { fit(); kick(); });
-    var mv = new Image(); mv.onload = function () { vivo(mv); vida = true; kick(); }; mv.src = 'img/c3-vivo.webp?v=4';
+    var mv = new Image(); mv.onload = function () { vivo(mv); vida = true; kick(); }; mv.src = 'img/c3-vivo.webp?v=5';
     if (movil) { cerca(); return; }
     var cola = P.slice(cur).concat(P.slice(0, cur)); (function sig() { var p = cola.shift(); if (p && !dead) carga(p, sig); })(); // uno detrás de otro, empezando por el que se ve
   }, { rootMargin: '80% 0px' }).observe(sec);
   addEventListener('scroll', function () { movido = performance.now(); kick(); }, { passive: true });
-  addEventListener('jjmueve', function (e) { mx = e.detail.x; my = -e.detail.y; if (Math.abs(mx - sx) + Math.abs(my - sy) > .008) kick(); }); // al mover el móvil, el personaje se vuelve hacia quien mira
+  addEventListener('jjmueve', function (e) { mx = e.detail.x; my = -e.detail.y; gx = e.detail.gx || 0; if (Math.abs(mx - sx) + Math.abs(my - sy) > .008) kick(); }); // al mover el móvil, el personaje se vuelve hacia quien mira
+  addEventListener('jjsacude', function (e) { emx = Math.max(-1.6, Math.min(1.6, emx * .7 + e.detail.x)); emy = Math.max(-1.2, Math.min(1.2, emy * .7 + e.detail.y)); kick(); }); // tirón o sacudida del móvil
   sec.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; mx = (e.clientX / innerWidth - .5) * 2; my = -(e.clientY / innerHeight - .5) * 2; kick(); }, { passive: true });
 })();
