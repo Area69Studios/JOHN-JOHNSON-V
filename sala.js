@@ -113,7 +113,7 @@
   function caja() { var cx = W / 2, cy = HH / 2, l = B[2] * zo; return [cx + (B[0] - cx) * zo + ox, cy + (B[1] - cy) * zo + oy, l]; }
   /* Susto de Meregildo. Si te quedas mirándolo, late un corazón y la luz se va apagando ; a los 12–15 s falla, y cada vez que vuelve está más cerca;
      luego no está, se le oye a un lado y a otro, y salta sin avisar tras una espera que nunca es igual. Las veces siguientes va más directo.
-     Nunca se le ve moverse hasta el salto. Dos golpes de luz como mucho, sin parpadeos rápidos. Al acabar está en su sitio, mirándote un momento. */
+     Nunca se le ve moverse hasta el salto. Un solo golpe de luz, sin parpadeos rápidos. Al acabar está en su sitio, mirándote un momento. */
   var mira = 0, toca = 12 + Math.random() * 3, S0 = -1, hecho = 0, SO = [], Te = 0, veces = 0, late = 0;
   function olvida() { mira = 0; late = 0; if (cv) cv.style.transform = ''; if (S0 >= 0) { S0 = -1; if (window.JJMusic && JJMusic.calla) JJMusic.calla(false); if (D) D.classList.remove('sus', 'atras'); } }
   function susto(dt) { // devuelve cómo va la escena, o null si no toca
@@ -124,14 +124,14 @@
       S0 = veces ? 4.5 : 0; hecho = 0; Te = 8.4 + Math.random() * 2.4; D.classList.add('sus'); if (window.JJMusic && JJMusic.calla) JJMusic.calla(true);
       SO = [[.12, 'falla'], [.62, 'falla'], [1.5, 'cerca'], [2.9, 'falla'], [3.3, 'cerca'], [4.5, 'falla'], [5.7, 'huesos', -1], [6.8, 'huesos', 1], [Te - 1.5, 'aliento'], [Te, 'susto'], [Te + 2, 'latido', .5], [Te + 2.9, 'latido', .25], [Te + 3.7, 'foco']].filter(function (e) { return e[0] >= S0; });
     } else S0 += dt;
-    var s = S0, r = s - Te; while (hecho < SO.length && s >= SO[hecho][0]) { var n = SO[hecho++]; suena(n[1], n[2]); if (n[1] === 'susto' && !calmo && navigator.vibrate) navigator.vibrate([160, 60, 700]); }
+    var s = S0, r = s - Te; while (hecho < SO.length && s >= SO[hecho][0]) { var n = SO[hecho++]; suena(n[1], n[2]); if (n[1] === 'susto' && !calmo && navigator.vibrate) navigator.vibrate(1100); }
     if (s > 6.4 && r < 0) D.classList.add('atras'); else D.classList.remove('atras');
     if (r > 6) { olvida(); veces++; toca = 40 + Math.random() * 35; return null; }
     if (s < .9) return { luz: .5 * (s > .12 && s < .26 ? .35 : s > .62 && s < .78 ? .2 : 1) };
     if (s < 1.5 || (s >= 2.9 && s < 3.3) || (s >= 4.5 && s < 5.3)) return { luz: 0, no: true };
     if (s < 2.9) return { luz: .7, cerca: 1.4 }; if (s < 4.5) return { luz: .62, cerca: 2.7 + (s - 3.3) * .16, ojos: .3 };
     if (r < 0) return { luz: .75, no: true };
-    if (r < 1.5) return calmo ? { luz: .7, cerca: 2.9, ojos: 1 } : r >= .52 && r < .60 ? { luz: 0, no: true } : { luz: 1.15, cara: r };
+    if (r < 1.3) return calmo ? { luz: .7, cerca: 2.9, ojos: 1 } : { luz: 1.15, cara: r };
     if (r < 3.7) return { luz: 0, no: true };
     return { luz: r < 3.8 ? .3 : r < 3.95 ? .9 : r < 4.1 ? .2 : 1, ojos: Math.max(0, Math.min(1, (5.8 - r) / .5)) };
   }
@@ -148,11 +148,11 @@
       var X = susto(dt), lpx = lx, lpy = ly, su = [0, 0, 0], v = 1, lz = .58, gi = ''; if (X) { v = X.luz; if (X.no) su[2] = 1;
         if (X.ojos) su[1] = X.ojos;
         if (X.cerca) { var l = B[2] * (W > HH ? X.cerca : 1 + (X.cerca - 1) * .8); f = [W / 2 - .515 * l, HH * .5 - .30 * l, l]; ax = ay = 0; lpx = .40; lpy = .50; if (X.cerca > 2) { lz = .36; gi = 'rotate(-6deg) scale(1.14)'; } }
-        if (X.cara >= 0) { // primero sube desde abajo de golpe; tras un corte a negro ya está encima, con la boca abierta, y se te traga
-          var c = X.cara, dos = c >= .6, q1 = dos ? c - .6 : c, g = Math.min(1, q1 / .09), am = 1 - Math.pow(1 - g, 3), T = Math.min(W, HH) * (dos ? .030 : .022) * Math.exp(-q1 * 1.4), come = dos ? Math.pow(Math.max(0, (q1 - .36) / .54), 2) : 0;
-          var l1 = HH * (W > HH ? 1 : 1.12) * (dos ? 2.75 * (.8 + .2 * am + .12 * q1) * Math.exp(come * 1.7) : 1.95 * (.5 + .5 * am + .2 * q1)), fy = dos ? .33 + .12 * Math.min(1, come * 2.2) : .318;
-          su = [dos ? .050 + .045 * am : .020 + .026 * am, 1, 0]; f = [W / 2 - .508 * l1 + Math.sin(c * 97) * T, HH * .5 - fy * l1 + Math.cos(c * 113) * T + (dos ? 0 : HH * .75 * (1 - am)), l1];
-          ax = Math.sin(c * 41) * .07; ay = -.06; lpx = .47; lpy = .58; lz = .26; v *= 1 - Math.min(1, come * 1.05); gi = 'rotate(' + (dos ? 7 - 4 * am + Math.sin(c * 61) * 1.6 : -12 + 7 * am + Math.sin(c * 53)).toFixed(2) + 'deg) scale(1.2,' + (dos ? 1.36 : 1.24) + ')';
+        if (X.cara >= 0) { // una sola embestida, sin cortes: sale de lo negro, llega a la cara en una décima y sigue viniendo, cada vez más deprisa, con la mandíbula descolgándose, hasta tragarte
+          var c = X.cara, am = 1 - Math.pow(1 - Math.min(1, c / .13), 3), q1 = Math.max(0, c - .09), sv = function (a, b) { var t = Math.max(0, Math.min(1, (c - a) / (b - a))); return t * t * (3 - 2 * t); };
+          var l1 = HH * .60 * Math.exp(1.02 * am + .26 * q1 + 6 * Math.pow(Math.max(0, c - .78), 2)), T = Math.min(W, HH) * (.010 + .026 * sv(.1, .9)), fy = .325 + .012 * am + .125 * sv(.70, 1.16);
+          su = [.012 + .034 * am + .064 * sv(.12, 1.05), 1 + .8 * sv(.2, .9), 0]; f = [W / 2 - .505 * l1 + (Math.sin(c * 97) + Math.sin(c * 61)) * T * .6, HH * .5 - fy * l1 + (Math.cos(c * 113) + Math.sin(c * 71)) * T * .6 + HH * .35 * (1 - am), l1];
+          ax = Math.sin(c * 41) * .08; ay = -.06; lpx = .47; lpy = .58; lz = .26; v *= 1 - sv(1.08, 1.27); gi = 'rotate(' + (-13 + 8 * am + 9 * sv(.15, 1.1) + Math.sin(c * 57) * 1.8).toFixed(2) + 'deg) scale(1.22,' + (1.22 + .22 * sv(.05, .9)).toFixed(3) + ')';
         } }
       if (cv.style.transform !== gi) cv.style.transform = gi;
       var fis = viva && window.JJ3D && JJ3D.fisica ? JJ3D.fisica(id, ax, ay, now, mx, my) : CERO, e = (now - t0) / 1600;
