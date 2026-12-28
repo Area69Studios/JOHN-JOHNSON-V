@@ -51,7 +51,7 @@
   }
   function pide(id, f) { // el modelo, una sola vez; en la gráfica solo queda el del arma que se está viendo
     if (tx[id]) return f(); if (!window.DecompressionStream || !abre()) return f(true);
-    fetch('img/arma-' + id + '.bin?v=2').then(function (r) { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); }).then(function (b) {
+    fetch('img/arma-' + id + '.bin?v=3').then(function (r) { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); }).then(function (b) {
       if (!gl) return f(true); if (tx[id]) return f(); var h = new Uint32Array(b, 0, 2), nv = h[0], ni = h[1] * 3, o = 16, D = new Int16Array(b, o, nv * 3), V = new ArrayBuffer(nv * 12), S = new Int16Array(V), B = new Int8Array(V), W = new Uint8Array(V), i, a; o += nv * 6;
       for (a = 0; a < 3; a++) { var s = 0; for (i = 0; i < nv; i++) { s = (s + D[a * nv + i]) << 16 >> 16; S[i * 6 + a] = s; } } // viene en diferencias
       var N = new Int8Array(b, o, nv * 3), M = new Uint8Array(b, o + nv * 3, nv * 3); o += nv * 6; for (i = 0; i < nv; i++) { a = i * 12; W[a + 6] = M[nv + i]; W[a + 7] = M[2 * nv + i]; B[a + 8] = N[i]; B[a + 9] = N[nv + i]; B[a + 10] = N[2 * nv + i]; B[a + 11] = M[i] >> 1; }
@@ -127,5 +127,5 @@
   function mira() { F.forEach(function (f) { var d = cerca && !f.sf.hidden && f.c.offsetWidth > 0; if (d && !f.dentro) { f.dentro = true; f.v.entra(); } else if (!d) f.dentro = false; }); }
   new IntersectionObserver(function (e) { cerca = e[e.length - 1].isIntersecting; mira(); }, { rootMargin: '-10% 0px' }).observe(sec);
   F.forEach(function (f) { new MutationObserver(mira).observe(f.sf, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] }); });
-  window.JJArmas = { F: F, amplia: amplia, cierra: cierra, prueba: function (id) { var d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:660px;height:400px;z-index:999'; document.body.appendChild(d); var v = visor(d, id, { zoom: 1.17, carga: '46px', activa: function () { return true; } }); v.entra(); return v; } }; // prueba: para las capturas de comprobación
+  window.JJArmas = { F: F, amplia: amplia, cierra: cierra, prueba: function (id, z) { var d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:660px;height:400px;z-index:999'; document.body.appendChild(d); var v = visor(d, id, { zoom: z || 1.17, aire: z && .01, carga: '46px', activa: function () { return true; } }); v.entra(); return v; } }; // prueba: para las capturas de comprobación
 })();
