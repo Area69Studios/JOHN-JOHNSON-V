@@ -84,6 +84,18 @@
       var lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3400; sh.connect(lp); lp.connect(g); g.connect(d);
       nota(c, d, t, 120, 24, 2.6, 1, .002, 480); aire(c, d, t, 3600, 1200, .9, .7, .003); aire(c, d, t + .1, 700, 3200, 1.17, .5, 1.1);
     },
+    // la bomba de Emilio (bomba.js)
+    tic: function (c, d, t) { nota(c, d, t, 262, 220, .05, .20, .002, 1300); aire(c, d, t, 1400, 500, .018, .07); },
+    corta: function (c, d, t) { aire(c, d, t, 2600, 700, .05, .42); nota(c, d, t, 196, 92, .12, .46, .002, 1300); nota(c, d, t + .05, 330, 300, .16, .10, .002, 1500); aire(c, d, t + .06, 1900, 500, .16, .12); },
+    tecla: function (c, d, t, i) { var f = [196, 220, 233, 262, 294, 311, 330, 349, 370, 392, 415, 440, 440][i || 0]; nota(c, d, t, f, f, .09, .30, .003, 1200); aire(c, d, t, 1200, 400, .02, .10); },
+    rueda: function (c, d, t, i) { nota(c, d, t, 175 + (i || 0) * 18, 160 + (i || 0) * 18, .07, .30, .002, 1100); aire(c, d, t, 1700, 600, .02, .16); },
+    luz: function (c, d, t, i) { var f = [220, 262, 330, 392][i || 0]; nota(c, d, t, f, f, .42, .34, .012, 1300); nota(c, d, t, f * 1.5, f * 1.5, .3, .07, .02, 1300); },
+    bien: function (c, d, t) { [220, 277, 330, 440].forEach(function (f, i) { nota(c, d, t + i * .075, f, f, .5, .28, .008, 1400); }); nota(c, d, t, 110, 110, .6, .3, .01, 500); },
+    mal: function (c, d, t) { [0, .17].forEach(function (x) { nota(c, d, t + x, 104, 88, .22, .60, .004, 700); nota(c, d, t + x, 110, 93, .22, .40, .004, 700); }); },
+    tapa: function (c, d, t) { aire(c, d, t, 500, 1300, .34, .16, .2); nota(c, d, t + .32, 150, 82, .18, .5, .002, 900); aire(c, d, t + .32, 1700, 400, .06, .22); },
+    mecha: function (c, d, t) { nota(c, d, t, 165, 70, .16, .5, .002, 1000); aire(c, d, t + .1, 900, 3000, .85, .30, .8); },
+    estalla: function (c, d, t) { nota(c, d, t, 110, 22, 2.4, 1, .002, 420); nota(c, d, t, 64, 26, 1.8, .8, .004, 260); aire(c, d, t, 4200, 180, 1.0, .95, .002); aire(c, d, t + .12, 800, 90, .95, .6, .05); for (var i = 0; i < 9; i++) aire(c, d, t + .7 + i * .16 + Math.random() * .1, 1500 - i * 90, 400, .05, .16 * (1 - i * .09)); },
+    salvada: function (c, d, t) { nota(c, d, t, 220, 60, .5, .4, .004, 700); [220, 277, 330, 440, 554].forEach(function (f, i) { nota(c, d, t + .5 + i * .11, f, f, 1.3, .20, .02, 1300); }); nota(c, d, t + .5, 110, 110, 1.9, .34, .02, 400); },
     metal: function (c, d, t) { nota(c, d, t, 220, 218, .9, .16, .004, 1500); nota(c, d, t + .01, 329.6, 328, .7, .08, .006, 1700); aire(c, d, t, 1300, 300, .06, .05); }, // tocar la V
     personaje: function (c, d, t, i) { var f = ESCALA[(i || 0) % ESCALA.length]; nota(c, d, t, 130, 62, .26, .34, .003, 700); nota(c, d, t + .01, f, f, .55, .17, .012, 1500); nota(c, d, t + .03, f * 1.5, f * 1.5, .5, .055, .02, 1300); }
   };
