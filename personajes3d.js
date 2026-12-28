@@ -151,6 +151,15 @@
     }
     sig();
   }
+  var zo = false; function zonas() { if (zo) return; zo = true; var mv = new Image(); mv.onload = function () { vivo(mv); vida = true; kick(); }; mv.src = 'img/c3-vivo.webp?v=8'; }
+  // un personaje suelto en otro lienzo, con el mismo render y las mismas físicas (duelo y test); mientras, esta sección debe estar en pausa
+  window.JJ3D.suelto = function (id, cv, lado) {
+    if (dead || (!gl && !init())) return null; zonas(); var p = { id: id }, n = P.map(function (q) { return q.id; }).indexOf(id), cx = cv.getContext('2d'), viva = true; cv.width = cv.height = lado; calma(); carga(p, function () { if (!viva) tira(p); });
+    return {
+      pinta: function (ax, ay, lx, now) { if (dead || !p.t) return false; var w = vida && id !== 'mere' ? now / 1000 : 0; draw(p.t, Z[id], ax, ay, lx, lado, n, w, w > 0, w ? fisica(p, ax, ay, now) : CERO); cx.clearRect(0, 0, lado, lado); cx.drawImage(gc, 0, 0); return true; },
+      mal: function () { return dead || p.mal; }, fin: function () { viva = false; if (!dead) tira(p); cv.width = cv.height = 0; }
+    };
+  };
   function cerca() { // móvil: el elegido y sus vecinos, de uno en uno; los demás se sueltan, y todos cuando la sección queda lejos
     if (!near) { if (!pidiendo) P.forEach(function (p) { suelta(p); tira(p); }); return; }
     var n = P.length, q = [cur, (cur + 1) % n, (cur + n - 1) % n].map(function (i) { return P[i]; }); if (mero) q = [mero];
@@ -168,8 +177,8 @@
       var marca = function () { if (document.hidden) sessionStorage.removeItem('jj3d'); else sessionStorage.setItem('jj3d', '1'); };
       marca(); document.addEventListener('visibilitychange', marca); addEventListener('pagehide', function () { sessionStorage.removeItem('jj3d'); });
     } catch (x) {}
-    if (!init()) { dead = true; return; } fit(); addEventListener('resize', function () { fit(); kick(); });
-    var mv = new Image(); mv.onload = function () { vivo(mv); vida = true; kick(); }; mv.src = 'img/c3-vivo.webp?v=8';
+    if (!gl && !init()) { dead = true; return; } fit(); addEventListener('resize', function () { fit(); kick(); });
+    zonas();
     if (movil) { cerca(); return; }
     var cola = P.slice(cur).concat(P.slice(0, cur)); (function sig() { var p = cola.shift(); if (p && !dead) carga(p, sig); })(); // uno detrás de otro, empezando por el que se ve
   }, { rootMargin: '80% 0px' }).observe(sec);

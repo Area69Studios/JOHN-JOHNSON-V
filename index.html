@@ -1006,6 +1006,7 @@
       background: linear-gradient(155deg, rgba(234,238,242, .12), rgba(6,7,9, .4)); border: 1px solid rgba(234,238,242, .2);
       box-shadow: inset 0 1px 0 rgba(234,238,242, .2); transition: background .3s, transform .3s var(--ease);
     }
+    .fin-q { padding: 12px 22px; border-radius: 999px; border: 1px solid rgba(127,216,200, .5); background: rgba(77,201,182, .16); color: #eafaf6; font: 500 .92rem var(--f-text); cursor: pointer; }
     .fin-btns a:first-child { background: var(--cal); color: #080d10; border-color: transparent; }
     .fin-btns a:hover { transform: translateY(-2px); }
     /* la playlist del capítulo: una barra bajo los botones que abre el reproductor de Spotify (solo se carga al pulsarla) */
@@ -1131,6 +1132,44 @@
     .mg-x { position: absolute; right: 22px; top: 22px; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(220,250,244, .28); background: rgba(6,12,12, .8); color: var(--cal); cursor: pointer; }
     .mg-sec :focus-visible, .mg-li button:focus-visible { outline: 2px solid var(--sol); outline-offset: 3px; }
     @media (max-width: 900px) and (orientation: portrait) { .mg-sec { grid-template-columns: 1fr; align-content: start; } .mg-fi { height: 54svh; } .mg-me { width: min(66svh, 116vw); top: 8%; } .mg-an { width: min(66svh, 112vw); top: calc(8% + min(66svh, 116vw) * .35); } .mg-tx { padding: 0 24px 36px; } .mg-bo > * { flex: 1 1 100%; text-align: center; } }
+    /* Yen se cuela si no tocas nada (yen.js) */
+    .yh { position: fixed; inset: 0; z-index: 85; cursor: default; } .yh canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .yh-t::before { content: ""; position: absolute; z-index: -1; inset: -60px -80px; background: radial-gradient(closest-side, rgba(1,6,6, .9), transparent); } .yh-t { position: absolute; left: clamp(24px, 6vw, 120px); top: 50%; translate: 0 -50%; width: min(38vw, 620px); opacity: 0; transition: opacity .2s; } .yh.on .yh-t { opacity: 1; transition: opacity .5s 1.3s; }
+    .yh-e { font-family: var(--f-data); font-size: .74rem; letter-spacing: .2em; text-transform: uppercase; color: var(--sol); margin-bottom: 20px; }
+    .yh-m { font: 900 clamp(2.4rem, 4.8vw, 5rem)/.98 var(--f-display); text-transform: uppercase; color: #f2fffc; min-height: 3em; text-wrap: balance; text-shadow: 0 0 34px #010807, 0 0 12px #010807; } .yh-m::after { content: ""; display: inline-block; width: .42em; height: .72em; margin-left: .1em; background: var(--sol); animation: yh-c 1s steps(2) infinite; } @keyframes yh-c { 50% { opacity: 0; } }
+    @media (max-width: 899px) and (orientation: portrait) { .yh-t { left: 22px; right: 22px; width: auto; top: auto; bottom: max(26px, env(safe-area-inset-bottom)); translate: none; } .yh-e { margin-bottom: 12px; } .yh-m { font-size: 2.7rem; } }
+    /* juegos de La banda: duelo y ¿quién eres? (juegos.js). La ventana comparte botones y textos con la del secreto de Meregildo */
+    .jg { position: fixed; inset: 0; z-index: 82; overflow: hidden; overflow: clip; background: radial-gradient(60% 80% at 50% 42%, #0c332e, #06100f 62%, #030506); color: var(--cal); opacity: 0; transition: opacity .45s; -webkit-user-select: none; user-select: none; } .jg.on { opacity: 1; }
+    .jg-es { --l: min(96svh, 74vw); position: absolute; inset: 0; }
+    .jg-an { position: absolute; left: 50%; top: 40%; width: calc(var(--l) * 1.02); max-width: none; translate: -50% -50%; }
+    .jg-pj { position: absolute; left: 50%; bottom: 0; width: var(--l); height: var(--l); margin-left: calc(var(--l) * -.5); -webkit-mask: linear-gradient(#000 70%, transparent 97%), linear-gradient(90deg, transparent 1%, #000 17%, #000 83%, transparent 99%); -webkit-mask-composite: source-in; mask: linear-gradient(#000 70%, transparent 97%), linear-gradient(90deg, transparent 1%, #000 17%, #000 83%, transparent 99%); mask-composite: intersect; } .jg-pj :is(canvas, img) { display: block; width: 100%; height: 100%; }
+    .jg-tx { position: absolute; z-index: 2; } .jg-p { animation: sel-up .5s var(--ease) both; } .jg-tx h2 { font: 900 clamp(2.5rem, 5vw, 4.8rem)/.94 var(--f-display); text-transform: uppercase; text-wrap: balance; } .jg-tx h2 em { font-style: normal; color: var(--sol); }
+    .jg-tx p { font-size: 1.06rem; line-height: 1.5; margin-top: 16px; max-width: 42ch; text-wrap: pretty; } .jg-tx .jg-da { color: var(--cal-dim); margin-top: 10px; } .jg-da b { color: var(--sol); font-weight: 500; } .jg .mg-x { z-index: 4; } .jg .mg-bo { margin-top: 24px; } .jg button:disabled { opacity: .5; } .jg :focus-visible, .jg-b:focus-visible, .fin-q:focus-visible { outline: 2px solid var(--sol); outline-offset: 3px; }
+    .jg-b { width: max-content; padding: 11px 20px; border-radius: 99px; border: 1px solid rgba(127,216,200, .45); background: rgba(77,201,182, .13); color: #eafaf6; font: 500 .94rem var(--f-text); cursor: pointer; transition: background .3s, transform .3s var(--ease); } .jg-b:hover { background: rgba(77,201,182, .28); transform: translateY(-2px); } .jg-q { justify-self: start; }
+    /* duelo */
+    .du { cursor: default; } .du.juega { cursor: crosshair; touch-action: none; } .du .jg-tx { left: clamp(24px, 6vw, 120px); bottom: clamp(28px, 8vh, 90px); width: min(31vw, 480px); }
+    .du .jg-pj { transform-origin: 50% 38%; transition: filter .5s, transform .6s var(--ease); } .du .jg-an { transition: opacity .5s; }
+    .du:not(.fuego) .jg-pj { filter: brightness(.5); } .du.juega .jg-tx { left: 0; right: 0; width: auto; text-align: center; } .du-as { font: 900 1.7rem/1 var(--f-display); text-transform: uppercase; margin: 0 auto !important; }
+    .du.juega:not(.fuego) .jg-pj { filter: brightness(.13); transition: none; } .du.juega:not(.fuego) .jg-an { opacity: .22; transition: none; } .du.juega:not(.fuego) { background: #020505; }
+    .du.p-lejos .jg-pj { transform: scale(.8) translateY(8%); } .du.p-ojos .jg-pj { transform: translateY(6%) scale(2.7); filter: brightness(.34) !important; } .du.p-boca .jg-pj { transform: translate(4%, -20%) scale(2.5); filter: brightness(.3) !important; } .du:is(.p-ojos, .p-boca) .jg-an { opacity: 0 !important; }
+    .du.fuego .jg-pj { filter: none; transition: none; } .du.fuego.juega .jg-an { transition: none; } .du.cae .jg-an { opacity: .1; transition: opacity .9s .2s; } .du-fu { font: 900 clamp(4rem, 11vw, 10rem)/.9 var(--f-display) !important; text-transform: uppercase; color: #f2fffc; max-width: none !important; margin: 0 !important; text-shadow: 0 0 40px rgba(2,8,8, .9); }
+    .du.cae .jg-pj { transform-origin: 50% 100%; animation: du-cae 1s cubic-bezier(.5, 0, .9, .5) forwards; } @keyframes du-cae { 14% { transform: translate(1.5%, -1.5%) rotate(2deg); } to { transform: translate(6%, var(--cae, 82%)) rotate(17deg); } }
+    .du::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: #dcfaf4; opacity: 0; } .du:is(.cae, .muerto)::after { animation: du-fl .42s ease-out; } .du.muerto::after { animation-delay: 0s; } @keyframes du-fl { from { opacity: .8; } to { opacity: 0; } }
+    .du-gr { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; } .du-ms { font: 900 clamp(4.6rem, 9vw, 8.4rem)/.86 var(--f-display) !important; color: var(--sol); margin: 0 0 14px !important; } .du-ms i { font-style: normal; font-size: .4em; color: var(--cal); }
+    .du:is(.cae, .muerto) .jg-tx { left: 0; right: 0; bottom: 50%; translate: 0 50%; width: auto; padding: 0 24px; text-align: center; } .du:is(.cae, .muerto) .jg-tx p { margin-inline: auto !important; } .du:is(.cae, .muerto) .mg-bo { justify-content: center; } .du.muerto .jg-pj { filter: brightness(.22) !important; transition: filter .9s .5s; } .du.muerto .jg-an { opacity: .3; transition: opacity .9s .5s; }
+    @media (min-width: 901px) { .du .jg-es { transition: transform .7s var(--ease); } .du:not(.juega, .cae, .muerto) .jg-es { transform: translateX(17vw); } }
+    @media (prefers-reduced-motion: reduce) { .du.cae .jg-pj { filter: brightness(.16) !important; } }
+    /* ¿quién eres? */
+    .qe .jg-tx { inset: 0; display: grid; align-items: center; justify-items: center; overflow-y: auto; padding: 84px 24px 40px; } .qe .jg-p { width: min(760px, 100%); } .qe:not(.res) .jg-an { opacity: 0; } .qe .jg-es { transition: transform .8s var(--ease); }
+    .qe-n { display: flex; gap: 8px; margin: 0 0 26px !important; } .qe-n i { width: 38px; height: 4px; border-radius: 4px; background: rgba(222,228,234, .16); } .qe-n i.on { background: var(--sol); }
+    .qe-r { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 34px; } .qe-r button { min-height: 92px; padding: 18px 22px; text-align: left; font: 500 1.06rem/1.35 var(--f-text); color: var(--cal); background: rgba(12,28,27, .82); border: 1px solid rgba(220,250,244, .16); border-radius: 18px; cursor: pointer; transition: background .2s, border-color .2s, transform .3s var(--ease); } .qe-r button:hover { background: rgba(29,102,91, .5); border-color: rgba(127,216,200, .55); transform: translateY(-2px); } .qe-r button.si { background: linear-gradient(#bff2e8, #4dc9b6); color: #04110f; }
+    .qe.res .jg-es { transform: translateX(-21vw); } .qe.res .jg-tx { left: 54vw; justify-items: start; } .qe .jg-pj { opacity: 0; transition: opacity .5s; } .qe.sale .jg-pj { opacity: 1; } .qe-er { font: 900 1.7rem/1 var(--f-display) !important; text-transform: uppercase; margin: 0 0 10px !important; } .qe.res h2 { font-size: clamp(3.2rem, 7vw, 7rem); line-height: .86; color: #bff2e8; }
+    @media (max-width: 900px) and (orientation: portrait) {
+      .jg-es { --l: min(122vw, 72svh); --cae: 105%; } .jg-pj { bottom: auto; top: 11svh; } .jg-an { top: calc(11svh + var(--l) * .38); } .jg .mg-bo > * { flex: 1 1 100%; }
+      .du .jg-tx { left: 22px; right: 22px; width: auto; bottom: max(26px, env(safe-area-inset-bottom)); } .du.juega .jg-tx { bottom: 9svh; }
+      .qe .jg-tx { padding: 84px 20px 28px; } .qe-r { grid-template-columns: 1fr; gap: 10px; margin-top: 24px; } .qe-r button { min-height: 0; padding: 16px 18px; font-size: 1rem; }
+      .qe.res .jg-es { transform: translateY(-7svh); } .qe.res .jg-tx { left: 0; align-items: end; padding-top: 38svh; } .qe.res .jg-pj { -webkit-mask: linear-gradient(#000 44%, transparent 74%); mask: linear-gradient(#000 44%, transparent 74%); } .qe.res h2 { font-size: min(17vw, 4.6rem); } .qe.res .jg-tx p { margin-top: 10px; } .qe.res .jg-tx .jg-da { margin-top: 4px; } .qe.res .mg-bo { margin-top: 16px; flex-wrap: nowrap; } .qe.res .mg-bo > * { flex: 1; padding: 14px 10px; }
+    }
     .fx-c { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; } .sinluz :is(.sel-info, .sel-head) { visibility: hidden; } /* golpes de efecto de La banda (efectos.js) */
 
     /* ---------- Intro: vídeo 3D (el platillo forma el A69 y la V); la V pasa volando a su sitio en la portada ---------- */
@@ -1800,7 +1839,7 @@
     })();
   </script>
   <script src="audio.js?v=21"></script>
-  <script src="sonidos.js?v=7" defer></script>
+  <script src="sonidos.js?v=8" defer></script>
   <script>
     // En móviles y tabletas, Los Krüger y La banda sueltan sus capas de imagen cuando están lejos: con todo a la vez el iPhone cerraba la página
     if (matchMedia('(pointer: coarse)').matches && 'IntersectionObserver' in window) (function () {
@@ -1812,11 +1851,13 @@
   <script src="portada.js?v=4" defer></script>
   <script src="v3d.js?v=2" defer></script>
   <script src="glitch.js?v=4" defer></script>
-  <script src="personajes3d.js?v=16" defer></script>
+  <script src="personajes3d.js?v=17" defer></script>
   <script src="movimiento.js?v=2" defer></script>
   <script src="efectos.js?v=1" defer></script>
   <script src="meregildo.js?v=3" defer></script>
   <script src="sala.js?v=7" defer></script>
+  <script src="juegos.js?v=1" defer></script>
+  <script src="yen.js?v=1" defer></script>
   <script>
     (function () {
       var b = document.getElementById('soundBtn');

@@ -47,6 +47,9 @@
     // el susto de Meregildo (sala.js)
     falla: function (c, d, t) { nota(c, d, t, 110, 58, .16, .26, .003, 800); aire(c, d, t, 1500, 300, .06, .20); aire(c, d, t + .10, 1100, 300, .04, .12); },
     cerca: function (c, d, t) { nota(c, d, t, 61, 40, 1.4, .6, .006, 360); nota(c, d, t, 65, 43, 1.4, .4, .006, 360); [0, .09, .16, .29].forEach(function (x, i) { aire(c, d, t + .22 + x, 1300 - i * 160, 420, .035, .20); nota(c, d, t + .22 + x, 300 - i * 30, 170, .05, .12, .002, 1100); }); },
+    senal: function (c, d, t) { nota(c, d, t, 392, 380, .5, .34, .002, 1800); nota(c, d, t, 587, 575, .35, .14, .002, 2000); aire(c, d, t, 2200, 700, .06, .35); }, // el duelo: ¡ahora!
+    disparo: function (c, d, t) { nota(c, d, t, 175, 38, .42, .80, .002, 1200); aire(c, d, t, 3000, 240, .28, .62); [.17, .34, .55].forEach(function (x, i) { aire(c, d, t + x, 900 - i * 200, 200, .5, .11 / (i + 1), .03); }); },
+    tecla: function (c, d, t) { nota(c, d, t, 260 + Math.random() * 60, 180, .04, .10, .002, 1100); }, // Yen escribiendo
     latido: function (c, d, t, k) { k = k || .3; [0, .24].forEach(function (x, i) { nota(c, d, t + x, 74 - i * 10, 36, .26, (.30 + .55 * k) * (i ? .7 : 1), .008, 300); nota(c, d, t + x, 150 - i * 18, 70, .16, .16 * (.4 + k), .006, 520); }); },
     huesos: function (c, d, t, l) { // algo se mueve a un lado (l: -1 izquierda, 1 derecha)
       if (c.createStereoPanner) { var p = c.createStereoPanner(); p.pan.value = (l || 0) * .92; p.connect(d); d = p; }
