@@ -65,15 +65,16 @@
   }
 
   /* ---------- récords de todos (Firebase por REST, la misma base que la web del IV) ---------- */
-  // cada persona tiene una sola fila, {n: apodo, t: ms}. La prioridad es el tiempo: así se piden ya ordenados sin tocar las reglas de la base
+  // cada navegador guarda una fila, {n: apodo, t: ms}; las que llevan el mismo apodo son la misma persona (móvil y ordenador) y se enseñan como una, con la mejor marca. La prioridad es el tiempo: así se piden ya ordenados sin tocar las reglas de la base
   // q (de cada juego): db ruta en la base · lo, hi marcas posibles (siempre gana la más baja) · env dónde se apunta lo ya enviado · mio() y pon(t) la marca de este navegador · ve(t) cómo se escribe
   var DB = 'https://jjiv-35527-default-rtdb.firebaseio.com/', FEO = /put[ao]|mierd|cabr[oó]n|gilipoll|maric[oó]n|zorra|polla|co[nñ]o|folla|nazi|hitler|nigg|fuck|bitch/i;
   function lee(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function guarda(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function yo() { var i = lee('jjid'); if (!/^[a-z0-9]{12,}$/.test(i)) { i = ''; while (i.length < 20) i += Math.random().toString(36).slice(2); i = i.slice(0, 20); guarda('jjid', i); } return i; }
-  function limpio(n) { return String(n || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16); }
+  function limpio(n) { return String(n || '').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16); }
   function pideDB(u, op) { var c = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, 9000); op = op || {}; if (c) op.signal = c.signal; return fetch(u, op).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) { clearTimeout(t); return j; }, function (e) { clearTimeout(t); throw e; }); }
   function lista(q) { return pideDB(DB + q.db + '.json?orderBy=%22%24priority%22&startAt=' + q.lo + '&limitToFirst=100').then(function (j) { return Object.keys(j || {}).map(function (k) { var r = j[k] || {}; return { k: k, n: limpio(r.n), t: Math.round(r.t) }; }).filter(function (r) { return r.n && !FEO.test(r.n) && r.t >= q.lo && r.t <= q.hi; }).sort(function (a, b) { return a.t - b.t; }); }); }
+  function junta(L) { var de = {}, S = []; L.forEach(function (r) { var g = de['$' + r.n]; if (g) { g.ks.push(r.k); return; } S.push(de['$' + r.n] = { n: r.n, t: r.t, ks: [r.k] }); }); return S; } // viene ordenada: la primera de cada apodo es la mejor
   function apunta(q, n, t) { return pideDB(DB + q.db + '/' + yo() + '.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ n: n, t: t, '.priority': t }) }).then(function () { guarda('jjnombre', n); guarda(q.env, t); }); }
 
   // los diez mejores, y tu fila aunque no estés entre ellos
@@ -89,11 +90,11 @@
       f.addEventListener('submit', function (e) { e.preventDefault(); var n = limpio(i.value); if (n.length < 2) { av.textContent = 'Escribe un apodo de al menos dos letras.'; return; } if (FEO.test(n)) { av.textContent = 'Ese apodo no puede salir aquí. Prueba con otro.'; return; } b.disabled = true; av.textContent = ''; apunta(q, n, mio).then(function () { if (sigue()) otra(); }, function () { b.disabled = false; av.textContent = 'No se ha podido guardar. Prueba otra vez.'; }); });
     }
     function pinta(L) {
-      if (!sigue()) return; quita(); li.innerHTML = ''; var id = yo(), pos = -1; L.forEach(function (r, i) { if (r.k === id) pos = i; });
-      if (pos >= 0 && (!mio || L[pos].t < mio)) { mio = L[pos].t; nombre = nombre || L[pos].n; q.pon(mio); guarda(q.env, mio); } // si en la lista tienes una marca mejor que la de este navegador, vale la de la lista
+      if (!sigue()) return; quita(); li.innerHTML = ''; var id = yo(), pos = -1, fila = L.filter(function (r) { return r.k === id; })[0]; if (fila) nombre = nombre || fila.n; L = junta(L); L.forEach(function (r, i) { if (r.ks.indexOf(id) >= 0 || pos < 0 && nombre && r.n === nombre) pos = i; });
+      if (fila && (!mio || fila.t < mio)) { mio = fila.t; q.pon(mio); guarda(q.env, mio); } // si en la lista tienes una marca mejor que la de este navegador, vale la de la lista
       if (!L.length) li.appendChild(crea('p', '', 'Todavía no hay nadie. El primer puesto está libre.'));
       else { var ol = crea('ol'); L.forEach(function (r, i) { if (i > 9 && i !== pos) return; var f = crea('li', (i === pos ? 'yo' : '') + (i > 9 ? ' lejos' : ''), '<span></span><b></b><i></i>'); f.children[0].textContent = i + 1; f.children[1].textContent = r.n; f.children[2].textContent = q.ve(r.t); ol.appendChild(f); }); li.appendChild(ol); }
-      if (!mio) { pie.innerHTML = '<p>' + q.falta + '</p>'; return; } if (edita || !nombre || +lee(q.env) !== mio) { formulario(); return; }
+      if (!mio && pos >= 0) { pie.innerHTML = '<p>Vas en el puesto <b>' + (pos + 1) + '</b>.</p>'; return; } if (!mio) { pie.innerHTML = '<p>' + q.falta + '</p>'; return; } if (edita || !nombre || +lee(q.env) !== mio) { formulario(); return; }
       pie.innerHTML = '<p>' + (pos < 0 ? 'Con <b>' + q.ve(mio) + '</b> estás fuera de los cien primeros.' : 'Vas en el puesto <b>' + (pos + 1) + '</b>.') + ' <button type="button" class="du-ca">Cambiar apodo</button></p>'; pie.querySelector('button').addEventListener('click', function () { otra(true); });
     }
     // si ya tienes apodo y has mejorado, tu marca se sube sola
