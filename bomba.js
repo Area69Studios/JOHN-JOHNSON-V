@@ -11,11 +11,8 @@
   var FORMA = ['el triángulo', 'el círculo', 'el cuadrado', 'la cruz'];
   // récords: solo las de cuatro minutos. En la base se guarda el tiempo gastado (la marca más baja es la mejor) y en pantalla se enseña el que sobraba
   var MARCA = { db: 'jj5_bomba_v1', lo: 20, hi: 240, env: 'jjbombaenv', titulo: 'Los más <em>tranquilos</em>', tuya: 'Lo que más te ha sobrado', falta: 'Desactiva la bomba de cuatro minutos y podrás apuntarte.', mio: function () { var n = +lee('jjbomba') || 0; return n ? Math.max(20, NORMAL.s - n) : 0; }, pon: function (t) { try { localStorage.setItem('jjbomba', NORMAL.s - t); } catch (e) {} }, ve: function (t) { return mm(NORMAL.s - t); } };
-  var RETO = (function () { var m = /[?&]bomba=(\d{1,3})(?:&|$)/.exec(location.search), n = m ? +m[1] : 0; return n >= 1 && n <= NORMAL.s - MARCA.lo ? n : 0; })(), hay = null; // enlace de reto: ?bomba=144 (segundos que sobraron)
+  var RETO = (function () { var m = /[?&]bomba=(\d{1,3})(?:&|$)/.exec(location.search), n = m ? +m[1] : 0; return n >= 1 && n <= NORMAL.s - MARCA.lo ? n : 0; })(); // enlace de reto: ?bomba=144 (segundos que sobraron)
   function lee(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
-  function conRecords(b) { // el botón solo sale si la tabla responde
-    b.hidden = true; hay = hay || J.lista(MARCA).then(function () { return true; }, function () { hay = null; return false; }); hay.then(function (si) { b.hidden = !si; });
-  }
   function suena(n, i) { if (window.JJSonido) JJSonido(n, i); }
   function rnd(a, b) { return a + (b - a) * Math.random(); } function ent(a, b) { return Math.floor(rnd(a, b + 1)); } function azar(a) { return a[ent(0, a.length - 1)]; }
   function mezcla(a) { for (var i = a.length - 1; i > 0; i--) { var j = ent(0, i), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -301,7 +298,7 @@
       p.querySelector('.mg-1').addEventListener('click', function () { empieza(bien ? PRISA : modo); }); botonR(p); if (reto) p.querySelector('.bm-en').addEventListener('click', function () { J.copia(this, url, d); });
       J.comparte(p.querySelector('.jg-c'), { id: 'emilio', sobre: 'La bomba de Emilio', titulo: [bien ? mm(n) : 'Bum'], frase: bien ? 'He desactivado la bomba y me sobraba ese tiempo. ¿Y a ti?' : 'Me ha explotado en la cara. ¿Tú la desactivas?', filas: [['Partes', q + ' de 4'], ['Fallos', String(fallos)], ['Tiempo', mm(modo.s)]] }, 'bomba-emilio.jpg', (bien ? 'He desactivado la bomba de Emilio y me sobraban ' + mm(n) + '.' : 'La bomba de Emilio me ha explotado en la cara.') + ' ¿Tú la desactivas? ' + url);
     }
-    function botonR(p) { var b = p.querySelector('.bm-rc'); conRecords(b); b.addEventListener('click', records); }
+    function botonR(p) { J.conRecords(MARCA, p.querySelector('.bm-rc'), records); }
     function records() { limpia(); estado('rec'); J.tabla(o, MARCA, function () { empieza(NORMAL); }); }
     (function inicio() {
       var r = 0; try { r = +localStorage.getItem('jjbomba') || 0; } catch (e) {}

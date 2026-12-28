@@ -99,6 +99,9 @@
     // si ya tienes apodo y has mejorado, tu marca se sube sola
     (nombre && mio && +lee(q.env) !== mio ? apunta(q, nombre, mio).catch(function () {}) : Promise.resolve()).then(function () { return lista(q); }).then(pinta).catch(fallo);
   }
+  function conRecords(q, b, abre) { // el botón «Récords» solo sale si la tabla de ese juego responde
+    b.hidden = true; q.hay = q.hay || lista(q).then(function () { return true; }, function () { q.hay = null; return false; }); q.hay.then(function (si) { b.hidden = !si; }); b.addEventListener('click', abre);
+  }
   function copia(b, url, d) { // copia un enlace de reto y lo dice en el propio botón
     var antes = b.textContent, ok = function () { b.textContent = 'Enlace copiado'; setTimeout(function () { b.textContent = antes; }, 2200); }, a = function () { var i = crea('textarea'); i.value = url; i.style.cssText = 'position:fixed;top:0;opacity:0;user-select:text;-webkit-user-select:text'; d.appendChild(i); i.focus({ preventScroll: true }); i.select(); var y = false; try { y = document.execCommand('copy'); } catch (e) {} i.remove(); b.focus({ preventScroll: true }); if (y) ok(); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, a); else a();
@@ -268,5 +271,5 @@
   var L = sec.querySelector('#sf-jj .sf-l'), H = sec.querySelector('.sel-head'), F = document.querySelector('.fin-btns');
   function boton(padre, c, t, f, antes) { if (!padre) return; var b = crea('button', c); b.type = 'button'; b.textContent = t; b.addEventListener('click', f); padre.insertBefore(b, antes || null); }
   boton(L, 'jg-b', 'Retar a duelo', duelo); boton(H, 'jg-b jg-q', '¿Quién eres de Costa Sur?', test); boton(F, 'fin-q', '¿Quién eres de Costa Sur?', test, F && F.children[1]);
-  window.JJJuegos = { abre: abre, pon: pon, crea: crea, carga: carga, comparte: comparte, boton: boton, lista: lista, tabla: tablaRecords, copia: copia, llega: llega, tiempos: JOHN, revancha: REVANCHA, duelo: duelo, test: test, gana: gana, cartel: cartel };
+  window.JJJuegos = { abre: abre, pon: pon, crea: crea, carga: carga, comparte: comparte, boton: boton, conRecords: conRecords, tabla: tablaRecords, copia: copia, llega: llega, tiempos: JOHN, revancha: REVANCHA, duelo: duelo, test: test, gana: gana, cartel: cartel };
 })();
