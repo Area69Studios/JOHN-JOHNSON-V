@@ -12,7 +12,16 @@
       'Sus primeras versiones aparecieron a principios de los años 2000, popularizándose después la configuración Mod 1 hacia 2009.',
       'Utiliza munición 5,56×45 mm OTAN, normalmente con cargadores de 30 cartuchos.',
       'Su cañón de 10,3 pulgadas la hace muy manejable en interiores, mientras que los detalles dorados serían una personalización posterior.'] },
-    shima: { n: 'Katana', d: 'Espada japonesa', a: .15, r: -.3 },
+    shima: { n: 'Katana Kalimeña', d: 'Katana dentada', a: .15, r: -.3, t: [
+      'La Katana dentada, también conocida como Katana Kalimeña, es una espada de inspiración japonesa con una longitud total de 105 cm.',
+      'Aunque sigue la forma curva de una katana tradicional, su hoja presenta grandes muescas que le dan un aspecto agresivo y primitivo.',
+      'Esas hendiduras no pertenecen a las katanas históricas, por lo que sería una pieza artesanal o personalizada, no un arma tradicional japonesa.',
+      'Su diseño está pensado tanto para cortar como para desgarrar, convirtiéndola en un arma intimidante y muy característica.'] },
+    emilio: { n: 'M4', d: 'Carabina AR-15', a: .29, t: [
+      'Es una carabina de plataforma AR-15/M4, de origen estadounidense.',
+      'La M4 entró en servicio en 1994, aunque el guardamanos KeyMod y el acabado desierto son propios de configuraciones de los años 2010.',
+      'Utiliza munición 5,56×45 mm OTAN, normalmente con cargadores de 30 cartuchos.',
+      'Su cañón de longitud estándar ofrece un equilibrio entre alcance, precisión y manejabilidad.'] },
     kaia: { n: 'M4 Ronin', d: 'Carabina corta', a: .482, m: .42, t: [
       'Es una carabina corta de plataforma AR-15/M4, de origen estadounidense y configuración moderna tipo SBR.',
       'La familia M4 entró en servicio en 1994 como versión acortada del M16.',
@@ -30,14 +39,14 @@
     'vec3 E(vec3 r,float g){float w=.05+g*.75,y=r.y*.93+r.z*.36,a=smoothstep(.62-w,.62+w*.5,y)*smoothstep(1.02+w*.6,.97-w*.6,y)*smoothstep(.95+w,.6-w*.4,abs(r.x)),a2=smoothstep(.22-w,.24+w*.4,y)*smoothstep(.36+w,.32-w*.4,y)*smoothstep(.8+w,.5,abs(r.x-.1)),s=smoothstep(.17+w,.10-w*.3,abs(r.x+.72))*smoothstep(-.4-w,.1,r.z),t=smoothstep(.16+w*.45,.06-w*.2,abs(r.x-.94))*smoothstep(-.8,0.,r.y+.3),b=smoothstep(-.35+w,-.75,r.y);' +
     'return (vec3(.92,1.,.98)*(a*2.7+a2*.8)+vec3(.72,.94,.90)*s*(.35+1.1*smoothstep(-.35,.5,r.y))+vec3(.10,.86,.70)*t*.95+vec3(.03,.42,.34)*b*.4)/(1.+g*1.5)+vec3(.014,.034,.033)*(.6+.8*max(r.y,0.));}' +
     'float al(int m,vec3 p){vec2 u=p.xy;if(m==10){u=mat2(.7071,.7071,-.7071,.7071)*u*230.;u.y*=.8;vec2 f=abs(fract(u)-.5);return (1.-smoothstep(.22,.5,max(f.x,f.y)))*.0011;}if(m==11){float n=no(p*430.)*.7+no(p*860.+3.)*.3;return smoothstep(.40,.60,n)*.0008;}if(m==8){vec2 g=u*165.;g.y+=mod(floor(g.x),2.)*.5;vec2 f=fract(g)-.5;return sqrt(max(0.,.2-dot(f,f)))*.0030;}' +
-    'if(m==2)return no(p*1300.)*.00006;if(m==3)return no(p*900.)*.00014;if(m==7)return no(p*vec3(1500.,1500.,700.))*.00055;if(m==5)return no(p*1500.)*.00003;return 0.;}' +
+    'if(m==2||m==12)return no(p*1300.)*.00006;if(m==3)return no(p*900.)*.00014;if(m==7)return no(p*vec3(1500.,1500.,700.))*.00055;if(m==5)return no(p*1500.)*.00003;return 0.;}' +
     'void main(){int m=int(q.y+.5);vec3 n=normalize(N),v=normalize(D);if(dot(n,v)<0.)n=normalize(n-v*dot(n,v)*1.02);vec3 dx=dFdx(P),dy=dFdy(P);float px=length(dx)+length(dy),cu=(length(dFdx(N))+length(dFdy(N)))/127./(px+1e-6);' +
     'float e=.0004,l=al(m,P),fin=clamp(1.6-px*(m==10||m==11||m==8?190.:420.),0.,1.);if(m!=0&&m!=1&&m!=4&&m!=6&&m!=9){vec3 g=vec3(al(m,P+vec3(e,0,0))-l,al(m,P+vec3(0,e,0))-l,al(m,P+vec3(0,0,e))-l)/e;n=normalize(n-(g-n*dot(g,n))*fin);}' +
     'float ao=q.x,a=no(P*38.),b=no(P*140.+7.),ra=no(P*vec3(26.,900.,900.)),g=.3;vec3 d=vec3(0.),f=vec3(.04);' +
     'if(m==0){d=vec3(.006,.010,.011);f=vec3(.085,.125,.13)*(.86+.28*a);g=.14+.09*b;}else if(m==1){d=vec3(.02);f=vec3(.42,.52,.51)*(.88+.18*ra);g=.05+.08*a;}else if(m==2){d=vec3(.017,.023,.024)*(.8+.4*a);f=vec3(.050);g=.34+.12*b;}else if(m==3||m==10){d=vec3(.011,.015,.016)*(m==10?.75+.6*l/.0011:1.);f=vec3(.042);g=.44;}' +
-    'else if(m==4){d=vec3(.03,.09,.07);f=vec3(.46,.90,.78)*(.9+.16*ra);g=.12+.10*b;}else if(m==5){d=vec3(.013,.019,.021);f=vec3(.056,.080,.084)*(.85+.3*a);g=.30+.10*b;}else if(m==6){d=vec3(.62,.86,.80);g=.6;}else if(m==7){d=vec3(.012,.062,.054)*(.7+.6*b);g=.75;f=vec3(.03);}else if(m==8){d=vec3(.50,.62,.58)*(.45+.55*clamp(l/.0012,0.,1.));g=.35;}else if(m==11){d=vec3(.013,.018,.019)*(.6+.7*clamp(l/.0008,0.,1.));f=vec3(.045);g=.40;}' +
+    'else if(m==4){d=vec3(.03,.09,.07);f=vec3(.46,.90,.78)*(.9+.16*ra);g=.12+.10*b;}else if(m==5){d=vec3(.013,.019,.021);f=vec3(.056,.080,.084)*(.85+.3*a);g=.30+.10*b;}else if(m==6){d=vec3(.62,.86,.80);g=.6;}else if(m==7){d=vec3(.012,.062,.054)*(.7+.6*b);g=.75;f=vec3(.03);}else if(m==8){d=vec3(.50,.62,.58)*(.45+.55*clamp(l/.0012,0.,1.));g=.35;}else if(m==12){float w=smoothstep(.30,.75,a*.6+b*.4);d=mix(vec3(.150,.118,.082),vec3(.200,.158,.112),w);f=vec3(.045);g=.42;}else if(m==11){d=vec3(.013,.018,.019)*(.6+.7*clamp(l/.0008,0.,1.));f=vec3(.045);g=.40;}' +
     'else{float u=q.z,o=.33+.045*sin(P.x*92.)+.022*sin(P.x*231.+1.)+.016*no(P*190.),j=smoothstep(o+.035,o-.02,u);f=mix(vec3(.50,.62,.61),vec3(.80,.92,.90),j)*(.93+.1*no(P*vec3(40.,420.,420.)));d=mix(vec3(.008),vec3(.24,.32,.30),j);g=mix(.07,.30,j)+.03*a;}' +
-    'if(m<=1||m==5||m==4){float w=smoothstep(80.,280.,cu)*smoothstep(.30,.66,b*.6+a*.5)*fin;f=mix(f,vec3(.50,.68,.65),w*(m==5?.8:.85));g=mix(g,.22,w);}' + // cantos gastados
+    'if(m==12){float w=smoothstep(90.,300.,cu)*smoothstep(.42,.70,b*.6+a*.5)*fin;d=mix(d,vec3(.03,.04,.04),w);f=mix(f,vec3(.25,.32,.31),w);}if(m<=1||m==5||m==4){float w=smoothstep(80.,280.,cu)*smoothstep(.30,.66,b*.6+a*.5)*fin;f=mix(f,vec3(.50,.68,.65),w*(m==5?.8:.85));g=mix(g,.22,w);}' + // cantos gastados
     'float c=max(dot(n,v),0.),F=pow(1.-c,5.);vec3 r=reflect(-v,n),rv=normalize(r*R+P*R*vec3(.75,1.3,.5)),nv=n*R;float so=clamp(pow(c+ao,exp2(-6.*g-1.))-1.+ao,0.,1.)*mix(1.,ao,.35);' +
     'float k1=max(dot(nv,normalize(vec3(-.35,.78,.55))),0.),k2=max(dot(nv,vec3(-.72,.1,.68)),0.),k3=max(dot(nv,normalize(vec3(.9,.05,.05))),0.);vec3 di=vec3(.95,1.,.98)*(k1*2.1+k2*.55)+vec3(.12,.85,.70)*k3*1.2+vec3(.13,.22,.21)*(.7+.5*nv.y);' +
     'vec3 co=d*di*ao*1.15+E(rv,g)*(f+(max(vec3(1.-g),f)-f)*F)*so;if(m==6)co+=d*.22;co=co*(2.51*co+.03)/(co*(2.43*co+.59)+.14);gl_FragColor=vec4(pow(clamp(co,0.,1.),vec3(1./2.2)),1.);}';
@@ -51,7 +60,7 @@
   }
   function pide(id, f) { // el modelo, una sola vez; en la gráfica solo queda el del arma que se está viendo
     if (tx[id]) return f(); if (!window.DecompressionStream || !abre()) return f(true);
-    fetch('img/arma-' + id + '.bin?v=3').then(function (r) { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); }).then(function (b) {
+    fetch('img/arma-' + id + '.bin?v=4').then(function (r) { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); }).then(function (b) {
       if (!gl) return f(true); if (tx[id]) return f(); var h = new Uint32Array(b, 0, 2), nv = h[0], ni = h[1] * 3, o = 16, D = new Int16Array(b, o, nv * 3), V = new ArrayBuffer(nv * 12), S = new Int16Array(V), B = new Int8Array(V), W = new Uint8Array(V), i, a; o += nv * 6;
       for (a = 0; a < 3; a++) { var s = 0; for (i = 0; i < nv; i++) { s = (s + D[a * nv + i]) << 16 >> 16; S[i * 6 + a] = s; } } // viene en diferencias
       var N = new Int8Array(b, o, nv * 3), M = new Uint8Array(b, o + nv * 3, nv * 3); o += nv * 6; for (i = 0; i < nv; i++) { a = i * 12; W[a + 6] = M[nv + i]; W[a + 7] = M[2 * nv + i]; B[a + 8] = N[i]; B[a + 9] = N[nv + i]; B[a + 10] = N[2 * nv + i]; B[a + 11] = M[i] >> 1; }
