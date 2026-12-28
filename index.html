@@ -1093,7 +1093,7 @@
     .cm-pi { position: absolute; z-index: 6; left: 50%; bottom: calc(var(--pie, 90px) + 26px); translate: -50% 10px; padding: 10px 18px; border-radius: 99px; font-size: .88rem; white-space: nowrap; color: #f2fbf9; background: rgba(8,20,20,.62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 1px 0 rgba(242,255,252,.35), inset 0 0 0 1px rgba(220,250,244,.16); opacity: 0; pointer-events: none; transition: opacity .5s, translate .5s var(--ease); } .cm-pi.on { opacity: 1; translate: -50% 0; }
     .sel-info, .sel-info .sf { pointer-events: none; } .sel-info .sf > * { pointer-events: auto; } /* el hueco central es del personaje: ahí llegan los clics */
     .sel-art, .st { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-    .sl { position: fixed; inset: 0; z-index: 90; background: #010303; color: var(--cal); opacity: 0; transition: opacity .5s; touch-action: none; overscroll-behavior: contain; -webkit-user-select: none; user-select: none; } .sl.on { opacity: 1; } .sl.cerca { cursor: grab; } .sl.cerca.coge { cursor: grabbing; } .sl-ab { overflow: hidden; }
+    .sl { position: fixed; inset: 0; z-index: 90; background: #010303; color: var(--cal); opacity: 0; transition: opacity .5s; touch-action: none; overscroll-behavior: contain; -webkit-user-select: none; user-select: none; } .sl.on { opacity: 1; } .sl { cursor: grab; } .sl.coge { cursor: grabbing; } .sl-ab { overflow: hidden; }
     .sl-c { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .sl-c.on { opacity: 1; }
     .sl-fi { position: absolute; left: 50%; bottom: 0; height: 94%; translate: -50% 0; }
     .sl-ro { position: absolute; left: clamp(24px, 4.4vw, 84px); bottom: clamp(30px, 6vh, 64px); max-width: min(30vw, 460px); pointer-events: none; transition: opacity .4s; } .sl.cerca .sl-ro, .sl.cerca .sl-ay { opacity: 0; }
@@ -1809,11 +1809,11 @@
   <script src="portada.js?v=4" defer></script>
   <script src="v3d.js?v=2" defer></script>
   <script src="glitch.js?v=4" defer></script>
-  <script src="personajes3d.js?v=13" defer></script>
+  <script src="personajes3d.js?v=14" defer></script>
   <script src="movimiento.js?v=2" defer></script>
   <script src="efectos.js?v=1" defer></script>
   <script src="meregildo.js?v=2" defer></script>
-  <script src="sala.js?v=1" defer></script>
+  <script src="sala.js?v=2" defer></script>
   <script>
     (function () {
       var b = document.getElementById('soundBtn');

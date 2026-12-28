@@ -106,6 +106,7 @@
     for (var g = 0; g < 12; g++) { var top = g % 2 ? .02 : g < 6 ? .037 : .04, d = (Y[g] - (g % 2 ? ry : rx)) * f[g < 6 ? 0 : 1][2]; OF[g] = top * Math.tanh(d / top); nerv = Math.max(nerv, Math.abs(VY[g])); }
     return OF;
   }
+  window.JJ3D.fisica = function (id, ax, ay, now, x, y) { mx = x; my = y; return fisica({ id: id }, ax, ay, now); }; window.JJ3D.calma = calma; // la sala oscura usa los mismos muelles (mientras, esta sección está en pausa)
   var mero = null; // modo Meregildo: todos los personajes son él
   function piel(p) { return mero && mero.t ? mero : p; }
   function paint(p, ax, ay, lx) {
@@ -131,7 +132,7 @@
   function kick() { if (!raf && near && !dead) raf = requestAnimationFrame(frame); }
   window.JJ3D.pick = function (i) { cur = i; t0 = 0; quieto = false; slow = 0; calma(); if (movil) { P.forEach(function (p, j) { if (j !== i) suelta(p); }); if (started) cerca(); } if (!dead && piel(P[i]).t) paint(P[i], -.25, sy * .08, .55); kick(); }; // el primer cuadro se pinta en el mismo clic: el cambio es instantáneo
   window.JJ3D.todos = function (on) { mero = on ? P.filter(function (p) { return p.id === 'mere'; })[0] : null; if (movil && started) cerca(); P[cur].k = ''; t0 = 0; kick(); };
-  var pausado = false; window.JJ3D.pausa = function (on) { pausado = on; prev = 0; if (!on) { P[cur].k = ''; kick(); } }; // mientras la sala oscura tapa la página
+  var pausado = false; window.JJ3D.pausa = function (on) { pausado = on; prev = 0; if (!on) { P[cur].k = ''; calma(); kick(); } }; // mientras la sala oscura tapa la página
   var started = false, pidiendo = false;
   function carga(p, fin) { // las capas de un personaje, una detrás de otra; no se enseña hasta tenerlas todas
     var m = movil ? 'm-' : '-', q = p.id === 'mere' ? ['c3' + m + 'mere.webp?v=' + (movil ? 1 : 2)] : ['c3b' + m + p.id + '.webp?v=1', 'c3h' + m + p.id + '.webp?v=1'], ts = [];
