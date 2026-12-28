@@ -9,7 +9,7 @@
   // por personaje: grosor del relieve, centro de la cara y de la figura, y dónde cae el encuadre de La banda (escala e, esquina bx, by); todo en tanto por uno del cuadro
   var P = {
     jj: { z: 0.176, x: 0.496, y: 0.35, c: 0.5, e: 0.9293, bx: 0.0318, by: 0.0335 },
-    tomas: { z: 0.253, x: 0.443, y: 0.22, c: 0.49, e: 0.6422, bx: 0.1223, by: 0.0038 },
+    tomas: { z: 0.404, x: 0.493, y: 0.36, c: 0.5, e: 1.2761, bx: -0.1453, by: -0.0344 },
     emilio: { z: 0.180, x: 0.575, y: 0.26, c: 0.52, e: 0.5690, bx: 0.2909, by: 0.0693 },
     shima: { z: 0.242, x: 0.496, y: 0.28, c: 0.49, e: 0.8468, bx: 0.0722, by: -0.0046 },
     kaia: { z: 0.302, x: 0.574, y: 0.3, c: 0.5, e: 0.9139, bx: 0.1169, by: -0.0092 },
@@ -158,7 +158,7 @@
     [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]); }); return t;
   }
   function carga(i) { // cuerpo, pelo y zonas que se mueven, de uno en uno para no llenar la memoria; Meregildo va en una sola capa
-    var n = ++turno, id = IDS[i], m = movil ? 'm-' : '-', L = id === 'mere' ? ['c4' + m + 'mere.webp?v=2'] : ['c4b' + m + id + '.webp?v=1', 'c4h' + m + id + '.webp?v=1', 'c4v-' + id + '.webp?v=1'], ts = []; D.classList.add('car');
+    var n = ++turno, id = IDS[i], m = movil ? 'm-' : '-', L = id === 'mere' ? ['c4' + m + 'mere.webp?v=2'] : ['c4b' + m + id, 'c4h' + m + id, 'c4v-' + id].map(function (f) { return f + '.webp?v=' + (id === 'tomas' ? 2 : 1); }), ts = []; D.classList.add('car');
     (function sig() {
       fetch('img/' + L[ts.length]).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b); }).then(function (im) {
         if (n !== turno || !D) { im.close(); if (D) tira(ts); return; } ts.push(textura(im)); if (ts.length < L.length) { sig(); return; }
