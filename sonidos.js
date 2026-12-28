@@ -96,6 +96,13 @@
     mecha: function (c, d, t) { nota(c, d, t, 165, 70, .16, .5, .002, 1000); aire(c, d, t + .1, 900, 3000, .85, .30, .8); },
     estalla: function (c, d, t) { nota(c, d, t, 110, 22, 2.4, 1, .002, 420); nota(c, d, t, 64, 26, 1.8, .8, .004, 260); aire(c, d, t, 4200, 180, 1.0, .95, .002); aire(c, d, t + .12, 800, 90, .95, .6, .05); for (var i = 0; i < 9; i++) aire(c, d, t + .7 + i * .16 + Math.random() * .1, 1500 - i * 90, 400, .05, .16 * (1 - i * .09)); },
     salvada: function (c, d, t) { nota(c, d, t, 220, 60, .5, .4, .004, 700); [220, 277, 330, 440, 554].forEach(function (f, i) { nota(c, d, t + .5 + i * .11, f, f, 1.3, .20, .02, 1300); }); nota(c, d, t + .5, 110, 110, 1.9, .34, .02, 400); },
+    // la red de los Krüger, el juego de Yen (red.js)
+    cruce: function (c, d, t) { nota(c, d, t, 330, 392, .07, .17, .004, 1500); aire(c, d, t, 1300, 600, .04, .08); },
+    archivo: function (c, d, t, n) { var f = [293.7, 349.2, 440, 523.3][((n || 1) - 1) % 4]; nota(c, d, t, f, f, .22, .30, .003, 1800); nota(c, d, t + .08, f * 1.5, f * 1.5, .34, .20, .004, 1900); aire(c, d, t, 2000, 800, .05, .14); },
+    senuelo: function (c, d, t) { nota(c, d, t, 196, 392, .2, .26, .01, 1300); nota(c, d, t + .13, 392, 294, .22, .16, .006, 1400); aire(c, d, t, 500, 1500, .2, .14, .09); },
+    rastrea: function (c, d, t) { [0, .13].forEach(function (x) { nota(c, d, t + x, 233, 220, .1, .24, .003, 1200); }); nota(c, d, t, 58, 52, .5, .3, .02, 260); },
+    pillado: function (c, d, t) { nota(c, d, t, 185, 48, .55, .7, .002, 900); aire(c, d, t, 2600, 300, .3, .45); [.1, .19, .3].forEach(function (x) { aire(c, d, t + x, 1700, 500, .04, .24); }); },
+    nucleo: function (c, d, t) { nota(c, d, t, 73, 147, .7, .5, .02, 500); [293.7, 440, 587].forEach(function (f, i) { nota(c, d, t + .1 + i * .09, f, f, .7 - i * .1, .22 - i * .04, .006, 1700); }); aire(c, d, t, 300, 1600, .5, .22, .3); },
     // la casa de Meregildo (espalda.js)
     huesos: function (c, d, t, k) { k = k || .4; var f = 210 + Math.random() * 60; nota(c, d, t, f, f * .7, .06, .5 * k, .002, 700 + 900 * k); aire(c, d, t, 900 + 1300 * k, 420, .03, .34 * k); nota(c, d, t + .085, f * .8, f * .55, .07, .36 * k, .002, 600 + 700 * k); nota(c, d, t + .01, 72, 44, .14, .36 * k, .004, 240); }, // un paso suyo; k, lo cerca que está
     gira: function (c, d, t) { aire(c, d, t, 260, 620, .22, .20, .09); nota(c, d, t + .12, 92, 66, .14, .16, .006, 360); },
