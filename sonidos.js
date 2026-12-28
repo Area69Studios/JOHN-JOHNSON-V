@@ -96,6 +96,15 @@
     mecha: function (c, d, t) { nota(c, d, t, 165, 70, .16, .5, .002, 1000); aire(c, d, t + .1, 900, 3000, .85, .30, .8); },
     estalla: function (c, d, t) { nota(c, d, t, 110, 22, 2.4, 1, .002, 420); nota(c, d, t, 64, 26, 1.8, .8, .004, 260); aire(c, d, t, 4200, 180, 1.0, .95, .002); aire(c, d, t + .12, 800, 90, .95, .6, .05); for (var i = 0; i < 9; i++) aire(c, d, t + .7 + i * .16 + Math.random() * .1, 1500 - i * 90, 400, .05, .16 * (1 - i * .09)); },
     salvada: function (c, d, t) { nota(c, d, t, 220, 60, .5, .4, .004, 700); [220, 277, 330, 440, 554].forEach(function (f, i) { nota(c, d, t + .5 + i * .11, f, f, 1.3, .20, .02, 1300); }); nota(c, d, t + .5, 110, 110, 1.9, .34, .02, 400); },
+    // la casa de Meregildo (espalda.js)
+    huesos: function (c, d, t, k) { k = k || .4; var f = 210 + Math.random() * 60; nota(c, d, t, f, f * .7, .06, .5 * k, .002, 700 + 900 * k); aire(c, d, t, 900 + 1300 * k, 420, .03, .34 * k); nota(c, d, t + .085, f * .8, f * .55, .07, .36 * k, .002, 600 + 700 * k); nota(c, d, t + .01, 72, 44, .14, .36 * k, .004, 240); }, // un paso suyo; k, lo cerca que está
+    gira: function (c, d, t) { aire(c, d, t, 260, 620, .22, .20, .09); nota(c, d, t + .12, 92, 66, .14, .16, .006, 360); },
+    hierro: function (c, d, t) { aire(c, d, t, 1300, 500, .03, .22); nota(c, d, t, 240, 170, .08, .26, .002, 1200); },
+    chirria: function (c, d, t) { var f = 230 + Math.random() * 90; nota(c, d, t, f, f * 1.16, .09, .13, .02, 1300); aire(c, d, t, 1200, 700, .07, .13, .02); },
+    tope: function (c, d, t) { nota(c, d, t, 170, 78, .18, .55, .002, 900); aire(c, d, t, 1700, 400, .05, .36); },
+    cede: function (c, d, t) { nota(c, d, t, 150, 62, .26, .6, .002, 800); aire(c, d, t, 1600, 300, .08, .4); nota(c, d, t + .09, 293.7, 291, .5, .20, .004, 1500); nota(c, d, t + .17, 440, 437, .55, .15, .004, 1600); },
+    coge: function (c, d, t) { nota(c, d, t, 587, 583, .3, .16, .002, 1900); nota(c, d, t + .06, 698, 694, .4, .12, .002, 1900); aire(c, d, t, 2200, 1000, .05, .16); },
+    puerta: function (c, d, t) { nota(c, d, t, 130, 54, .3, .65, .002, 700); aire(c, d, t, 1500, 300, .09, .4); for (var i = 0; i < 7; i++) nota(c, d, t + .22 + i * .13, 150 + i * 9 + Math.random() * 14, 172 + i * 8, .15, .13, .04, 900); aire(c, d, t + .4, 240, 700, 1.3, .16, .6); },
     // la casa de tiro de Kaia (casa.js)
     rifle: function (c, d, t) { nota(c, d, t, 210, 46, .16, .58, .001, 1500); aire(c, d, t, 3000, 420, .11, .52); aire(c, d, t + .05, 900, 200, .30, .09, .02); },
     tabla: function (c, d, t) { nota(c, d, t + .02, 240, 130, .09, .30, .002, 1100); aire(c, d, t + .02, 1500, 400, .05, .20); },
