@@ -6,7 +6,7 @@
   var root = document.documentElement, movil = window.matchMedia('(pointer: coarse)').matches, ultimo = performance.now(), toca = plazo(), D = null, falla = false, turno = 0;
   function plazo() { return 10000 + Math.random() * 2000; }
   function ocupada() {
-    if (document.hidden || root.classList.contains('intro-on') || document.querySelector('.sl, .mg-sec, .jg, .cm')) return true;
+    if (document.hidden || root.classList.contains('intro-on') || document.querySelector('.sl, .mg-sec, .jg, .cm, .ar-g')) return true;
     var l = document.getElementById('listaP'), a = document.activeElement; return (l && !l.hidden) || !!document.querySelector('.sf:not([hidden]) .sf-mas[open]') || (a && a.tagName === 'IFRAME');
   }
   // la calavera: la misma cara que Yen, en hueso. Melena con flequillo, aro en la nariz y, en un ojo, el objetivo de una cámara. Es un volumen de verdad, calculado en directo
