@@ -96,6 +96,13 @@
     mecha: function (c, d, t) { nota(c, d, t, 165, 70, .16, .5, .002, 1000); aire(c, d, t + .1, 900, 3000, .85, .30, .8); },
     estalla: function (c, d, t) { nota(c, d, t, 110, 22, 2.4, 1, .002, 420); nota(c, d, t, 64, 26, 1.8, .8, .004, 260); aire(c, d, t, 4200, 180, 1.0, .95, .002); aire(c, d, t + .12, 800, 90, .95, .6, .05); for (var i = 0; i < 9; i++) aire(c, d, t + .7 + i * .16 + Math.random() * .1, 1500 - i * 90, 400, .05, .16 * (1 - i * .09)); },
     salvada: function (c, d, t) { nota(c, d, t, 220, 60, .5, .4, .004, 700); [220, 277, 330, 440, 554].forEach(function (f, i) { nota(c, d, t + .5 + i * .11, f, f, 1.3, .20, .02, 1300); }); nota(c, d, t + .5, 110, 110, 1.9, .34, .02, 400); },
+    // el corte de Shima (corte.js)
+    filo: function (c, d, t) { aire(c, d, t, 500, 2700, .11, .46, .035); aire(c, d, t + .07, 1500, 260, .26, .20); nota(c, d, t + .04, 150, 62, .24, .44, .002, 800); nota(c, d, t + .05, 440, 436, 1.1, .08, .004, 1600); nota(c, d, t + .05, 659, 652, .8, .035, .004, 1700); },
+    jugo: function (c, d, t) { aire(c, d, t + .03, 1100, 240, .20, .34); nota(c, d, t + .04, 210, 80, .16, .30, .003, 700); aire(c, d, t + .18, 700, 300, .16, .10, .02); },
+    choque: function (c, d, t) { nota(c, d, t, 330, 326, .9, .20, .002, 1700); nota(c, d, t, 494, 488, .7, .11, .002, 1900); nota(c, d, t, 196, 120, .16, .36, .002, 1000); aire(c, d, t, 2500, 800, .07, .30); },
+    gota: function (c, d, t) { var f = 190 + Math.random() * 70; nota(c, d, t, f, f * .55, .22, .26, .004, 700); aire(c, d, t, 900, 240, .30, .20, .01); aire(c, d, t + .12, 600, 200, .35, .07, .05); },
+    sube: function (c, d, t) { aire(c, d, t, 260, 900, .42, .13, .24); nota(c, d, t, 98, 131, .4, .18, .12, 420); },
+    linea: function (c, d, t) { nota(c, d, t, 392, 392, .34, .13, .012, 1400); nota(c, d, t + .05, 587, 587, .3, .05, .015, 1500); aire(c, d, t, 700, 1700, .12, .05, .05); },
     metal: function (c, d, t) { nota(c, d, t, 220, 218, .9, .16, .004, 1500); nota(c, d, t + .01, 329.6, 328, .7, .08, .006, 1700); aire(c, d, t, 1300, 300, .06, .05); }, // tocar la V
     personaje: function (c, d, t, i) { var f = ESCALA[(i || 0) % ESCALA.length]; nota(c, d, t, 130, 62, .26, .34, .003, 700); nota(c, d, t + .01, f, f, .55, .17, .012, 1500); nota(c, d, t + .03, f * 1.5, f * 1.5, .5, .055, .02, 1300); }
   };

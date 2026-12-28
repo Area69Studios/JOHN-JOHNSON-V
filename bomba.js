@@ -307,5 +307,6 @@
     })();
     o.prueba = { B: function () { return B; }, Q: function () { return Q; }, ve: ve, cables: cables, teclea: teclea, rueda: rueda, luces: luces, ultimo: ultimo, resta: function (s) { resta = s; }, fase: function () { return fase; }, hecho: hecho, hechas: function () { return hechas; }, toca: function () { return toca; }, explota: explota, final: final, dicho: function () { return dicho; } }; J.bombaAbierta = o;
   }
+  J.tres = { trae: trae3D, lienzo: lienzo, textura: textura }; // lo usa también corte.js
   J.sorteaBomba = sortea; J.bomba = bomba; J.boton(document.querySelector('#sf-emilio .sf-l'), 'jg-b', 'Desactivar su bomba', bomba); if (RETO) J.llega(bomba);
 })();
