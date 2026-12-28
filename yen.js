@@ -1,9 +1,10 @@
-/* Yen se cuela en la web: si pasas de 10 a 12 segundos sin tocar nada, la pantalla se llena de código, una calavera con su melena se da la vuelta y se ríe, y detrás aparece ella con unos mensajes. De vez en cuando vuelve la calavera.
+/* Yen se cuela en la web UNA sola vez por visitante (se apunta en su navegador, «jjyen») y en un momento al azar: pasado un rato de visita distinto para cada uno (CUANDO), la primera vez que estés de 10 a 12 segundos sin tocar nada. La pantalla se llena de código, una calavera con su melena se da la vuelta y se ríe, y detrás aparece ella con unos mensajes. De vez en cuando vuelve la calavera.
    Con mover el ratón, tocar, bajar o pulsar una tecla, todo vuelve a su sitio. No lee ni guarda nada de quien visita: es solo imagen.
    No salta durante la intro, con una ventana abierta (sala oscura, duelo, test, secreto, playlist, ficha completa) ni en otra pestaña. */
 (function () {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var root = document.documentElement, movil = window.matchMedia('(pointer: coarse)').matches, ultimo = performance.now(), toca = plazo(), D = null, falla = false, turno = 0;
+  try { if (localStorage.getItem('jjyen')) return; } catch (e) {}
+  var root = document.documentElement, movil = window.matchMedia('(pointer: coarse)').matches, ultimo = performance.now(), toca = plazo(), CUANDO = [25, 150], falta = CUANDO[0] + Math.random() * (CUANDO[1] - CUANDO[0]), reloj = 0, D = null, falla = false, turno = 0;
   function plazo() { return 10000 + Math.random() * 2000; }
   function ocupada() {
     if (document.hidden || root.classList.contains('intro-on') || document.querySelector('.sl, .mg-sec, .jg, .cm, .ar-g')) return true;
@@ -119,7 +120,7 @@
       var W = innerWidth, H = d.clientHeight || innerHeight, q = Math.min(Math.min(devicePixelRatio || 1, 1.5), Math.sqrt((movil ? .9e6 : 1.5e6) / (W * H))), v = W < 900 && H > W, l = v ? Math.min(W * 1.12, H * .68) : Math.min(H * 1.02, W * .66), X = v ? (W - l) / 2 : W * .69 - l / 2, Y = v ? H * .06 : H * .04;
       cv.width = Math.round(W * q); cv.height = Math.round(H * q); gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.res, cv.width, cv.height); gl.uniform4f(U.pj, X * q, Y * q, l * q, l * q); var c = v ? Math.min(W * .98, H * .56) : Math.min(H * .92, W * .56); R = { a: [v ? (W - c) / 2 : W * .69 - c / 2, v ? H * .07 : H * .05, c], b: [X + l * .195, Y + l * .055, l * .66], q: q }; gl.uniform1f(U.ce, (v ? 11 : 13) * q);
     }
-    var R; document.body.appendChild(d); mide(); D = { d: d, mide: mide, fin: 0 }; var yo = D, m = d.querySelector('.yh-m'), bp = d.querySelector('.yh-b u'), bn = d.querySelector('.yh-b span'), pct = -1, rie = 0, lento = 0, t0 = 0, ant = 0, fr = FR[veces++ % FR.length], linea = '', letra = 0; if (window.JJSonido) JJSonido('hackeo'); void d.offsetWidth; d.classList.add('on');
+    var R; clearInterval(reloj); try { localStorage.setItem('jjyen', '1'); } catch (e) {} document.body.appendChild(d); mide(); D = { d: d, mide: mide, fin: 0 }; var yo = D, m = d.querySelector('.yh-m'), bp = d.querySelector('.yh-b u'), bn = d.querySelector('.yh-b span'), pct = -1, rie = 0, lento = 0, t0 = 0, ant = 0, fr = FR[veces++ % FR.length], linea = '', letra = 0; if (window.JJSonido) JJSonido('hackeo'); void d.offsetWidth; d.classList.add('on');
     (function paso(t) {
       if (!d.parentNode) return; requestAnimationFrame(paso); if (t - ant < 30) return; var dt = t - ant; ant = t; if (!t0) t0 = t; var k = (t - t0) / 1000, f = yo.fin ? (t - yo.fin) / 420 : 0; if (f > 1) { d.remove(); var e = gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); return; }
       var e = momento(k, hay); if (hay && !yo.fin && (e.tr < 1 || ++vieja % 2)) huesos(k, e); // detrás de su cara basta con la mitad de cuadros
@@ -142,5 +143,5 @@
   ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchmove', 'scroll'].forEach(function (n) { addEventListener(n, vivo, { passive: true, capture: true }); });
   addEventListener('click', function (e) { if (traga && performance.now() - traga < 700) { e.preventDefault(); e.stopPropagation(); } traga = 0; }, true); // el toque que la echa no pulsa nada de debajo
   document.addEventListener('visibilitychange', function () { ultimo = performance.now(); if (D) vuelve(); }); addEventListener('resize', function () { if (D) D.mide(); });
-  setInterval(function () { if (D) return; if (ocupada()) { ultimo = performance.now(); return; } if (performance.now() - ultimo > toca) { ultimo = performance.now() - 9500; toca = 1e9; entra(); } }, 250);
+  reloj = setInterval(function () { if (!document.hidden && !root.classList.contains('intro-on')) falta -= .25; if (D) return; if (falta > 0 || ocupada()) { ultimo = performance.now(); return; } if (performance.now() - ultimo > toca) { ultimo = performance.now() - 9500; toca = 1e9; entra(); } }, 250);
 })();
