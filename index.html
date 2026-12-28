@@ -904,7 +904,7 @@
       .prev-glass { padding: 40px 16px; }
     }
     /* ---------- Final: créditos que suben como en el cine y cierre con la V ---------- */
-    /* ---------- Los Krüger: siluetas a contraluz, vigiladas de una en una, con la ficha censurada ---------- */
+    /* ---------- Los Krüger: siluetas a contraluz, vigiladas de una en una; la ficha llega tachada y se destapa ---------- */
     .kr.lejos .kr-cam, #personajes.lejos .sel-art { display: none; } /* móvil: las capas pesadas solo existen cerca de la pantalla */
     .kr { position: relative; z-index: 3; height: 520vh; }
     .kr-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
@@ -929,30 +929,28 @@
     .kr.scan .kr-box { opacity: 1; }
     .kr-box i { position: absolute; width: 22px; height: 22px; border: solid #bff2e8; border-width: 2px 0 0 2px; }
     .kr-box i:nth-child(1) { left: 0; top: 0; } .kr-box i:nth-child(2) { right: 0; top: 0; rotate: 90deg; } .kr-box i:nth-child(3) { right: 0; bottom: 0; rotate: 180deg; } .kr-box i:nth-child(4) { left: 0; bottom: 0; rotate: 270deg; }
-    .kr-file { position: absolute; right: max(7vw, calc(50vw - 620px)); top: 50%; translate: 0 -50%; width: min(400px, 36vw); padding: 26px 28px 28px; border-radius: 22px; text-align: left; cursor: pointer; color: var(--cal); font: inherit;
+    .kr-file { position: absolute; right: max(7vw, calc(50vw - 620px)); top: 50%; translate: 0 -50%; width: min(400px, 36vw); padding: 26px 28px 28px; border-radius: 22px; text-align: left; color: var(--cal); font: inherit; pointer-events: none;
       background: linear-gradient(170deg, rgba(20,32,33, .94), rgba(7,11,12, .94)); border: 1px solid rgba(220,250,244, .16); box-shadow: inset 0 1px 0 rgba(255,255,255, .12), 0 30px 60px -24px rgba(0,0,0, .8);
       opacity: 0; visibility: hidden; transform: translateX(26px); transition: opacity .45s, transform .7s var(--ease), visibility 0s .45s; }
     .kr-file.izq { right: auto; left: max(7vw, calc(50vw - 620px)); }
     .kr.scan .kr-file { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-    .kr-file:focus-visible { outline: 2px solid var(--sol); outline-offset: 4px; }
-    .kr-n { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid rgba(220,250,244, .12); }
-    .kr-n b { font-family: var(--f-display); font-weight: 900; font-size: 2.6rem; line-height: .9; text-transform: uppercase; }
-    .kr-n small { font-family: var(--f-text); font-size: .85rem; color: var(--cal-dim); }
-    .kr-d { display: grid; gap: 5px; margin-top: 14px; }
-    .kr-d > span:first-child { font-family: var(--f-text); font-size: .85rem; color: var(--cal-dim); }
-    .kr-cz { position: relative; justify-self: start; max-width: 100%; height: 1.55em; overflow: hidden; white-space: nowrap; font-family: var(--f-data); font-size: .95rem; line-height: 1.55em; letter-spacing: .06em; color: #bff2e8; transition: width .35s var(--ease); }
-    .kr-cz::after { content: ""; position: absolute; inset: 2px 0; background: #d5e6e2; border-radius: 2px; transform-origin: 0 50%; transition: transform .28s var(--ease); }
-    .kr-file.abre .kr-cz::after { transform: scaleX(0); transform-origin: 100% 50%; }
+    .kr-n { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-family: var(--f-text); font-size: .95rem; color: #bff2e8; }
+    .kr-n small { flex: none; font-size: .85rem; color: var(--cal-dim); }
+    .kr-file h3 { margin: 10px 0 16px; padding-bottom: 18px; border-bottom: 1px solid rgba(220,250,244, .12); font-family: var(--f-display); font-weight: 900; font-size: 2.3rem; line-height: 1; text-transform: uppercase; }
+    .kr-file p { font-family: var(--f-text); font-size: 1rem; line-height: 1.6; color: var(--cal); }
+    .kr-cz { border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; background: rgba(213,230,226, 0); transition: background .55s var(--ease), color .45s; } /* tachado línea a línea */
+    .kr-file.tacha .kr-cz { background: #d5e6e2; color: transparent; transition: none; }
+    .kr-lista { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); list-style: none; }
     .kr-end { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(980px, 88vw); text-align: center; font-family: var(--f-display); font-weight: 900; text-transform: uppercase; line-height: 1.06; font-size: clamp(2.6rem, 7vw, 6rem); color: var(--cal); text-wrap: balance; opacity: 0; transform: scale(.96); transition: opacity .5s .1s, transform 1.2s var(--ease); }
     .kr.off .kr-end { opacity: 1; transform: none; }
     @media (max-width: 900px) and (orientation: portrait) {
       .kr-title { bottom: 17vh; width: 88vw; }
       .kr-file, .kr-file.izq { left: auto; right: 50%; top: auto; bottom: calc(26px + env(safe-area-inset-bottom)); translate: 50% 0; width: min(440px, 100vw - 32px); padding: 18px 20px 20px; transform: translateY(26px); }
-      .kr-n { padding-bottom: 11px; margin-bottom: 11px; } .kr-n b { font-size: 2.1rem; }
-      .kr-d { margin-top: 9px; gap: 3px; }
+      .kr-file h3 { margin: 6px 0 11px; padding-bottom: 12px; font-size: 1.95rem; } .kr-file p { line-height: 1.5; }
     }
-    @media (max-height: 620px) { .kr-file { translate: 0 calc(-50% + 34px); } .kr-d { margin-top: 7px; gap: 2px; } .kr-file { padding: 16px 20px; } .kr-n { padding-bottom: 8px; margin-bottom: 8px; } }
-    @media (prefers-reduced-motion: reduce) { .kr { height: auto; } .kr-pin { position: relative; } .kr .kr-cam { opacity: 1; animation: none !important; } .kr-file, .kr-box, .kr-end { display: none; } .kr-title { opacity: 1 !important; transform: none !important; } }
+    @media (max-height: 620px) { .kr-file { translate: 0 calc(-50% + 34px); } .kr-file { width: min(400px, 42vw); padding: 14px 18px; } .kr-file h3 { margin: 4px 0 8px; padding-bottom: 8px; font-size: 1.6rem; } .kr-file p { font-size: .9rem; line-height: 1.45; } }
+    @media (prefers-reduced-motion: reduce) { .kr { height: auto; } .kr-pin { position: relative; } .kr .kr-cam { opacity: 1; animation: none !important; } .kr-file, .kr-box, .kr-end { display: none; } .kr-title { opacity: 1 !important; transform: none !important; }
+      .kr-lista { position: relative; width: min(1100px, 100% - 40px); height: auto; clip-path: none; margin: 0 auto; padding: 40px 0 80px; display: grid; gap: 34px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); } .kr-lista h3 { font-family: var(--f-display); font-weight: 900; font-size: 1.7rem; line-height: 1; text-transform: uppercase; } .kr-lista span { display: block; margin: 8px 0; color: #bff2e8; } .kr-lista p { line-height: 1.6; } }
 
     .fin { position: relative; z-index: 3; background: var(--bg); height: 320vh; }
     .fin-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
@@ -1517,14 +1515,10 @@
       <div class="kr-cam" aria-hidden="true"><img src="img/kr-fondo.webp?v=2" alt="" data-d=".45"><img src="img/kr-lejos.webp?v=1" alt="" data-d=".8"><img src="img/kr-medio.webp?v=1" alt="" data-d="1"><img src="img/kr-cerca.webp?v=1" alt="" data-d="1.3"><img src="img/kr-niebla.webp?v=1" alt="" data-d="1.7"></div>
       <div class="kr-box" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="kr-title"><h2 id="krTitle" aria-label="Los Krüger"><span class="kr-los" aria-hidden="true">Los</span><img src="img/kr-titulo.webp?v=2" alt="" width="1600" height="567"></h2><p>La familia a la que Costa Sur va a robar.</p></div>
-      <button class="kr-file" type="button" aria-label="Ficha de un miembro de los Krüger, con todos los datos censurados">
-        <span class="kr-n"><b>Krüger</b><small><span id="krN">1</span> de 5</small></span>
-        <span class="kr-d"><span>Nombre</span><span class="kr-cz"></span></span>
-        <span class="kr-d"><span>Papel en la familia</span><span class="kr-cz"></span></span>
-        <span class="kr-d"><span>Qué esconde</span><span class="kr-cz"></span></span>
-      </button>
+      <div class="kr-file" aria-hidden="true"><div class="kr-n"><span class="kr-cz"></span><small><span id="krN">1</span> de 5</small></div><h3><span class="kr-cz"></span></h3><p><span class="kr-cz"></span></p></div>
       <p class="kr-end">Mejor que no sepan que los estás mirando</p>
     </div>
+    <ul class="kr-lista"><li><h3>Pablo Krüger</h3><span>Hijo menor</span><p>Lleva las carreras ilegales, las apuestas y los negocios que las rodean. Quiso llegar al WRC y a la Fórmula 1, pero el apellido y el pasado criminal de su familia se interpusieron. Conduce un Porsche 914.</p></li><li><h3>Giovanna Krüger</h3><span>Hija biológica de Dyklan</span><p>Forma parte del núcleo familiar que dirige la organización, y su posición le da peso dentro de ella.</p></li><li><h3>Emmanuel</h3><span>Jefe de seguridad</span><p>De origen puertorriqueño. Coordina la protección de la mansión familiar y de las bases de la organización, y dirige a todos sus efectivos.</p></li><li><h3>Gabriel Krüger</h3><span>Hijo adoptivo mayor</span><p>Administra los recursos y supervisa la seguridad. Con él todo son recortes, incluida la protección de la mansión familiar.</p></li><li><h3>Dyklan Krüger</h3><span>Patriarca</span><p>Anciano y parcialmente ciego, es la máxima autoridad de la organización. Los Krüger se han debilitado, pero buena parte de los suyos le sigue siendo leal.</p></li></ul>
   </section>
 
   <section class="fin" id="final" aria-label="Créditos">
@@ -1536,7 +1530,7 @@
           <div><p class="fin-big">Un capítulo de<br>John Johnson</p></div>
           <div><h3>Costa Sur es</h3><ul class="fin-cast"><li><b>John Elio Johnson Suzuki II</b><span>El forajido</span></li><li><b>Tomás Carreta Silzür</b><span>El sensato</span></li><li><b>Emilio Shuang-Ye Rotonda Navajo</b><span>El imprevisible</span></li><li><b>Shima Asuka</b><span>La sombra</span></li><li><b>Kaia Vuković</b><span>La soldado</span></li><li><b>Meregildo Smith</b><span>El inexplicable</span></li><li><b>Yen Tsai</b><span>La hacker</span></li></ul></div>
           <div><h3>Los aliados</h3><ul class="fin-cast"><li><b>Itzel Calihua</b><span>La apostadora</span></li><li><b>Karma Poep Roken</b><span>La falsificadora</span></li><li><b>Viktoria Sokolova</b><span>La navaja</span></li></ul></div>
-          <div><h3>Y con la aparición de</h3><p class="fin-big">Los Krüger</p></div>
+          <div><h3>Los Krüger</h3><ul class="fin-cast"><li><b>Dyklan Krüger</b><span>El patriarca</span></li><li><b>Gabriel Krüger</b><span>El hijo adoptivo</span></li><li><b>Giovanna Krüger</b><span>La hija</span></li><li><b>Pablo Krüger</b><span>El hijo menor</span></li><li><b>Emmanuel</b><span>Seguridad</span></li></ul></div>
           <div><h3>La saga</h3><ul class="fin-cast"><li><b>John Johnson I</b><span>El Documental</span></li><li><b>John Johnson II</b><span>El Documental</span></li><li><b>John Johnson III</b><span>La Película</span></li><li><b>John Johnson IV</b><span>La Película</span></li></ul></div>
           <div><p class="fin-quote">Ningún extra resultó herido durante el rodaje.<br>Que se sepa.</p></div>
         </div>
@@ -2006,20 +2000,18 @@
     })();
   </script>
   <script>
-    (function () { // Los Krüger: la cámara recorre las siluetas mientras bajas y la ficha se censura sola
+    (function () { // Los Krüger: la cámara recorre las siluetas mientras bajas; los textos salen de .kr-lista
       var sec = document.getElementById('kruger'); if (!sec) return;
       var pin = sec.querySelector('.kr-pin'), box = sec.querySelector('.kr-box'), file = sec.querySelector('.kr-file'), num = document.getElementById('krN');
       var L = [].slice.call(sec.querySelectorAll('.kr-cam img')).map(function (e) { return { e: e, d: +e.getAttribute('data-d') }; });
       var cz = [].slice.call(sec.querySelectorAll('.kr-cz')), quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      // cada silueta: centro de la cabeza en la imagen (x, y), alto del recuadro, capa en la que está y largo de sus datos (letras)
-      var K = [[.249, .365, .14, 1, [17, 11, 21]], [.363, .392, .16, 2, [13, 14, 18]], [.645, .306, .17, 2, [15, 9, 24]], [.758, .355, .135, 1, [19, 13, 16]], [.5, .316, .22, 3, [22, 7, 27]]];
+      // cada silueta, en el orden de la lista: centro de la cabeza en la imagen (x, y), alto del recuadro y capa en la que está
+      var K = [[.249, .365, .14, 1], [.363, .392, .16, 2], [.645, .306, .17, 2], [.758, .355, .135, 1], [.5, .316, .22, 3]];
+      var D = [].slice.call(sec.querySelectorAll('.kr-lista li')).map(function (l) { return ['span', 'h3', 'p'].map(function (t) { return l.querySelector(t).textContent; }); });
       var A = .20, B = .86, cur = -1, raf = 0, mx = 0, my = 0, sx = 0, sy = 0, tm = 0, near = false;
-      var G = 'ABCDEFGHKLMNRSTUXZ0123456789#%&/=+?';
-      function noise(n) { var o = ''; while (n--) o += G.charAt(Math.random() * G.length | 0); return o; }
-      function open(i, ms) { // se destapa un instante, pero el texto está cifrado
-        clearInterval(tm); var t0 = performance.now(); file.classList.add('abre');
-        cz.forEach(function (c, k) { c.style.width = (K[i][4][k] * .66) + 'em'; });
-        tm = setInterval(function () { cz.forEach(function (c, k) { c.textContent = noise(K[i][4][k]); }); if (performance.now() - t0 > ms) { clearInterval(tm); file.classList.remove('abre'); } }, 55);
+      function open(i) { // llega tachada y se destapa de arriba abajo
+        clearTimeout(tm); file.classList.add('tacha'); cz.forEach(function (c, k) { c.textContent = D[i][k]; c.style.transitionDelay = k * .12 + 's'; });
+        tm = setTimeout(function () { file.classList.remove('tacha'); }, 420);
       }
       function ez(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * t * (t * (6 * t - 15) + 10); }
       function draw() {
@@ -2043,15 +2035,13 @@
         box.style.width = bs * .82 + 'px'; box.style.height = bs + 'px'; box.style.transform = 'translate3d(' + (X + q[0] * W + o2[0] - bs * .41).toFixed(1) + 'px,' + (Y + q[1] * H + o2[1] - bs * .5).toFixed(1) + 'px,0)';
         sec.classList.toggle('on', r.top < vh * .35 && p < .95); sec.classList.toggle('off', p >= .95); sec.classList.toggle('t0', p < A * .62); sec.classList.toggle('scan', k > .05 && k < 5.05 && (m || i !== 2 || sel)); // la ficha cambia de lado entre la segunda y la tercera
         box.style.opacity = sel ? '' : 0;
-        if (sel && i !== cur) { cur = i; num.textContent = i + 1; file.classList.toggle('izq', i < 2); open(i, 620); }
+        if (sel && i !== cur) { cur = i; num.textContent = i + 1; file.classList.toggle('izq', i < 2); open(i); }
         if (Math.abs(mx - sx) + Math.abs(my - sy) > .004) kick();
       }
       function kick() { if (!raf) raf = requestAnimationFrame(draw); }
       new IntersectionObserver(function (e) { near = e[0].isIntersecting; if (near) kick(); }, { rootMargin: '30% 0px' }).observe(sec);
       addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick);
       pin.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse' || quiet) return; mx = -(e.clientX / innerWidth - .5) * 2; my = -(e.clientY / innerHeight - .5) * 2; kick(); }, { passive: true });
-      file.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && cur >= 0) open(cur, 700); });
-      file.addEventListener('click', function () { if (cur >= 0) open(cur, 900); });
     })();
   </script>
   <script>
