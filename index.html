@@ -1124,7 +1124,7 @@
     .sl-c { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .sl-c.on { opacity: 1; }
     .sl-fi { position: absolute; left: 50%; bottom: 0; height: 94%; translate: -50% 0; }
     .sl-ro { position: absolute; left: clamp(24px, 4.4vw, 84px); bottom: clamp(30px, 6vh, 64px); max-width: min(30vw, 460px); pointer-events: none; transition: opacity .4s; } .sl.cerca .sl-ro, .sl.cerca .sl-ay { opacity: 0; }
-    .sl.asalto { pointer-events: none; background: none; transition: none; } .sl.asalto.on { pointer-events: auto; } /* el susto de Meregildo, encima de su ficha */
+    .sl.asalto { position: absolute; z-index: 1; pointer-events: none; background: none; cursor: inherit; touch-action: auto; transition: opacity .16s; } .sl.asalto.on { transition-duration: .05s; } .sl.asalto .sl-c { transform-origin: 50% 40%; } /* el susto de Meregildo: en su sitio, detrás de los textos */
     .sl-ro p { font-size: .95rem; color: var(--sol); margin-bottom: 10px; } .sl-ro h2 { width: min-content; font: 900 clamp(2.4rem, 4vw, 4.6rem)/.92 var(--f-display); text-transform: uppercase; }
     .sl-ro.va > * { animation: sel-up .8s .5s var(--ease) both; }
     .sl button { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer; color: #eafaf6; background: rgba(12,28,28,.6); box-shadow: inset 0 1px 0 rgba(242,255,252,.32), inset 0 0 0 1px rgba(220,250,244,.18); transition: background .25s; } .sl button:hover { background: rgba(40,90,82,.75); } .sl button:focus-visible { outline: 2px solid var(--sol); outline-offset: 3px; }
@@ -1973,7 +1973,7 @@
   <script src="movimiento.js?v=2" defer></script>
   <script src="efectos.js?v=1" defer></script>
   <script src="meregildo.js?v=3" defer></script>
-  <script src="sala.js?v=9" defer></script>
+  <script src="sala.js?v=10" defer></script>
   <script src="playlist.js?v=3" defer></script>
   <script src="juegos.js?v=9" defer></script>
   <script src="vigilia.js?v=2" defer></script>

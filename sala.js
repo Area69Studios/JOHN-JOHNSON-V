@@ -103,7 +103,7 @@
     ['res', 'a', 'lp', 'f', 'z', 'on', 'w', 'lz', 'mv', 'pa', 'n0', 'b', 'su', 'F', 't', 'o2', 'k'].forEach(function (n) { U[n] = gl.getUniformLocation(p, n); }); gl.uniform1i(U.t, 0); gl.uniform1i(U.o2, 1); gl.uniform1i(U.k, 2); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); return true;
   }
   function mide() {
-    if (!D) return; W = innerWidth; HH = D.clientHeight; dpr = Math.min(devicePixelRatio || 1, movil ? 2 : 2); var mp = (movil ? 1.6e6 : 3.2e6) * esc; dpr = Math.min(dpr, Math.sqrt(mp / (W * HH))); cv.width = Math.round(W * dpr); cv.height = Math.round(HH * dpr);
+    if (!D) return; W = asalto ? D.clientWidth : innerWidth; HH = D.clientHeight; dpr = Math.min(devicePixelRatio || 1, movil ? 2 : 2); var mp = (movil ? 1.6e6 : 3.2e6) * esc; dpr = Math.min(dpr, Math.sqrt(mp / (W * HH))); cv.width = Math.round(W * dpr); cv.height = Math.round(HH * dpr);
     var m = W <= 900 && HH > W, l = m ? Math.min(W * 1.30, HH * .80) : Math.min(HH * 1.0, W * .74); // en vertical, algo recortada por los lados
     var c = m ? .5 : W > 1100 ? .51 : .54; B = [W * c - l * (P[IDS[cur]] ? P[IDS[cur]].c : .5), HH - l * (m ? 1.02 : .995), l]; if (m) B[1] = HH - l - HH * .16;
   }
@@ -111,10 +111,10 @@
     zt = Math.max(1, Math.min(movil ? 3.6 : 4.2, zt)); var s = (zt - 1); oxt = Math.max(-B[2] * s * .5, Math.min(B[2] * s * .5, oxt)); oyt = Math.max(-B[2] * s * .62, Math.min(B[2] * s * .5, oyt));
   }
   function caja() { var cx = W / 2, cy = HH / 2, l = B[2] * zo; return [cx + (B[0] - cx) * zo + ox, cy + (B[1] - cy) * zo + oy, l]; }
-  /* Susto de Meregildo, en La banda: al elegirlo o pulsarlo hay una probabilidad de que, mientras lees su ficha, salte de golpe desde donde está y vuelva a su sitio.
-     No hay apagón ni ventana aparte: es un lienzo transparente encima de La banda (Malpa lo quiere así).
+  /* Susto de Meregildo, en La banda: al elegirlo o pulsarlo hay una probabilidad de que, mientras lees su ficha, te grite de golpe sin moverse de su sitio y tiemble toda la página.
+     No se tapa ni desaparece nada (Malpa lo quiere así): el lienzo va dentro de La banda, por detrás de los textos, justo donde está él.
      Si no toca, sube en el siguiente intento (como mucho, al tercero); cuando ya ha salido, es raro que repita. Usa el mismo render que la sala. */
-  var AZAR = [.35, .6, 1], intento = 0, veces = 0, ultima = 0, espia = 0, asalto = false, S0 = -1, SITIO = null;
+  var AZAR = [.35, .6, 1], intento = 0, veces = 0, ultima = 0, espia = 0, asalto = false, S0 = -1, INI = 0, SITIO = null, TB = [];
   function libre() { // sigue en Meregildo, con la ficha a la vista y sin nada abierto
     var r = sec.getBoundingClientRect(); return IDS[actual()] === 'mere' && !document.hidden && !root.classList.contains('intro-on') && r.bottom > innerHeight * .4 && r.top < innerHeight * .6 && !document.querySelector('.sl:not(.asalto), .mg-sec, .jg, .cm, .yh');
   }
@@ -123,28 +123,37 @@
     if (Math.random() >= p) return; var listo = performance.now() + 2200 + Math.random() * 2300; monta();
     espia = setInterval(function () { // si se va a otro personaje o a otra parte, no pasa nada
       var t = performance.now(); if (!libre() || t > listo + 9000 || (gl && gl.isContextLost())) { desmonta(); return; } if (!tx || t < listo) return;
-      clearInterval(espia); espia = 0; veces++; ultima = t; S0 = 0;
+      clearInterval(espia); espia = 0; veces++; ultima = t; S0 = 0; INI = performance.now(); tiembla();
       if (window.JJ3D && JJ3D.pausa) JJ3D.pausa(true); if (window.JJMusic && JJMusic.calla) JJMusic.calla(true); suena('susto'); if (navigator.vibrate) navigator.vibrate(1100); prev = 0; raf = requestAnimationFrame(paso);
     }, 120);
   }
   function monta() {
-    asalto = true; D = crea('div', 'sl asalto'); D.setAttribute('aria-hidden', 'true'); cv = crea('canvas', 'sl-c'); D.appendChild(cv); document.body.appendChild(D); tx = null; cur = IDS.indexOf('mere'); esc = 1; lento = 0; mide();
-    ['wheel', 'touchmove'].forEach(function (v) { D.addEventListener(v, function (e) { e.preventDefault(); }, { passive: false }); });
+    asalto = true; D = crea('div', 'sl asalto'); D.setAttribute('aria-hidden', 'true'); cv = crea('canvas', 'sl-c'); D.appendChild(cv); lc.parentNode.insertBefore(D, lc.nextSibling); tx = null; cur = IDS.indexOf('mere'); esc = 1; lento = 0; mide();
     if (init() && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= (movil ? 3000 : 6000)) carga(cur); else desmonta();
   }
   function desmonta() { // se lo lleva todo: ventana, imagen y memoria
-    if (!asalto) return; clearInterval(espia); espia = 0; asalto = false; turno++; cancelAnimationFrame(raf); raf = 0; var d = D, g = gl, iba = S0 >= 0; D = null; gl = null; tx = null; S0 = -1; sitio(true);
-    d.remove(); var x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
+    if (!asalto) return; clearInterval(espia); espia = 0; asalto = false; turno++; cancelAnimationFrame(raf); raf = 0; var d = D, g = gl, iba = S0 >= 0; D = null; gl = null; tx = null; S0 = -1; sitio(true); TB.forEach(function (a) { a.cancel(); }); TB = []; d.classList.remove('on');
+    setTimeout(function () { d.remove(); var x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }, iba ? 180 : 0); // se funde con su render de siempre
     if (iba) { if (window.JJ3D && JJ3D.pausa) JJ3D.pausa(false); if (window.JJMusic && JJMusic.calla) JJMusic.calla(false); }
   }
   function sitio(ver) { var a = sec.querySelectorAll('.sa')[IDS.indexOf('mere')]; if (a) a.style.visibility = ver ? '' : 'hidden'; } // mientras salta no está en su sitio
-  function susto(dt) { if (!S0) { var r = lc.getBoundingClientRect(), c = P.mere, l = r.width / c.e; SITIO = [r.left - c.bx * l, r.top - c.by * l, l]; } S0 += dt; return { luz: 1.15, cara: S0 }; }
+  function susto(now) { // dónde está él ahora mismo dentro del lienzo, aunque la página se mueva
+    var r = lc.getBoundingClientRect(), q = D.getBoundingClientRect(), c = P.mere, l = r.width / c.e; SITIO = [r.left - q.left - c.bx * l, r.top - q.top - c.by * l, l]; S0 = (now - INI) / 1000; return { luz: 1.15, cara: Math.max(0, S0) };
+  }
+  var DURA = 1.42;
+  function tiembla() { // cada cosa de la página tiembla por su cuenta mientras grita, y acaba donde estaba. Se suma a lo que ya tenga cada una, sin tocar su estilo
+    var k = Math.min(1, .55 + innerWidth / 3200), L = [['.nav', 5, .25], ['.nav > *', 3, .5], ['.sdots', 6, 0], ['.sel-head > *', 7, .7], ['#sf-mere .sf-l > *', 8, .8], ['#sf-mere .sf-stats li', 9, .9], ['#sf-mere .sf-data > div', 7, .7], ['#sf-mere .sf-mas', 7, .7], ['.sel-roster .st', 7, 1.2], ['.sel-roster .sel-arrow', 7, 3], ['.sa-lb', 9, .3], ['.sa-lr', 12, .8]];
+    L.forEach(function (x) { [].forEach.call(document.querySelectorAll(x[0]), function (el) {
+      if (!el.animate || !el.offsetWidth) return; var K = [], n = 42, f = Math.random() * 6; for (var i = 0; i <= n; i++) { var c = i / n * DURA, e = Math.min(1, c / .06) * (.7 + .3 * Math.min(1, c / 1.1)) * Math.max(0, Math.min(1, (DURA - c) / .34)), s = i % 2 ? 1 : -1; e *= k; K.push({ transform: 'translate(' + (e * x[1] * s * (.45 + .55 * Math.random())).toFixed(2) + 'px,' + (e * x[1] * .8 * Math.sin(i * 2.3 + f) * (.5 + .5 * Math.random())).toFixed(2) + 'px) rotate(' + (e * x[2] * Math.sin(i * 1.7 + f)).toFixed(3) + 'deg)' }); }
+      try { TB.push(el.animate(K, { duration: DURA * 1000, composite: 'add' })); } catch (z) {}
+    }); });
+  }
   // cuenta como elegirlo: su nombre, su figura, las flechas o deslizar (pasar el ratón por encima, no)
   sec.addEventListener('click', function (e) { if (e.target.closest('.st, .sel-arrow, .sel-art')) setTimeout(acecha, 0); });
   sec.addEventListener('pointerup', function (e) { if (e.pointerType === 'mouse') return; var a = actual(); setTimeout(function () { if (actual() !== a) acecha(); }, 0); }, true);
-  document.addEventListener('keydown', function (e) { if (S0 >= 0 && /^(Arrow|Page|Home|End|Enter|Escape|Tab| )/.test(e.key)) { e.preventDefault(); e.stopPropagation(); return; } if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var a = actual(); setTimeout(function () { if (actual() !== a) acecha(); }, 0); } }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var a = actual(); setTimeout(function () { if (actual() !== a) acecha(); }, 0); } }, true);
   function paso(now) {
-    raf = 0; if (!D || document.hidden) { prev = 0; return; } if (asalto && S0 > 1.27) { desmonta(); return; } var dt = prev ? Math.min(.05, (now - prev) / 1000) : .016;
+    raf = 0; if (!D || document.hidden) { prev = 0; return; } if (asalto && S0 >= 0 && (S0 > DURA || IDS[actual()] !== 'mere')) { desmonta(); return; } var dt = prev ? Math.min(.05, (now - prev) / 1000) : .016;
     if (prev && now - prev < 500) { lento = now - prev > 48 ? lento + 1 : Math.max(0, lento - .5); if (lento > 14 && esc > .4) { esc *= .62; lento = 0; mide(); } } prev = now; // si el equipo va justo, baja la resolución
     var k = 1 - Math.exp(-dt * 9), kl = 1 - Math.exp(-dt * 7); zo += (zt - zo) * k; ox += (oxt - ox) * k; oy += (oyt - oy) * k;
     if (now - tocada > 2600 && !calmo) { var t = now / 1000, c = P[IDS[cur]]; lxt = c.x - .30 * Math.cos(t * .42); lyt = c.y - .12 + .13 * Math.sin(t * .55); } // si nadie la toca, la linterna pasea despacio
@@ -153,12 +162,11 @@
       var id = IDS[cur], c0 = P[id], f = caja(), q = Math.min(1, (now - t0) / 1500), viva = tx.length > 1 && !calmo, mx = Math.max(-1, Math.min(1, (f[0] + lx * f[2]) / W * 2 - 1)), my = -Math.max(-1, Math.min(1, (f[1] + ly * f[2]) / HH * 2 - 1));
       if (!girando) { vg += (-gx * 60 - vg * 7) * dt; gx += vg * dt; } // al soltarlo vuelve a su sitio, y el pelo detrás
       ax = Math.max(-.21, Math.min(.21, (viva ? (Math.sin(now * .00055) * .6 + Math.sin(now * .00131 + 1) * .4) * .05 * q : 0) - .25 * Math.pow(1 - q, 3) + mx * (movil ? .13 : .15) + gx)); ay = my * .08 + (viva ? Math.sin(now * .00083 + 2) * .022 * q : 0);
-      var X = asalto && S0 >= 0 ? susto(dt) : null, lpx = lx, lpy = ly, su = [0, 0, 0], v = 1, lz = .58, gi = ''; if (X) { v = X.luz;
-        if (X.cara >= 0) { // una sola embestida, sin cortes: sale de su sitio, llega a la cara en una décima y sigue viniendo, cada vez más deprisa, con la mandíbula descolgándose, hasta tragarte
-          var c = X.cara, am = 1 - Math.pow(1 - Math.min(1, c / .13), 3), q1 = Math.max(0, c - .09), sv = function (a, b) { var t = Math.max(0, Math.min(1, (c - a) / (b - a))); return t * t * (3 - 2 * t); };
-          var l1 = HH * (W > HH ? .76 : .60) * Math.exp(1.02 * am + .26 * q1 + 6 * Math.pow(Math.max(0, c - .78), 2)), T = Math.min(W, HH) * (.010 + .026 * sv(.1, .9)), fy = .325 + .012 * am + .125 * sv(.70, 1.16);
-          su = [.012 + .034 * am + .064 * sv(.12, 1.05), 1 + .8 * sv(.2, .9), 0]; f = [W / 2 - .505 * l1 + (Math.sin(c * 97) + Math.sin(c * 61)) * T * .6, HH * .5 - fy * l1 + (Math.cos(c * 113) + Math.sin(c * 71)) * T * .6, l1]; f = f.map(function (n, i) { return SITIO[i] + (n - SITIO[i]) * am; });
-          ax = Math.sin(c * 41) * .08; ay = -.06; lpx = .47; lpy = .58; lz = .26; gi = 'rotate(' + (am * (-5 + 9 * sv(.15, 1.1) + Math.sin(c * 57) * 1.8)).toFixed(2) + 'deg) scale(' + (1 + .22 * am).toFixed(3) + ',' + (1 + .22 * am + .22 * sv(.05, .9)).toFixed(3) + ')';
+      var X = asalto && S0 >= 0 ? susto(now) : null, lpx = lx, lpy = ly, su = [0, 0, 0], v = 1, lz = .58, gi = ''; if (X) { v = X.luz;
+        if (X.cara >= 0) { // un solo grito, sin cortes: se echa hacia ti desde su sitio, la mandíbula se le descuelga cada vez más y al final vuelve a quedarse quieto
+          var c = X.cara, sv = function (a, b) { var t = Math.max(0, Math.min(1, (c - a) / (b - a))); return t * t * (3 - 2 * t); }, am = (1 - Math.pow(1 - Math.min(1, c / .12), 3)) * sv(DURA, 1.17), l0 = SITIO[2], l1 = l0 * (1 + am * (.13 + .09 * sv(.05, 1.1))), T = l0 * .0075 * am * (.6 + .4 * sv(.1, 1.));
+          su = [am * Math.max(0, .036 + .034 * sv(.06, .95) + .007 * Math.sin(c * 71)), am * (1 + .8 * sv(.2, .9)), 0]; f = [SITIO[0] + .505 * (l0 - l1) + (Math.sin(c * 97) + Math.sin(c * 61)) * T * .6, SITIO[1] + .20 * (l0 - l1) + (Math.cos(c * 113) + Math.sin(c * 71)) * T * .6, l1];
+          ax = Math.sin(c * 41) * .09 * am; ay = -.06 * am; lpx = lx + (.47 - lx) * am; lpy = ly + (.58 - ly) * am; lz = .58 - .30 * am; gi = 'rotate(' + (am * Math.sin(c * 47) * 1.5).toFixed(2) + 'deg)';
         } }
       if (cv.style.transform !== gi) cv.style.transform = gi;
       var fis = viva && window.JJ3D && JJ3D.fisica ? JJ3D.fisica(id, ax, ay, now, mx, my) : CERO, e = (now - t0) / 1600;
@@ -167,7 +175,7 @@
       pon(0, tx[0]); pon(1, tx[1] || tx[0]); if (tx[2]) pon(2, tx[2]); gl.disable(gl.BLEND); gl.uniform1f(U.pa, -1); if (asalto) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } else gl.drawArrays(gl.TRIANGLES, 0, 3); // la pared, solo en la sala
       { gl.enable(gl.BLEND); gl.enable(gl.SCISSOR_TEST); var s0 = Math.max(0, Math.floor((f[0] - f[2] * .03) * dpr)), s1 = Math.min(cv.width, Math.ceil((f[0] + f[2] * 1.03) * dpr)); gl.scissor(s0, 0, Math.max(0, s1 - s0), cv.height); gl.uniform1f(U.pa, tx[1] ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (tx[1]) { pon(0, tx[1]); pon(1, tx[0]); gl.uniform1f(U.pa, 2); gl.drawArrays(gl.TRIANGLES, 0, 3); } gl.disable(gl.SCISSOR_TEST); }
-      if (!cv.classList.contains('on')) cv.classList.add('on'); if (X && !D.classList.contains('on')) { D.classList.add('on'); sitio(false); }
+      if (!cv.classList.contains('on')) cv.classList.add('on'); if (X && !D.classList.contains('on')) { D.classList.add('on'); setTimeout(function () { if (asalto && S0 >= 0) sitio(false); }, 60); }
     }
     if (asalto && S0 < 0) return; raf = requestAnimationFrame(paso);
   }
