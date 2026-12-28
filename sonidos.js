@@ -44,8 +44,9 @@
     secreto: function (c, d, t) { nota(c, d, t, 73.4, 73.4, 3.2, .5, .02, 420); [146.8, 220, 293.7, 349.2, 440].forEach(function (f, i) { nota(c, d, t + .25 + i * .17, f, f, 2.4, .16, .02, 1300); }); aire(c, d, t, 200, 1100, 1.4, .10, .9); },
     sala: function (c, d, t) { aire(c, d, t, 1100, 90, 1.5, .26, .12); nota(c, d, t + .05, 92, 41, 1.7, .5, .05, 380); }, // se apaga todo
     foco: function (c, d, t) { nota(c, d, t, 240, 90, .07, .34, .002, 1300); aire(c, d, t, 1700, 500, .04, .26); nota(c, d, t + .16, 200, 90, .05, .16, .002, 1100); nota(c, d, t + .33, 98, 98, 1.3, .15, .05, 420); }, // la linterna se enciende
-    // el susto de Meregildo (sala.js)
+    // el susto de Meregildo (sala.js) y la guardia de Tomás (vigilia.js)
     falla: function (c, d, t) { nota(c, d, t, 110, 58, .16, .26, .003, 800); aire(c, d, t, 1500, 300, .06, .20); aire(c, d, t + .10, 1100, 300, .04, .12); },
+    cerca: function (c, d, t) { nota(c, d, t, 61, 40, 1.4, .6, .006, 360); nota(c, d, t, 65, 43, 1.4, .4, .006, 360); [0, .09, .16, .29].forEach(function (x, i) { aire(c, d, t + .22 + x, 1300 - i * 160, 420, .035, .20); nota(c, d, t + .22 + x, 300 - i * 30, 170, .05, .12, .002, 1100); }); },
     senal: function (c, d, t) { nota(c, d, t, 392, 380, .5, .34, .002, 1800); nota(c, d, t, 587, 575, .35, .14, .002, 2000); aire(c, d, t, 2200, 700, .06, .35); }, // el duelo: ¡ahora!
     disparo: function (c, d, t) { nota(c, d, t, 175, 38, .42, .80, .002, 1200); aire(c, d, t, 3000, 240, .28, .62); [.17, .34, .55].forEach(function (x, i) { aire(c, d, t + x, 900 - i * 200, 200, .5, .11 / (i + 1), .03); }); },
     estatica: function (c, d, t) { aire(c, d, t, 2100, 900, .30, .16, .01); aire(c, d, t + .05, 1200, 500, .22, .10); nota(c, d, t, 98, 92, .3, .10, .01, 500); }, // la guardia de Tomás: la señal se rompe
