@@ -49,7 +49,25 @@
     cerca: function (c, d, t) { nota(c, d, t, 61, 40, 1.4, .6, .006, 360); nota(c, d, t, 65, 43, 1.4, .4, .006, 360); [0, .09, .16, .29].forEach(function (x, i) { aire(c, d, t + .22 + x, 1300 - i * 160, 420, .035, .20); nota(c, d, t + .22 + x, 300 - i * 30, 170, .05, .12, .002, 1100); }); },
     senal: function (c, d, t) { nota(c, d, t, 392, 380, .5, .34, .002, 1800); nota(c, d, t, 587, 575, .35, .14, .002, 2000); aire(c, d, t, 2200, 700, .06, .35); }, // el duelo: ¡ahora!
     disparo: function (c, d, t) { nota(c, d, t, 175, 38, .42, .80, .002, 1200); aire(c, d, t, 3000, 240, .28, .62); [.17, .34, .55].forEach(function (x, i) { aire(c, d, t + x, 900 - i * 200, 200, .5, .11 / (i + 1), .03); }); },
+    viento: function (c, d, t, seg) { // sopla mientras dura la espera (seg) y se corta con la señal
+      if (!ruido) aire(c, d, t, 300, 200, .1, .001); seg = seg || 4; var s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(), l = c.createOscillator(), m = c.createGain(); s.buffer = ruido; s.loop = true; b.type = 'bandpass'; b.Q.value = 2.4; b.frequency.value = 330; l.frequency.value = .27; m.gain.value = 130; l.connect(m); m.connect(b.frequency);
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.95, t + 1.1); g.gain.setValueAtTime(.95, t + Math.max(1.2, seg - .05)); g.gain.linearRampToValueAtTime(.0001, t + Math.max(1.25, seg) + .12); s.connect(b); b.connect(g); g.connect(d); s.start(t); l.start(t); s.stop(t + seg + .5); l.stop(t + seg + .5);
+    },
+    campana: function (c, d, t) { nota(c, d, t, 146.8, 146.4, 2.6, .42, .004, 1100); nota(c, d, t, 174.6, 174, 1.9, .20, .004, 1200); nota(c, d, t, 311, 310, 1.1, .09, .003, 1500); aire(c, d, t, 1200, 300, .05, .10); }, // empieza un asalto
+    amago: function (c, d, t) { aire(c, d, t, 1900, 600, .035, .42); nota(c, d, t, 260, 150, .06, .30, .002, 1300); aire(c, d, t + .11, 1500, 500, .04, .30); nota(c, d, t + .11, 190, 110, .08, .26, .002, 1100); }, // John monta el arma, pero no es la señal
+    cristal: function (c, d, t) { aire(c, d, t, 3200, 900, .22, .50); for (var i = 0; i < 11; i++) { var x = .03 + i * .07 + Math.random() * .06, f = 520 + Math.random() * 420; nota(c, d, t + x, f, f * .97, .16, .10 * (1 - i * .07), .002, 1900); aire(c, d, t + x, 2400, 1100, .04, .16 * (1 - i * .07)); } },
+    caida: function (c, d, t) { aire(c, d, t + .1, 300, 900, .6, .16, .4); nota(c, d, t + .78, 92, 34, .5, .75, .003, 420); aire(c, d, t + .78, 900, 120, .45, .42); aire(c, d, t + .95, 420, 140, .7, .12, .08); }, // John al suelo
     tecla: function (c, d, t) { nota(c, d, t, 260 + Math.random() * 60, 180, .04, .10, .002, 1100); }, // Yen escribiendo
+    risa: function (c, d, t, n) { // la risa de Yen cuando se cuela en la web: «ja» por formantes de «A», con la voz un poco rota, como si llegara por un altavoz. Los tiempos son los de SIL en yen.js
+      var sh = c.createWaveShaper(), k = new Float32Array(257), i, lp = c.createBiquadFilter(), g = c.createGain(), voz = c.createGain(); for (i = 0; i < 257; i++) k[i] = Math.tanh((i / 128 - 1) * 2.2); sh.curve = k; lp.type = 'lowpass'; lp.frequency.value = 3000; g.gain.value = .5; sh.connect(lp); lp.connect(g); g.connect(d);
+      [[880, 6, 1], [1320, 8, .62], [2700, 9, .26]].forEach(function (f) { var b = c.createBiquadFilter(), v = c.createGain(); b.type = 'bandpass'; b.frequency.value = f[0]; b.Q.value = f[1]; v.gain.value = f[2] * 3; voz.connect(b); b.connect(v); v.connect(sh); });
+      if (!ruido) aire(c, d, t, 300, 200, .1, .001);
+      [0, .21, .41, .60, .79, 1.0, 1.25, 1.55].forEach(function (x, i) {
+        var a = t + x, du = .13 + i * .011, f = [262, 294, 277, 262, 247, 233, 208, 185][i] * (n === 2 ? .94 : 1), vo = 1 - i * .06, s = c.createBufferSource(), h = c.createGain(); s.buffer = ruido; h.gain.setValueAtTime(.0001, a); h.gain.linearRampToValueAtTime(.5 * vo, a + .02); h.gain.exponentialRampToValueAtTime(.0001, a + .075); s.connect(h); h.connect(voz); s.start(a, Math.random() * .8); s.stop(a + .09); // la jota
+        [[1, .5, 'sawtooth'], [1.007, .3, 'sawtooth'], [.5, .42, 'square']].forEach(function (o) { var y = c.createOscillator(), v = c.createGain(); y.type = o[2]; y.frequency.setValueAtTime(f * o[0] * .92, a + .03); y.frequency.linearRampToValueAtTime(f * o[0] * 1.06, a + .07); y.frequency.exponentialRampToValueAtTime(f * o[0] * .8, a + .04 + du); v.gain.setValueAtTime(.0001, a + .03); v.gain.linearRampToValueAtTime(o[1] * vo, a + .055); v.gain.exponentialRampToValueAtTime(.0001, a + .05 + du); y.connect(v); v.connect(voz); y.start(a + .03); y.stop(a + .07 + du); });
+      });
+      nota(c, d, t, 73.4, 55, 2.2, .34, .05, 360);
+    },
     latido: function (c, d, t, k) { k = k || .3; [0, .24].forEach(function (x, i) { nota(c, d, t + x, 74 - i * 10, 36, .26, (.30 + .55 * k) * (i ? .7 : 1), .008, 300); nota(c, d, t + x, 150 - i * 18, 70, .16, .16 * (.4 + k), .006, 520); }); },
     huesos: function (c, d, t, l) { // algo se mueve a un lado (l: -1 izquierda, 1 derecha)
       if (c.createStereoPanner) { var p = c.createStereoPanner(); p.pan.value = (l || 0) * .92; p.connect(d); d = p; }

@@ -1,5 +1,5 @@
 /* Dos juegos de La banda, en una ventana a pantalla completa:
-   · Duelo contra John: tres asaltos de reflejos. Él tarda cada vez menos (JOHN, en ms). Se abre desde su ficha.
+   · Duelo contra John: tres asaltos de reflejos. Él tarda cada vez menos (JOHN y REVANCHA, en ms). El enlace ?duelo=243 reta a bajar de 243 ms. Se abre desde su ficha.
    · ¿Quién eres de Costa Sur?: cinco preguntas (PREG) y sale tu personaje, en 3D. Se abre desde La banda y desde el cierre.
    Los dos acaban en una imagen vertical para compartir, hecha en el propio navegador: no se envía nada a ningún sitio. */
 (function () {
@@ -47,10 +47,10 @@
       if (r[1]) { var h = 1240 * r[1].naturalHeight / r[1].naturalWidth; x.drawImage(r[1], -80, 690 - h / 2, 1240, h); } if (r[0]) x.drawImage(r[0], -110, 250, 1300, 1300);
       g = x.createLinearGradient(0, 1000, 0, 1420); g.addColorStop(0, 'rgba(4,7,8,0)'); g.addColorStop(1, '#040708'); x.fillStyle = g; x.fillRect(0, 1000, 1080, 920);
       x.textAlign = 'center'; x.fillStyle = '#dee4ea'; x.font = '900 66px ' + F; x.fillText(q.sobre.toUpperCase(), 540, 190);
-      var dos = q.titulo.length > 1, y = dos ? 1290 : 1390, m = dos ? 205 : 250; q.titulo.forEach(function (l) { x.font = '900 ' + m + 'px ' + F; var w = x.measureText(l.toUpperCase()).width; if (w > 960) m = Math.floor(m * 960 / w); }); y += m * .1;
+      var dos = q.titulo.length > 1, y = dos ? 1290 : q.filas ? 1330 : 1390, m = dos ? 205 : 250; q.titulo.forEach(function (l) { x.font = '900 ' + m + 'px ' + F; var w = x.measureText(l.toUpperCase()).width; if (w > 960) m = Math.floor(m * 960 / w); }); y += m * .1;
       q.titulo.forEach(function (l) { x.font = '900 ' + m + 'px ' + F; g = x.createLinearGradient(0, y - m * .75, 0, y); g.addColorStop(0, '#dcfaf4'); g.addColorStop(1, '#4dc9b6'); x.fillStyle = g; x.fillText(l.toUpperCase(), 540, y); y += m * .86; }); y -= m * .86;
       function parte(t, w) { var o = [], l = ''; t.split(' ').forEach(function (p) { if (l && x.measureText(l + ' ' + p).width > w) { o.push(l); l = p; } else l = l ? l + ' ' + p : p; }); o.push(l); return o; }
-      y += 78; x.fillStyle = '#dee4ea'; x.font = '500 42px ' + T; parte(q.frase, 860).forEach(function (l) { x.fillText(l, 540, y); y += 56; }); if (q.dato) { x.fillStyle = '#4dc9b6'; x.fillText(q.dato, 540, y + 14); }
+      y += 78; x.fillStyle = '#dee4ea'; x.font = '500 42px ' + T; parte(q.frase, 860).forEach(function (l) { x.fillText(l, 540, y); y += 56; }); if (q.filas) { y += 62; q.filas.forEach(function (f, i) { var X = 230 + i * 310; x.fillStyle = 'rgba(222,228,234,.66)'; x.font = '500 30px ' + T; x.fillText(f[0], X, y); x.fillStyle = '#4dc9b6'; x.font = '900 76px ' + F; x.fillText(f[1].toUpperCase(), X, y + 78); }); } if (q.dato) { x.fillStyle = '#4dc9b6'; x.fillText(q.dato, 540, y + 14); }
       if (r[2]) { var a = 74; x.drawImage(r[2], 540 - a / 2 * r[2].naturalWidth / r[2].naturalHeight, 1764, a * r[2].naturalWidth / r[2].naturalHeight, a); } x.fillStyle = 'rgba(222,228,234,.72)'; x.font = '500 30px ' + T; x.fillText('area69studios.github.io/JOHN-JOHNSON-V', 540, 1886);
       return new Promise(function (si) { c.toBlob(function (b) { c.width = c.height = 0; si(b); }, 'image/jpeg', .92); });
     });
@@ -65,54 +65,132 @@
   }
 
   /* ---------- duelo ---------- */
-  var JOHN = [520, 410, 320];
+  // lo que tarda John en cada asalto (ms). Quien le gana los tres desbloquea la revancha
+  var JOHN = [520, 410, 320], REVANCHA = [330, 290, 255];
+  var CARTA = [['Cuando quieras, figura.', 'Esa era de calentamiento.', 'Vale. Ya no me hace gracia.'], ['Ahora con las dos manos.', 'Te estoy viendo pestañear.', 'Ve despidiéndote del récord.']];
+  function rango(t) { return t < 200 ? 'Mano fantasma' : t < 240 ? 'Leyenda de Costa Sur' : t < 285 ? 'Gatillo fácil' : t < 340 ? 'Forajido con papeles' : t < 420 ? 'Ayudante del sheriff' : 'Abuelo con escopeta'; }
+  var RETO = (function () { var m = /[?&]duelo=(\d{2,4})(?:&|$)/.exec(location.search), n = m ? +m[1] : 0; return n >= 70 && n <= 999 ? n : 0; })(); // enlace de reto: ?duelo=243
+  var BALA = '<svg viewBox="0 0 12 34" aria-hidden="true"><path d="M1.5 12C1.5 6 4 1.5 6 .8 8 1.5 10.5 6 10.5 12Z"/><path d="M1 13.5h10V29H1zM.4 30.4h11.2v3H.4z"/></svg>';
+
   function duelo() {
-    var o = abre('du', 'Duelo contra John Johnson'), d = o.d, fase = '', asalto = 0, T = [], tm = [], t0 = 0, ya = 0, pide = 0, suyo = 0, gr = crea('canvas', 'du-gr'); d.insertBefore(gr, o.tx); o.figura('jj'); suena('sala'); o.alCerrar = limpia;
-    o.cuadro = function (now) {
-      o.ax = fase === 'espera' ? Math.sin(now * .0011) * .10 : Math.sin(now * .0006) * .07; o.lx = fase === 'espera' ? -.5 + Math.sin(now * .0007) * .3 : 0;
-      if (pide === 1) { d.classList.add('fuego'); pide = 2; } else if (pide === 2) { t0 = now; pide = 3; tm.push(setTimeout(function () { if (fase === 'fuego') acaba(false); }, suyo)); } // el reloj empieza en el cuadro en que ya se ve
-    };
+    var o = abre('du', 'Duelo contra John Johnson'), d = o.d, es = d.querySelector('.jg-es'), fase = '', asalto = 0, duro = false, T = [], tm = [], t0 = 0, ya = 0, pide = 0, suyo = 0, fx = null, motas = [];
+    var gr = crea('canvas', 'du-gr'), po = crea('canvas', 'du-po'), hu = crea('div', 'du-hu', BALA + BALA + BALA), x = gr.getContext('2d'), z = po.getContext('2d'), DP = Math.min(devicePixelRatio || 1, movil ? 1.5 : 2);
+    es.insertBefore(po, o.pj); d.insertBefore(gr, o.tx); d.insertBefore(crea('i', 'du-ba a'), o.tx); d.insertBefore(crea('i', 'du-ba b'), o.tx); d.insertBefore(hu, o.tx); hu.setAttribute('aria-hidden', 'true');
+    o.figura('jj'); suena('sala');
+    function oculta() { if (document.hidden && (fase === 'carta' || fase === 'espera' || fase === 'fuego')) inicio(); }
+    document.addEventListener('visibilitychange', oculta); o.alCerrar = function () { limpia(); document.removeEventListener('visibilitychange', oculta); };
+    function luego(f, ms) { tm.push(setTimeout(f, ms)); }
     function limpia() { tm.forEach(clearTimeout); tm = []; pide = 0; }
-    function plano(c) { d.classList.remove('p-ojos', 'p-boca', 'p-lejos'); if (c) d.classList.add(c); }
-    function inicio() {
-      var mejor = 0; try { mejor = +localStorage.getItem('jjduelo') || 0; } catch (e) {}
-      var p = pon(o, '<h2>Duelo contra <em>John</em></h2><p>Tres asaltos, y en cada uno desenfunda más rápido. Cuando se haga la luz, ' + (movil ? 'toca la pantalla' : 'haz clic o pulsa espacio') + '. Si te adelantas, pierdes.</p>' + (mejor ? '<p class="jg-da">Tu mejor disparo: <b>' + mejor + ' ms</b></p>' : '') + '<div class="mg-bo"><button type="button" class="mg-1">Empezar</button></div>');
-      p.querySelector('button').addEventListener('click', function () { asalto = 0; T = []; ronda(); });
+    function estado(c) { d.className = 'jg du on ' + c; }
+    function plano(c) { d.classList.remove('p-ojos', 'p-boca', 'p-lejos', 'p-amago'); if (c) d.classList.add(c); }
+
+    o.cuadro = function (now) {
+      var e = fase === 'espera'; o.ax = Math.sin(now * (e ? .0011 : .0006)) * (e ? .10 : .07); o.lx = e ? -.5 + Math.sin(now * .0007) * .3 : 0;
+      if (pide === 1) { d.classList.remove('p-ojos', 'p-boca', 'p-lejos', 'p-amago'); d.classList.add('fuego'); pide = 2; }
+      else if (pide === 2) { t0 = now; pide = 3; luego(function () { if (fase === 'fuego') acaba('cae'); }, suyo + 130); } // el reloj empieza en el cuadro en que ya se ve. Los 130 ms de más son para ver por cuánto has llegado tarde
+      if (!calmo) polvo(now); if (fx) fx(now);
+    };
+    // polvo que arrastra el viento, siempre por detrás de John
+    function polvo(now) {
+      var W = Math.round(innerWidth / 2), H = Math.round(d.clientHeight / 2), i; if (po.width !== W || po.height !== H) { po.width = W; po.height = H; motas = []; for (i = 0; i < 46; i++) motas.push([Math.random() * W, H * (.35 + .65 * Math.sqrt(Math.random())), .4 + Math.random() * 1.6, Math.random() * 7]); }
+      z.clearRect(0, 0, W, H); if (d.classList.contains('duda')) return; var v = fase === 'espera' ? 2.1 : .7; z.lineCap = 'round';
+      motas.forEach(function (m) { m[0] += m[2] * v; if (m[0] > W + 20) { m[0] = -20; } var y = m[1] + Math.sin(now * .0009 + m[3]) * 6; z.strokeStyle = 'rgba(150,232,216,' + (.05 + m[2] * .07) + ')'; z.lineWidth = .4 + m[2] * .3; z.beginPath(); z.moveTo(m[0], y); z.lineTo(m[0] - 2 - m[2] * v * 5, y); z.stroke(); });
     }
+    function lienzo() { gr.width = Math.round(innerWidth * DP); gr.height = Math.round(d.clientHeight * DP); }
+    function borra() { fx = null; gr.width = gr.height = 0; }
+
+    function inicio() {
+      limpia(); borra(); fase = ''; asalto = 0; T = []; estado(''); var mejor = 0; try { mejor = +localStorage.getItem('jjduelo') || 0; } catch (e) {}
+      var p = pon(o, '<h2>Duelo contra <em>John</em></h2>' + (RETO ? '<p class="du-re">Te han retado con <b>' + RETO + ' ms</b></p>' : '') + '<p>Tres asaltos, y en cada uno desenfunda más rápido. Cuando se haga la luz, ' + (movil ? 'toca la pantalla' : 'haz clic o pulsa espacio') + '. Si te adelantas, pierdes, así que no te fíes de cualquier ruido.</p>' + (mejor ? '<p class="jg-da">Tu récord: <b>' + mejor + ' ms</b></p>' : '') + '<div class="mg-bo"><button type="button" class="mg-1">Empezar</button></div>');
+      p.querySelector('button').addEventListener('click', function () { nuevo(false); });
+    }
+    function nuevo(r) { duro = r; asalto = 0; T = []; ronda(); }
+
     function ronda() {
-      limpia(); fase = 'espera'; d.classList.remove('fuego', 'cae', 'muerto'); d.classList.add('juega'); gr.width = gr.height = 0; plano('p-lejos'); pon(o, '<p class="du-as">Asalto ' + (asalto + 1) + '</p>'); if (document.activeElement) document.activeElement.blur(); suyo = JOHN[asalto] + Math.random() * 30 - 15;
-      // planos cortos, como en una del oeste; la espera nunca dura lo mismo
-      var fin = 2600 + Math.random() * 3600, L = ['p-ojos', 'p-lejos', 'p-boca', 'p-ojos', 'p-lejos'], t = 1150, i = 0; while (t < fin - 500) { (function (c) { tm.push(setTimeout(function () { plano(c); suena('latido', .55); }, t)); })(L[i++ % L.length]); t += 850 + Math.random() * 500; }
-      suena('latido', .4); tm.push(setTimeout(function () { plano(''); fase = 'fuego'; pide = 1; suena('senal'); o.tx.innerHTML = '<p class="du-fu">Dispara</p>'; }, fin)); ya = performance.now();
+      limpia(); borra(); fase = 'carta'; estado('juega carta'); [].forEach.call(hu.children, function (b, i) { b.setAttribute('class', i < asalto ? 'g' : i === asalto ? 'y' : ''); });
+      pon(o, '<h2>Asalto ' + (asalto + 1) + '</h2><p>«' + CARTA[duro ? 1 : 0][asalto] + '»</p>'); if (document.activeElement) document.activeElement.blur(); suena('campana');
+      luego(function sigue() { if (o.listo) espera(); else luego(sigue, 200); }, 1900);
+    }
+    function espera() {
+      fase = 'espera'; d.classList.remove('carta'); o.tx.innerHTML = ''; suyo = (duro ? REVANCHA : JOHN)[asalto] + Math.random() * 30 - 15; ya = performance.now();
+      // planos cortos, como en una del oeste. La espera nunca dura lo mismo, y desde el segundo asalto John puede amagar
+      var fin = 2800 + Math.random() * 3800, L = ['p-ojos', 'p-lejos', 'p-boca'], n = Math.floor(Math.random() * 3), t = 1000 + Math.random() * 400, C = [], am = asalto || duro ? (Math.random() < .8 ? 1 : 0) : 0, k;
+      plano('p-lejos'); while (t < fin - 550) { C.push(t); t += 900 + Math.random() * 500; } if (C.length < 2) am = 0; k = am ? 1 + Math.floor(Math.random() * (C.length - 1)) : -1;
+      C.forEach(function (c, i) { luego(function () { if (i === k) { plano('p-amago'); suena('amago'); } else plano(L[n++ % 3]); }, c); });
+      suena('viento', fin / 1000); (function late(a) { if (a > fin - 250) return; luego(function () { suena('latido', .35 + Math.min(.45, a / 9000)); }, a); late(a + Math.max(520, 1000 - a * .085)); })(150);
+      luego(function () { fase = 'fuego'; pide = 1; suena('senal'); o.tx.innerHTML = '<p class="du-fu">Dispara</p>'; }, fin);
     }
     function dispara(e) {
-      if (fase === 'espera') { if (performance.now() - ya < 350) return; limpia(); acaba(false, true); return; } if (fase !== 'fuego') return; var t = pide === 3 ? Math.round((e.timeStamp || performance.now()) - t0) : 0; if (t < 70) { acaba(false, true); return; } if (t >= suyo) { acaba(false); return; } T.push(t); acaba(true, false, t);
+      if (fase === 'espera') { if (performance.now() - ya > 300) acaba('antes'); return; } if (fase !== 'fuego') return;
+      var t = pide === 3 ? Math.round((e.timeStamp || performance.now()) - t0) : 0; if (t < 70) acaba('antes'); else acaba(t < suyo ? 'gana' : 'tarde', t);
     }
-    function grieta() { // el tiro da en el cristal de la pantalla
-      var W = gr.width = Math.round(innerWidth * Math.min(devicePixelRatio || 1, 2)), H = gr.height = Math.round(d.clientHeight * W / innerWidth), x = gr.getContext('2d'), u = Math.max(W, H) / 1000, cx = W * (.40 + Math.random() * .2), cy = H * (.17 + Math.random() * .07), N = 19, R = [], i, j; x.lineCap = 'round';
+
+    // tu bala: un trazo hacia el pecho y chispas
+    function bala() {
+      lienzo(); var W = gr.width, H = gr.height, u = Math.max(W, H) / 1000, ax = W * .5, ay = H * 1.05, bx = W * .5, by = H * (innerWidth < d.clientHeight ? .52 : .74), a = performance.now(), S = []; for (var i = 0; i < 30; i++) { var g = Math.random() * 6.283, v = 60 + Math.random() * 300; S.push([Math.cos(g) * v, Math.sin(g) * v - 80, .3 + Math.random() * .4]); }
+      fx = function (now) {
+        var s = Math.max(0, (now - a) / 1000), q = Math.min(1, s / .09), r = Math.max(0, q - .55); x.clearRect(0, 0, W, H); if (s > .8) { fx = null; return; } x.lineCap = 'round'; x.globalCompositeOperation = 'lighter';
+        if (s < .26) { var k = 1 - Math.max(0, s - .09) / .17; [[14, .18], [5, .5], [1.8, 1]].forEach(function (l) { x.strokeStyle = 'rgba(190,255,243,' + l[1] * k + ')'; x.lineWidth = l[0] * u; x.beginPath(); x.moveTo(ax + (bx - ax) * r, ay + (by - ay) * r); x.lineTo(ax + (bx - ax) * q, ay + (by - ay) * q); x.stroke(); }); }
+        if (s > .08) S.forEach(function (c) { var n = s - .08, f = 1 - n / c[2]; if (f <= 0) return; var X = bx + c[0] * n * u, Y = by + (c[1] * n + 420 * n * n) * u; x.strokeStyle = 'rgba(180,250,238,' + f + ')'; x.lineWidth = 2 * f * u; x.beginPath(); x.moveTo(X, Y); x.lineTo(X - c[0] * .025 * u, Y - (c[1] + 840 * n) * .025 * u); x.stroke(); });
+        x.globalCompositeOperation = 'source-over';
+      };
+    }
+    // su bala da en el cristal de la pantalla: se agrieta y saltan trozos
+    function grieta() {
+      lienzo(); var W = gr.width, H = gr.height, u = Math.max(W, H) / 1000, cx = W * (.40 + Math.random() * .2), cy = H * (.17 + Math.random() * .07), N = 19, R = [], Z = [], i, j, b = document.createElement('canvas'), y = b.getContext('2d'); b.width = W; b.height = H; y.lineCap = 'round';
       for (i = 0; i < N; i++) { var a = (i + Math.random() * .7) / N * 6.283, l = [[cx + Math.cos(a) * 9 * u, cy + Math.sin(a) * 9 * u]], r = 9; while (r < 1300) { r += 18 + r * .32 * (.6 + Math.random()); a += (Math.random() - .5) * .10; l.push([cx + Math.cos(a) * r * u, cy + Math.sin(a) * r * u]); if (r > 320 && Math.random() < .16) break; } R.push(l); }
-      R.forEach(function (l, i) { for (j = 1; j < l.length; j++) { x.strokeStyle = 'rgba(205,255,246,' + (.85 / (1 + j * .22)) + ')'; x.lineWidth = u * (2.1 / (1 + j * .3) + .35); x.beginPath(); x.moveTo(l[j - 1][0], l[j - 1][1]); x.lineTo(l[j][0], l[j][1]); x.stroke(); var q = R[(i + 1) % N]; if (j < 8 && q[j] && Math.random() < .62) { x.globalAlpha = .7 / (1 + j * .3); x.beginPath(); x.moveTo(l[j][0], l[j][1]); x.lineTo(q[j][0], q[j][1]); x.stroke(); x.fillStyle = 'rgba(160,240,226,' + Math.random() * .10 + ')'; x.beginPath(); x.moveTo(l[j][0], l[j][1]); x.lineTo(q[j][0], q[j][1]); x.lineTo(q[j - 1][0], q[j - 1][1]); x.lineTo(l[j - 1][0], l[j - 1][1]); x.fill(); x.globalAlpha = 1; } } });
-      var g = x.createRadialGradient(cx, cy, 0, cx, cy, 26 * u); g.addColorStop(0, '#000'); g.addColorStop(.42, '#010303'); g.addColorStop(.5, 'rgba(210,255,247,.85)'); g.addColorStop(1, 'rgba(210,255,247,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, 26 * u, 0, 7); x.fill();
+      function forma(c, p) { c.beginPath(); p.forEach(function (q, i) { c[i ? 'lineTo' : 'moveTo'](q[0], q[1]); }); c.closePath(); }
+      R.forEach(function (l, i) { for (j = 1; j < l.length; j++) { y.strokeStyle = 'rgba(205,255,246,' + (.85 / (1 + j * .22)) + ')'; y.lineWidth = u * (2.1 / (1 + j * .3) + .35); y.beginPath(); y.moveTo(l[j - 1][0], l[j - 1][1]); y.lineTo(l[j][0], l[j][1]); y.stroke(); var q = R[(i + 1) % N], P; if (j < 8 && q[j] && Math.random() < .62) { P = [l[j], q[j], q[j - 1], l[j - 1]]; y.globalAlpha = .7 / (1 + j * .3); y.beginPath(); y.moveTo(l[j][0], l[j][1]); y.lineTo(q[j][0], q[j][1]); y.stroke(); y.globalAlpha = 1;
+        if (j > 1 && j < 7 && Math.random() < .38) { y.fillStyle = 'rgba(0,3,3,.5)'; forma(y, P); y.fill(); var mx = 0, my = 0; P.forEach(function (q) { mx += q[0] / 4; my += q[1] / 4; }); Z.push({ x: mx, y: my, p: P.map(function (q) { return [q[0] - mx, q[1] - my]; }), vx: (mx - cx) * (.5 + Math.random()), vy: -60 * u - Math.random() * 160 * u, g: (Math.random() - .5) * 5, a: .16 + Math.random() * .3, e: Math.random() * .16 }); }
+        else { y.fillStyle = 'rgba(160,240,226,' + Math.random() * .10 + ')'; forma(y, P); y.fill(); } } } });
+      var g = y.createRadialGradient(cx, cy, 0, cx, cy, 26 * u); g.addColorStop(0, '#000'); g.addColorStop(.42, '#010303'); g.addColorStop(.5, 'rgba(210,255,247,.85)'); g.addColorStop(1, 'rgba(210,255,247,0)'); y.fillStyle = g; y.beginPath(); y.arc(cx, cy, 26 * u, 0, 7); y.fill();
+      var t1 = performance.now(); suena('cristal'); if (calmo) { x.drawImage(b, 0, 0); return; }
+      fx = function (now) {
+        var s = Math.max(0, (now - t1) / 1000); x.clearRect(0, 0, W, H); x.drawImage(b, 0, 0); if (s > 1.7) { fx = null; b.width = b.height = 0; return; }
+        Z.forEach(function (c) { var n = Math.max(0, s - c.e), f = c.g * n, C = Math.cos(f), S = Math.sin(f), k = Math.cos(f * 1.7), X = c.x + c.vx * n, Y = c.y + c.vy * n + 1150 * u * n * n; if (Y > H * 1.2) return; forma(x, c.p.map(function (q) { return [X + (q[0] * C - q[1] * S) * k, Y + q[0] * S + q[1] * C]; })); x.fillStyle = 'rgba(170,246,232,' + c.a * (.45 + .55 * Math.abs(k)) + ')'; x.fill(); x.strokeStyle = 'rgba(225,255,250,.7)'; x.lineWidth = u; x.stroke(); });
+      };
     }
-    function acaba(gana, antes, t) {
-      fase = 'fin'; pide = 0; limpia(); plano(''); d.classList.remove('juega'); d.classList.add('fuego', gana ? 'cae' : 'muerto'); if (!antes || gana) suena('disparo'); else tm.push(setTimeout(function () { suena('disparo'); }, 260)); if (movil && navigator.vibrate) navigator.vibrate(gana ? 40 : 260);
-      if (!gana) { if (antes) tm.push(setTimeout(grieta, 260)); else grieta(); }
-      if (gana && window.CustomEvent) dispatchEvent(new CustomEvent('jjsacude', { detail: { x: 1.4, y: -1 } })); o.tx.innerHTML = '';
-      if (gana) try { var m = +localStorage.getItem('jjduelo') || 1e9; if (t < m) localStorage.setItem('jjduelo', t); } catch (e) {}
-      tm.push(setTimeout(function () {
-        var p, media = T.length ? Math.min.apply(0, T) : 0;
-        if (gana && asalto < 2) { p = pon(o, '<p class="du-ms">' + t + '<i> ms</i></p><h2>Sigues en pie</h2><p>Johnson ha tardado ' + Math.round(suyo) + ' ms. Se está levantando, y ahora va más en serio.</p><div class="mg-bo"><button type="button" class="mg-1">Asalto ' + (asalto + 2) + '</button></div>'); p.querySelector('.mg-1').addEventListener('click', function () { asalto++; ronda(); }); return; }
-        if (gana) p = pon(o, '<p class="du-ms">' + t + '<i> ms</i></p><h2>Has ganado a <em>John</em></h2><p>Tres de tres. Él dirá que le daba el sol en los ojos.</p>' + BOT); // los tres asaltos
-        else p = pon(o, '<h2>' + (antes ? 'Te has adelantado' : 'Johnson te ha dado') + '</h2><p>' + (antes ? 'En un duelo no se dispara antes de tiempo. Y menos con él delante.' : 'Ha tardado ' + Math.round(suyo) + ' ms. Has caído en el asalto ' + (asalto + 1) + '.') + '</p>' + (media ? '<p class="jg-da">Tu mejor disparo de hoy: <b>' + media + ' ms</b></p>' : '') + (media ? BOT : BOT.replace(/<button type="button" class="jg-c".*?<\/button>/, '')));
-        p.querySelector('.mg-1').addEventListener('click', function () { asalto = 0; T = []; ronda(); }); var c = p.querySelector('.jg-c');
-        if (c) comparte(c, { id: 'jj', sobre: 'Duelo contra John Johnson', titulo: [media + ' ms'], frase: gana ? 'He ganado a John Johnson en los tres asaltos.' : 'He caído en el asalto ' + (asalto + 1) + ' contra John Johnson.', dato: '¿Tú cuánto tardas?' }, 'duelo-john-johnson.jpg', gana ? 'He ganado a John Johnson. ¿Tú cuánto tardas?' : 'John Johnson me ha ganado. ¿Tú cuánto tardas?');
-      }, gana ? 1150 : 1500));
+
+    // como: gana · tarde (has disparado, pero después) · cae (ni has llegado) · antes (te has adelantado)
+    function acaba(como, t) {
+      var gana = como === 'gana', dudas = gana || como === 'tarde'; fase = 'fin'; limpia(); o.tx.innerHTML = ''; T.push({ t: t || 0, j: Math.round(suyo), g: gana, a: como === 'antes' });
+      if (gana) try { var m = +localStorage.getItem('jjduelo') || 1e9; if (t < m) { localStorage.setItem('jjduelo', t); T.nuevo = m < 1e9; } } catch (e) {}
+      if (dudas) { // los dos disparan a la vez y, por un momento, no se sabe quién ha dado a quién
+        estado('duda fl'); suena('disparo'); if (!calmo) bala(); luego(function () { suena('disparo'); }, 120); if (movil && navigator.vibrate) navigator.vibrate(40); luego(function () { gana ? cae() : dado(); }, 1150);
+      } else if (como === 'antes') { estado('fuego'); luego(function () { suena('disparo'); dado(true); }, 280); } else { suena('disparo'); dado(true); }
+      function cae() { fx = null; estado('fuego cae'); suena('caida'); dispatchEvent(new CustomEvent('jjsacude', { detail: { x: 1.4, y: -1 } })); luego(cuenta, 1050); }
+      function dado(luz) { estado('fuego muerto' + (luz ? ' fl' : '')); grieta(); if (movil && navigator.vibrate) navigator.vibrate(260); luego(cuenta, 1450); }
+      function cuenta() { if (gana && asalto < 2) entre(t); else final(como); }
     }
-    var BOT = '<div class="mg-bo"><button type="button" class="mg-1">Otra vez</button><button type="button" class="jg-c">Compartir</button></div>';
-    d.addEventListener('pointerdown', function (e) { if (e.button || (e.target.closest && e.target.closest('button'))) return; if (fase === 'espera' || fase === 'fuego') { e.preventDefault(); dispara(e); } });
-    o.tecla = function (e) { if (e.key !== ' ' && e.key !== 'Enter') return false; if (fase !== 'espera' && fase !== 'fuego') return false; e.preventDefault(); if (!e.repeat) dispara(e); return true; };
+    function sube(el, t) { if (calmo) { el.firstChild.nodeValue = t; return; } var a = performance.now(); (function f() { var q = Math.min(1, (performance.now() - a) / 650); el.firstChild.nodeValue = Math.round(t * (1 - Math.pow(1 - q, 3))); if (q < 1 && el.isConnected) requestAnimationFrame(f); })(); }
+    function entre(t) {
+      var p = pon(o, '<p class="du-ms">0<i> ms</i></p><h2>Sigues en pie</h2><p>Le has sacado ' + Math.max(1, Math.round(suyo - t)) + ' ms. Se está levantando, y ahora va más en serio.</p><div class="mg-bo"><button type="button" class="mg-1">Asalto ' + (asalto + 2) + '</button></div>');
+      sube(p.querySelector('.du-ms'), t); p.querySelector('.mg-1').addEventListener('click', function () { asalto++; ronda(); });
+    }
+    function tabla() { // los asaltos jugados: tu barra y la suya
+      var M = 0; T.forEach(function (r) { M = Math.max(M, r.t, r.j); });
+      return '<ol class="du-ta">' + T.map(function (r, i) { return '<li class="' + (r.g ? 'g' : '') + '"><span>Asalto ' + (i + 1) + '</span><div><u style="width:' + (r.t ? r.t / M * 100 : 0) + '%"></u><u class="j" style="width:' + (r.a ? 0 : r.j / M * 100) + '%"></u></div><b>' + (r.t ? r.t + ' ms' : r.a ? 'Antes' : 'Tarde') + '</b><i>' + (r.a ? 'John, sin prisa' : 'John ' + r.j + ' ms') + '</i></li>'; }).join('') + '</ol>';
+    }
+    function final(como) {
+      var gana = como === 'gana', B = T.filter(function (r) { return r.g; }).map(function (r) { return r.t; }), mejor = B.length ? Math.min.apply(0, B) : 0, u = T[T.length - 1];
+      var h = gana ? (duro ? 'Eres más rápido que <em>John</em>' : 'Has ganado a <em>John</em>') : como === 'antes' ? 'Te has adelantado' : 'John te ha dado';
+      var s = gana ? (duro ? 'Tres de tres, otra vez. Ha pedido que esto no salga en el capítulo.' : 'Tres de tres. Él dirá que le daba el sol en los ojos.') : como === 'antes' ? 'En un duelo no se dispara antes de tiempo. Y menos con él delante.' : como === 'tarde' ? 'Has llegado ' + Math.max(1, Math.round(u.t - suyo)) + ' ms tarde. Ha faltado un pestañeo.' : 'Ni te ha dado tiempo a desenfundar.';
+      var r = RETO && mejor ? (mejor < RETO ? 'Has bajado el reto de ' + RETO + ' ms por ' + (RETO - mejor) + '.' : mejor === RETO ? 'Has clavado el reto: ' + RETO + ' ms.' : 'El reto eran ' + RETO + ' ms. Te faltan ' + (mejor - RETO) + '.') : '';
+      var p = pon(o, (mejor ? '<p class="du-ms">0<i> ms</i></p><p class="du-ra">' + rango(mejor) + (T.nuevo ? '<span>Nuevo récord</span>' : '') + '</p>' : '') + '<h2>' + h + '</h2><p>' + s + '</p>' + (r ? '<p class="du-re">' + r + '</p>' : '') + tabla() + '<div class="mg-bo"><button type="button" class="mg-1">' + (gana ? 'La revancha' : 'Otra vez') + '</button>' + (mejor ? '<button type="button" class="jg-c">Compartir</button><button type="button" class="du-en">Copiar reto</button>' : '') + '</div>'); d.classList.add('fi');
+      p.querySelector('.mg-1').addEventListener('click', function () { nuevo(gana || duro); }); if (!mejor) return; sube(p.querySelector('.du-ms'), mejor);
+      var url = location.origin + location.pathname + '?duelo=' + mejor, texto = (gana ? 'He ganado a John Johnson. ' : '') + 'Mi mejor disparo: ' + mejor + ' ms. ¿Lo bajas? ' + url;
+      comparte(p.querySelector('.jg-c'), { id: 'jj', sobre: 'Duelo contra John Johnson', titulo: [mejor + ' ms'], frase: 'Rango: ' + rango(mejor).toLowerCase().replace('costa sur', 'Costa Sur') + '. ¿Tú cuánto tardas?', filas: [0, 1, 2].map(function (i) { var r = T[i]; return ['Asalto ' + (i + 1), r && r.g ? r.t + ' ms' : r ? 'Caído' : '–']; }) }, 'duelo-john-johnson.jpg', texto);
+      p.querySelector('.du-en').addEventListener('click', function () {
+        var b = this, ok = function () { b.textContent = 'Enlace copiado'; setTimeout(function () { b.textContent = 'Copiar reto'; }, 2200); }, a = function () { var i = crea('textarea'); i.value = url; i.style.cssText = 'position:fixed;top:0;opacity:0;user-select:text;-webkit-user-select:text'; d.appendChild(i); i.focus({ preventScroll: true }); i.select(); var y = false; try { y = document.execCommand('copy'); } catch (e) {} i.remove(); b.focus({ preventScroll: true }); if (y) ok(); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, a); else a();
+      });
+    }
+    d.addEventListener('pointerdown', function (e) { if (e.button || (e.target.closest && e.target.closest('button'))) return; if (fase === 'carta') e.preventDefault(); if (fase === 'espera' || fase === 'fuego') { e.preventDefault(); dispara(e); } });
+    o.tecla = function (e) { if (e.key !== ' ' && e.key !== 'Enter') return false; if (fase === 'carta') { e.preventDefault(); return true; } if (fase !== 'espera' && fase !== 'fuego') return false; e.preventDefault(); if (!e.repeat) dispara(e); return true; };
     inicio();
   }
+  // quien llega con un enlace de reto va directo al duelo cuando acaba la intro
+  if (RETO) { var mira = setInterval(function () { if (root.classList.contains('intro-on') || root.classList.contains('fly') || document.hidden) return; clearInterval(mira); setTimeout(function () { if (!A) duelo(); }, 900); }, 200); if (history.replaceState) history.replaceState(null, '', location.pathname + location.hash); }
 
   /* ---------- ¿quién eres? ---------- */
   // cada respuesta: texto, personaje que suma y, si lo hay, a quién le da un poco
@@ -148,5 +226,5 @@
   var L = sec.querySelector('#sf-jj .sf-l'), H = sec.querySelector('.sel-head'), F = document.querySelector('.fin-btns');
   function boton(padre, c, t, f, antes) { if (!padre) return; var b = crea('button', c); b.type = 'button'; b.textContent = t; b.addEventListener('click', f); padre.insertBefore(b, antes || null); }
   boton(L, 'jg-b', 'Retar a duelo', duelo); boton(H, 'jg-b jg-q', '¿Quién eres de Costa Sur?', test); boton(F, 'fin-q', '¿Quién eres de Costa Sur?', test, F && F.children[1]);
-  window.JJJuegos = { tiempos: JOHN, duelo: duelo, test: test, gana: gana, cartel: cartel };
+  window.JJJuegos = { tiempos: JOHN, revancha: REVANCHA, duelo: duelo, test: test, gana: gana, cartel: cartel };
 })();
