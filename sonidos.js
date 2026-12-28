@@ -46,7 +46,6 @@
     foco: function (c, d, t) { nota(c, d, t, 240, 90, .07, .34, .002, 1300); aire(c, d, t, 1700, 500, .04, .26); nota(c, d, t + .16, 200, 90, .05, .16, .002, 1100); nota(c, d, t + .33, 98, 98, 1.3, .15, .05, 420); }, // la linterna se enciende
     // el susto de Meregildo (sala.js)
     falla: function (c, d, t) { nota(c, d, t, 110, 58, .16, .26, .003, 800); aire(c, d, t, 1500, 300, .06, .20); aire(c, d, t + .10, 1100, 300, .04, .12); },
-    cerca: function (c, d, t) { nota(c, d, t, 61, 40, 1.4, .6, .006, 360); nota(c, d, t, 65, 43, 1.4, .4, .006, 360); [0, .09, .16, .29].forEach(function (x, i) { aire(c, d, t + .22 + x, 1300 - i * 160, 420, .035, .20); nota(c, d, t + .22 + x, 300 - i * 30, 170, .05, .12, .002, 1100); }); },
     senal: function (c, d, t) { nota(c, d, t, 392, 380, .5, .34, .002, 1800); nota(c, d, t, 587, 575, .35, .14, .002, 2000); aire(c, d, t, 2200, 700, .06, .35); }, // el duelo: ¡ahora!
     disparo: function (c, d, t) { nota(c, d, t, 175, 38, .42, .80, .002, 1200); aire(c, d, t, 3000, 240, .28, .62); [.17, .34, .55].forEach(function (x, i) { aire(c, d, t + x, 900 - i * 200, 200, .5, .11 / (i + 1), .03); }); },
     estatica: function (c, d, t) { aire(c, d, t, 2100, 900, .30, .16, .01); aire(c, d, t + .05, 1200, 500, .22, .10); nota(c, d, t, 98, 92, .3, .10, .01, 500); }, // la guardia de Tomás: la señal se rompe
@@ -72,10 +71,6 @@
       nota(c, d, t, 73.4, 55, 2.2, .34, .05, 360);
     },
     latido: function (c, d, t, k) { k = k || .3; [0, .24].forEach(function (x, i) { nota(c, d, t + x, 74 - i * 10, 36, .26, (.30 + .55 * k) * (i ? .7 : 1), .008, 300); nota(c, d, t + x, 150 - i * 18, 70, .16, .16 * (.4 + k), .006, 520); }); },
-    huesos: function (c, d, t, l) { // algo se mueve a un lado (l: -1 izquierda, 1 derecha)
-      if (c.createStereoPanner) { var p = c.createStereoPanner(); p.pan.value = (l || 0) * .92; p.connect(d); d = p; }
-      [0, .07, .19, .25, .30, .46, .52].forEach(function (x, i) { aire(c, d, t + x, 1500 - i * 90, 480, .03, .95 - i * .06); nota(c, d, t + x, 330 - (i * 53) % 140, 180, .05, .55, .002, 1300); }); aire(c, d, t + .1, 500, 240, .6, .28, .2);
-    },
     aliento: function (c, d, t) { // aire que entra, muy cerca, y se corta en seco justo antes del salto
       [0, .012].forEach(function (x, i) { var e = d; if (c.createStereoPanner) { e = c.createStereoPanner(); e.pan.value = i ? .7 : -.7; e.connect(d); } aire(c, e, t + x, 420, 1500, 1.05, .30, .9); }); nota(c, d, t, 49, 58, 1.1, .35, .9, 260);
     },
@@ -105,6 +100,16 @@
     S[n](ctx, out, ctx.currentTime + .004, i);
   }
   window.JJSonido = suena;
+  // voces grabadas: voz(archivo) la deja cargada y voz(archivo, volumen) la hace sonar; devuelve cómo pararla
+  var voces = {};
+  suena.voz = function (url, vol) {
+    var p = voces[url] = voces[url] || fetch(url).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }), s = null, fuera = false;
+    p.catch(function () { delete voces[url]; }); if (!vol || !ctx || ctx.state !== 'running') return function () {};
+    p.then(function (b) { return b instanceof ArrayBuffer ? new Promise(function (si, no) { ctx.decodeAudioData(b, si, no); }) : b; }).then(function (b) {
+      voces[url] = Promise.resolve(b); if (fuera) return; var g = ctx.createGain(); g.gain.value = vol; s = ctx.createBufferSource(); s.buffer = b; s.connect(g); g.connect(out); s.start();
+    }).catch(function () { delete voces[url]; });
+    return function () { fuera = true; if (s) try { s.stop(); } catch (e) {} };
+  };
   suena.render = function (n, i) { var c = new OfflineAudioContext(1, 44100, 44100), g = c.createGain(); g.gain.value = VOL; g.connect(c.destination); S[n](c, g, .02, i); return c.startRendering(); }; // para medirlos
 
   ['pointerdown', 'pointerup', 'keydown'].forEach(function (e) { document.addEventListener(e, listo, { capture: true, passive: true }); });

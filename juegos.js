@@ -87,11 +87,11 @@
     var o = abre('du', 'Duelo contra John Johnson'), d = o.d, es = d.querySelector('.jg-es'), fase = '', asalto = 0, duro = false, T = [], tm = [], t0 = 0, ya = 0, pide = 0, suyo = 0, fx = null, motas = [];
     var gr = crea('canvas', 'du-gr'), po = crea('canvas', 'du-po'), hu = crea('div', 'du-hu', BALA + BALA + BALA), x = gr.getContext('2d'), z = po.getContext('2d'), DP = Math.min(devicePixelRatio || 1, movil ? 1.5 : 2);
     es.insertBefore(po, o.pj); d.insertBefore(gr, o.tx); d.insertBefore(crea('i', 'du-ba a'), o.tx); d.insertBefore(crea('i', 'du-ba b'), o.tx); d.insertBefore(hu, o.tx); hu.setAttribute('aria-hidden', 'true');
-    o.figura('jj'); suena('sala');
+    o.figura('jj'); suena('sala'); var VOZ = 'voces/john-gana.mp3?v=1', calla = null; if (window.JJSonido && JJSonido.voz) JJSonido.voz(VOZ); // lo que dice John cuando te gana un asalto
     function oculta() { if (document.hidden && (fase === 'carta' || fase === 'espera' || fase === 'fuego')) inicio(); }
     document.addEventListener('visibilitychange', oculta); o.alCerrar = function () { limpia(); document.removeEventListener('visibilitychange', oculta); };
     function luego(f, ms) { tm.push(setTimeout(f, ms)); }
-    function limpia() { tm.forEach(clearTimeout); tm = []; pide = 0; }
+    function limpia() { tm.forEach(clearTimeout); tm = []; pide = 0; if (calla) { calla(); calla = null; } }
     function estado(c) { d.className = 'jg du on ' + c; }
     function plano(c) { d.classList.remove('p-ojos', 'p-boca', 'p-lejos', 'p-amago'); if (c) d.classList.add(c); }
 
@@ -193,7 +193,7 @@
         estado('duda fl'); suena('disparo'); if (!calmo) bala(); luego(function () { suena('disparo'); }, 120); if (movil && navigator.vibrate) navigator.vibrate(40); luego(function () { gana ? cae() : dado(); }, 1150);
       } else if (como === 'antes') { estado('fuego'); luego(function () { suena('disparo'); dado(true); }, 280); } else { suena('disparo'); dado(true); }
       function cae() { fx = null; estado('fuego cae'); suena('caida'); dispatchEvent(new CustomEvent('jjsacude', { detail: { x: 1.4, y: -1 } })); luego(cuenta, 1050); }
-      function dado(luz) { estado('fuego muerto' + (luz ? ' fl' : '')); grieta(); if (movil && navigator.vibrate) navigator.vibrate(260); luego(cuenta, 1450); }
+      function dado(luz) { estado('fuego muerto' + (luz ? ' fl' : '')); grieta(); if (movil && navigator.vibrate) navigator.vibrate(260); luego(function () { if (window.JJSonido && JJSonido.voz) calla = JJSonido.voz(VOZ, .9); }, 420); luego(cuenta, 2450); }
       function cuenta() { if (gana && asalto < 2) entre(t); else final(como); }
     }
     function sube(el, t) { if (calmo) { el.firstChild.nodeValue = t; return; } var a = performance.now(); (function f() { var q = Math.min(1, (performance.now() - a) / 650); el.firstChild.nodeValue = Math.round(t * (1 - Math.pow(1 - q, 3))); if (q < 1 && el.isConnected) requestAnimationFrame(f); })(); }
