@@ -5,7 +5,7 @@
   var J = window.JJJuegos, sec = document.getElementById('personajes'); if (!J || !sec) return;
   var IDS = ['jj', 'tomas', 'emilio', 'shima', 'kaia', 'mere', 'yen', 'itzel', 'karma', 'viktoria'], BANDA = 7, VER = { itzel: 1, karma: 1, viktoria: 1, jj: 3, tomas: 4, yen: 3 };
   var NOM = [['John', 'Johnson'], ['Tomás', 'Carreta'], ['Emilio', 'Shuang-Ye'], ['Shima', 'Asuka'], ['Kaia', 'Vuković'], ['Meregildo', 'Smith'], ['Yen', 'Tsai'], ['Itzel', 'Calihua'], ['Karma', 'Poep Roken'], ['Viktoria', 'Sokolova']], APODO = { itzel: 'La apostadora', karma: 'La falsificadora', viktoria: 'La navaja' };
-  var ARMA = ['Dan Wesson', 'MK18', 'M4', 'Katana Kalimeña', 'M4 Ronin', 'Sus propias manos', 'Desatascador', 'Cinturón negro', 'Uzi', 'Silver Blade'], ANCHO = [.86, .92, 1, 1, .92, .68, .84, .6, .64, .72], VOZ = { jj: ['voces/john-gana.mp3?v=1', .9], mere: ['voces/mere-gana.mp3?v=1', 1.08, true] };
+  var ARMA = ['Dan Wesson', 'MK18', 'M4', 'Katana Kalimeña', 'M4 Ronin', 'Sus propias manos', 'Benelli', 'Cinturón negro', 'Uzi', 'Silver Blade'], ANCHO = [.86, .92, 1, 1, .92, .68, .76, .6, .64, .72], VOZ = { jj: ['voces/john-gana.mp3?v=1', .9], mere: ['voces/mere-gana.mp3?v=1', 1.08, true] };
   var DICE = ['Nadie sabe cómo lo ha hecho. John tampoco.', 'Lo tenía planeado antes de que sonara la campana.', 'Ha ganado. También ha volado el marcador.', 'Nadie ha visto el golpe. Solo el resultado.', 'Un disparo. El segundo era por educación.', 'No ha movido ni un hueso. Que se sepa.', 'Había cambiado el marcador antes de empezar.', 'Había apostado por sí misma. Diez a uno.', 'Ha ganado con un carné de árbitro recién impreso.', 'Nadie le había explicado las reglas. Tampoco habría hecho caso.'];
   var ATR = ['Caos', 'Combate', 'Sigilo', 'Ingenio'], calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, movil = matchMedia('(pointer: coarse)').matches;
   var DATO = IDS.map(function (id) { return [].map.call(document.querySelectorAll('#sf-' + id + ' .sf-stats em'), function (e) { var n = parseInt(e.textContent, 10); return isNaN(n) ? null : n; }); });
@@ -28,7 +28,7 @@
     function suelta(k) { if (L3[k]) { clearTimeout(L3[k].t); if (L3[k].f) L3[k].f.fin(); L3[k] = null; } M[k].classList.remove('v3'); }
     function pinta(k, nuevo) { // coloca al personaje elegido en su lado
       var i = S[k], m = M[k], c = m.querySelector('canvas'); suelta(k); m.querySelector('.vs-fo').src = sitio(i); var fr = m.querySelector('.vs-fr'); fr.hidden = i >= BANDA; if (i < BANDA) fr.src = sitio(i, 1); m.querySelector('.vs-f img').src = fig(i);
-      var w = m.querySelector('.vs-w'); w.hidden = !ARMA[i]; if (ARMA[i]) { w.src = 'img/va-' + IDS[i] + '-' + 'di'[k] + '.webp?v=1'; w.style.setProperty('--w', ANCHO[i]); w.style.setProperty('--x', i === 8 ? '2.4cqw' : '0cqw'); /* el nombre de Karma es más largo */ }
+      var w = m.querySelector('.vs-w'); w.hidden = !ARMA[i]; if (ARMA[i]) { w.src = 'img/va-' + IDS[i] + '-' + 'di'[k] + '.webp?v=2'; w.style.setProperty('--w', ANCHO[i]); w.style.setProperty('--x', i === 8 ? '2.4cqw' : '0cqw'); /* el nombre de Karma es más largo */ }
       var n = m.querySelector('.vs-n'); n.children[0].textContent = NOM[i][0]; n.children[1].textContent = NOM[i][1]; n.children[2].textContent = ARMA[i] || APODO[IDS[i]] || ''; n.classList.toggle('lar', NOM[i][0].length > 7 || NOM[i][1].length > 7);
       if (nuevo) { m.classList.remove('entra'); void m.offsetWidth; m.classList.add('entra'); }
       if (i < BANDA && !movil && !calmo && window.JJ3D && JJ3D.suelto) { var q = L3[k] = { t0: 0 }; q.t = setTimeout(function () { if (o.vivo && L3[k] === q) q.f = JJ3D.suelto(IDS[i], c, 1000); }, 350); } // el render en 3D entra encima del fijo cuando está listo
@@ -113,7 +113,7 @@
   }
   function cartel(q) {
     var F = '"Big Shoulders Display", Impact, sans-serif', X = '"Inter Tight", system-ui, sans-serif', s = q.s, r = q.r, f = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('900 100px "Big Shoulders Display"'), document.fonts.load('500 40px "Inter Tight"')]).catch(function () {}) : null;
-    var U = []; s.forEach(function (i, k) { U.push('img/lum-' + IDS[i] + '.webp?v=2', i < BANDA ? 'img/lum-' + IDS[i] + '-c.webp?v=2' : '', fig(i), ARMA[i] ? 'img/va-' + IDS[i] + '-' + 'di'[k] + '.webp?v=1' : ''); }); U.push('img/a69.webp?v=3');
+    var U = []; s.forEach(function (i, k) { U.push('img/lum-' + IDS[i] + '.webp?v=2', i < BANDA ? 'img/lum-' + IDS[i] + '-c.webp?v=2' : '', fig(i), ARMA[i] ? 'img/va-' + IDS[i] + '-' + 'di'[k] + '.webp?v=2' : ''); }); U.push('img/a69.webp?v=3');
     return Promise.all(U.map(function (u) { return u ? J.carga(u) : null; }).concat(f)).then(function (I) {
       var c = document.createElement('canvas'), x = c.getContext('2d'), g; c.width = 1080; c.height = 1920; x.fillStyle = '#8fe6d6'; x.fillRect(0, 0, 1080, 1920);
       [0, 1].forEach(function (k) {
