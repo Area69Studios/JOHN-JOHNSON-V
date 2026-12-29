@@ -5,7 +5,7 @@
   var J = window.JJJuegos, sec = document.getElementById('personajes'); if (!J || !sec) return;
   var IDS = ['jj', 'tomas', 'emilio', 'shima', 'kaia', 'mere', 'yen'], VER = { jj: 3, tomas: 4, yen: 3 };
   var NOM = [['John', 'Johnson'], ['Tomás', 'Carreta'], ['Emilio', 'Shuang-Ye'], ['Shima', 'Asuka'], ['Kaia', 'Vuković'], ['Meregildo', 'Smith'], ['Yen', 'Tsai']];
-  var ARMA = ['Dan Wesson', 'MK18', 'M4', 'Katana Kalimeña', 'M4 Ronin', '', ''], ANCHO = [.86, .92, 1, 1, .92];
+  var ARMA = ['Dan Wesson', 'MK18', 'M4', 'Katana Kalimeña', 'M4 Ronin', '', ''], ANCHO = [.86, .92, 1, 1, .92], VOZ = 'voces/john-gana.mp3?v=1';
   var DICE = ['Nadie sabe cómo lo ha hecho. John tampoco.', 'Lo tenía planeado antes de que sonara la campana.', 'Ha ganado. También ha volado el marcador.', 'Nadie ha visto el golpe. Solo el resultado.', 'Un disparo. El segundo era por educación.', 'No ha movido ni un hueso. Que se sepa.', 'Había cambiado el marcador antes de empezar.'];
   var ATR = ['Caos', 'Combate', 'Sigilo', 'Ingenio'], calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, movil = matchMedia('(pointer: coarse)').matches;
   var DATO = IDS.map(function (id) { return [].map.call(document.querySelectorAll('#sf-' + id + ' .sf-stats em'), function (e) { var n = parseInt(e.textContent, 10); return isNaN(n) ? null : n; }); });
@@ -16,13 +16,13 @@
   function enlace(a, b) { return location.origin + location.pathname + '?versus=' + IDS[a] + '-' + IDS[b]; }
 
   function versus(de) {
-    var o = J.abre('vs', 'Versus'), S = [0, 1], turno = 0, fase = 'elige', T = [], L3 = [null, null], R = null;
+    var o = J.abre('vs', 'Versus'), S = [0, 1], turno = 0, fase = 'elige', T = [], L3 = [null, null], R = null, calla = null;
     var ya = [].map.call(sec.querySelectorAll('.st'), function (t) { return t.getAttribute('aria-selected') === 'true'; }).indexOf(true); S[0] = Math.max(0, ya); do S[1] = azar(7); while (S[1] === S[0]); if (de && de.length === 2) S = de.slice();
     function lado(k) { return '<div class="vs-l vs-' + 'ab'[k] + '" data-k="' + k + '"><div class="vs-s"><img class="vs-fo" alt=""><img class="vs-fr" alt=""></div><div class="vs-f"><img alt=""><canvas></canvas></div><div class="vs-so"></div><img class="vs-w" alt=""><p class="vs-n"><span></span><b></b><i></i></p></div>'; }
     var e = J.crea('div', 'vs-m', '<div class="vs-e">' + lado(0) + lado(1) + '<canvas class="vs-ch" aria-hidden="true"></canvas><div class="vs-vs" aria-hidden="true"><b>V</b><b>S</b></div><div class="vs-t">' + ATR.map(function (a) { return '<div class="vs-r"><b></b><i><u></u></i><span>' + a + '</span><i><u></u></i><b></b></div>'; }).join('') + '</div></div><div class="vs-c"><h2>Versus</h2><div class="vs-g">' + IDS.map(function (id, i) { return '<button type="button" data-i="' + i + '" aria-label="' + NOM[i].join(' ') + '"><img src="img/vt-' + id + '.webp?v=1" alt="" width="100" height="100"><em></em></button>'; }).join('') + '</div><div class="mg-bo"><button type="button" class="mg-1 vs-ya">Enfrentarlos</button><button type="button" class="vs-az">Al azar</button></div></div><div class="vs-fin" aria-live="polite"></div>');
     o.d.insertBefore(e, o.d.querySelector('.mg-x')); var M = [e.querySelector('.vs-a'), e.querySelector('.vs-b')], G = e.querySelectorAll('.vs-g button'), Q = e.querySelectorAll('.vs-r'), fin = e.querySelector('.vs-fin'), est = e.querySelector('.vs-e');
     function luego(f, ms) { T.push(setTimeout(function () { if (o.vivo) f(); }, ms)); }
-    function olvida() { T.forEach(clearTimeout); T = []; }
+    function olvida() { T.forEach(clearTimeout); T = []; if (calla) { calla(); calla = null; } }
 
     function suelta(k) { if (L3[k]) { clearTimeout(L3[k].t); if (L3[k].f) L3[k].f.fin(); L3[k] = null; } M[k].classList.remove('v3'); }
     function pinta(k, nuevo) { // coloca al personaje elegido en su lado
@@ -76,7 +76,7 @@
       var q = Q[j], v = R.v[j]; [0, 1].forEach(function (k) { var raro = DATO[S[k]][j] == null, n = x >= 1 ? v[k] : raro ? 1 + azar(99) : Math.round(v[k] * x); q.children[k ? 4 : 0].textContent = n; q.children[k ? 3 : 1].firstChild.style.transform = 'scaleX(' + (n / 100).toFixed(3) + ')'; });
     }
     function lucha() {
-      if (fase !== 'elige') return; fase = 'lucha'; M.forEach(function (m) { m.classList.remove('entra'); }); R = saldo(); marca(); o.d.classList.add('lu'); [].forEach.call(Q, function (q) { q.className = 'vs-r'; q.children[0].textContent = q.children[4].textContent = ''; }); suena('viento', .5); o.d.querySelector('.mg-x').focus({ preventScroll: true });
+      if (fase !== 'elige') return; fase = 'lucha'; M.forEach(function (m) { m.classList.remove('entra'); }); R = saldo(); if (S.indexOf(0) >= 0 && window.JJSonido && JJSonido.voz) JJSonido.voz(VOZ); marca(); o.d.classList.add('lu'); [].forEach.call(Q, function (q) { q.className = 'vs-r'; q.children[0].textContent = q.children[4].textContent = ''; }); suena('viento', .5); o.d.querySelector('.mg-x').focus({ preventScroll: true });
       if (calmo) { luego(acaba, 300); return; }
       o.d.classList.add('pre'); [0, 1].forEach(function (k) { luego(function () { M[k].classList.add('ya'); suena(k ? 'puerta' : 'viento', .5); }, 340 + k * 600); luego(function () { suena('seco'); }, 560 + k * 600); }); // entran de uno en uno
       luego(function () { o.d.classList.add('choca'); }, 1780); luego(function () { golpe(0, 1); suena('patada'); suena('choque'); }, 1960);
@@ -94,7 +94,7 @@
     }
     e.querySelector('.vs-e').addEventListener('click', function () { if (fase === 'lucha' && !calmo) acaba(); });
     function acaba() {
-      if (fase !== 'lucha') return; olvida(); fase = 'fin'; o.d.classList.remove('pre', 'rem'); M.forEach(function (m) { m.classList.remove('ya', 'golpe', 'ataca'); }); o.d.classList.add('choca', 'armas'); R.v.forEach(function (v, j) { fila(j, 1); }); var g = R.g, w = S[g], pi = S[1 - g]; golpe(g ? -1 : 1, 1.25); emp = vemp = 0; o.d.classList.add('fn', 'w' + g); suena('patada'); suena('campana'); luego(function () { suena('personaje', w); }, 420);
+      if (fase !== 'lucha') return; olvida(); fase = 'fin'; o.d.classList.remove('pre', 'rem'); M.forEach(function (m) { m.classList.remove('ya', 'golpe', 'ataca'); }); o.d.classList.add('choca', 'armas'); R.v.forEach(function (v, j) { fila(j, 1); }); var g = R.g, w = S[g], pi = S[1 - g]; golpe(g ? -1 : 1, 1.25); emp = vemp = 0; o.d.classList.add('fn', 'w' + g); suena('patada'); suena('campana'); luego(function () { if (IDS[w] === 'jj' && window.JJSonido && JJSonido.voz) calla = JJSonido.voz(VOZ, .9); else suena('personaje', w); }, IDS[w] === 'jj' ? 520 : 420); // John lo celebra con su propia voz
       fin.innerHTML = '<p class="vs-q">' + (R.puntos ? 'Gana por puntos' : 'Gana') + '</p><h2' + (NOM[w][0].length > 8 || NOM[w][1].length > 8 ? ' class="lar"' : '') + '>' + NOM[w][0] + '<br>' + NOM[w][1] + '</h2><p class="vs-d">' + DICE[w] + '</p><table><thead><tr><td></td><th scope="col">' + NOM[S[0]][0] + '</th><th scope="col">' + NOM[S[1]][0] + '</th></tr></thead><tbody>' + ATR.map(function (a, j) { var v = R.v[j]; return '<tr style="--i:' + j + '"><th scope="row">' + a + '</th><td' + (v[0] > v[1] ? ' class="si"' : '') + '>' + v[0] + '</td><td' + (v[1] > v[0] ? ' class="si"' : '') + '>' + v[1] + '</td></tr>'; }).join('') + '</tbody></table><div class="mg-bo"><button type="button" class="mg-1 vs-ot">Otro combate</button><button type="button" class="vs-co">Compartir</button><button type="button" class="vs-en">Copiar enlace</button></div>';
       var b = fin.querySelector('.vs-ot'); luego(function () { b.focus({ preventScroll: true }); }, 500); b.addEventListener('click', vuelve);
       var foto = { s: S.slice(), r: R }; J.comparte(fin.querySelector('.vs-co'), { pinta: function () { return cartel(foto); } }, 'versus-' + IDS[S[0]] + '-' + IDS[S[1]] + '.jpg', 'Ha ganado ' + NOM[w].join(' ') + ' contra ' + NOM[pi].join(' ') + '. ¿Y tú a quién enfrentas? ' + enlace(S[0], S[1]));
