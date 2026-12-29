@@ -39,7 +39,8 @@
 
   /* ---------- la imagen para compartir (1080 × 1920) ---------- */
   function carga(src) { return new Promise(function (si) { var im = new Image(); im.onload = function () { si(im); }; im.onerror = function () { si(null); }; im.src = src; }); }
-  function cartel(q) { // q: id, sobre, titulo (líneas), frase, dato
+  function cartel(q) { // q: id, sobre, titulo (líneas), frase, dato; o pinta(), si el juego dibuja la suya (versus)
+    if (q.pinta) return q.pinta();
     var F = '"Big Shoulders Display", Impact, sans-serif', T = '"Inter Tight", system-ui, sans-serif', letra = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('900 100px "Big Shoulders Display"'), document.fonts.load('500 40px "Inter Tight"')]).catch(function () {}) : null;
     return Promise.all([carga(fija(q.id)), carga('img/anillo.webp?v=1'), carga('img/a69.webp?v=3'), letra]).then(function (r) {
       var c = document.createElement('canvas'), x = c.getContext('2d'), g; c.width = 1080; c.height = 1920;
