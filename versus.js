@@ -5,7 +5,7 @@
   var J = window.JJJuegos, sec = document.getElementById('personajes'); if (!J || !sec) return;
   var IDS = ['jj', 'tomas', 'emilio', 'shima', 'kaia', 'mere', 'yen'], VER = { jj: 3, tomas: 4, yen: 3 };
   var NOM = [['John', 'Johnson'], ['Tomás', 'Carreta'], ['Emilio', 'Shuang-Ye'], ['Shima', 'Asuka'], ['Kaia', 'Vuković'], ['Meregildo', 'Smith'], ['Yen', 'Tsai']];
-  var ARMA = ['Dan Wesson', 'MK18', 'M4', 'Katana Kalimeña', 'M4 Ronin', '', ''], ANCHO = [.86, .92, 1, 1, .92], VOZ = 'voces/john-gana.mp3?v=1';
+  var ARMA = ['Dan Wesson', 'MK18', 'M4', 'Katana Kalimeña', 'M4 Ronin', 'Sus propias manos', ''], ANCHO = [.86, .92, 1, 1, .92, .68], VOZ = 'voces/john-gana.mp3?v=1';
   var DICE = ['Nadie sabe cómo lo ha hecho. John tampoco.', 'Lo tenía planeado antes de que sonara la campana.', 'Ha ganado. También ha volado el marcador.', 'Nadie ha visto el golpe. Solo el resultado.', 'Un disparo. El segundo era por educación.', 'No ha movido ni un hueso. Que se sepa.', 'Había cambiado el marcador antes de empezar.'];
   var ATR = ['Caos', 'Combate', 'Sigilo', 'Ingenio'], calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, movil = matchMedia('(pointer: coarse)').matches;
   var DATO = IDS.map(function (id) { return [].map.call(document.querySelectorAll('#sf-' + id + ' .sf-stats em'), function (e) { var n = parseInt(e.textContent, 10); return isNaN(n) ? null : n; }); });
@@ -28,7 +28,7 @@
     function pinta(k, nuevo) { // coloca al personaje elegido en su lado
       var i = S[k], m = M[k], c = m.querySelector('canvas'); suelta(k); m.querySelector('.vs-fo').src = sitio(i); m.querySelector('.vs-fr').src = sitio(i, 1); m.querySelector('.vs-f img').src = fig(i);
       var w = m.querySelector('.vs-w'); w.hidden = !ARMA[i]; if (ARMA[i]) { w.src = 'img/va-' + IDS[i] + '-' + 'di'[k] + '.webp?v=1'; w.style.setProperty('--w', ANCHO[i]); }
-      var n = m.querySelector('.vs-n'); n.children[0].textContent = NOM[i][0]; n.children[1].textContent = NOM[i][1]; n.children[2].textContent = ARMA[i] || (IDS[i] === 'mere' ? 'Arma: ??' : ''); n.classList.toggle('lar', NOM[i][0].length > 8 || NOM[i][1].length > 8);
+      var n = m.querySelector('.vs-n'); n.children[0].textContent = NOM[i][0]; n.children[1].textContent = NOM[i][1]; n.children[2].textContent = ARMA[i]; n.classList.toggle('lar', NOM[i][0].length > 8 || NOM[i][1].length > 8);
       if (nuevo) { m.classList.remove('entra'); void m.offsetWidth; m.classList.add('entra'); }
       if (!movil && !calmo && window.JJ3D && JJ3D.suelto) { var q = L3[k] = { t0: 0 }; q.t = setTimeout(function () { if (o.vivo && L3[k] === q) q.f = JJ3D.suelto(IDS[i], c, 1000); }, 350); } // el render en 3D entra encima del fijo cuando está listo
     }
@@ -80,7 +80,7 @@
       if (calmo) { luego(acaba, 300); return; }
       o.d.classList.add('pre'); [0, 1].forEach(function (k) { luego(function () { M[k].classList.add('ya'); suena(k ? 'puerta' : 'viento', .5); }, 340 + k * 600); luego(function () { suena('seco'); }, 560 + k * 600); }); // entran de uno en uno
       luego(function () { o.d.classList.add('choca'); }, 1780); luego(function () { golpe(0, 1); suena('patada'); suena('choque'); }, 1960);
-      luego(function () { o.d.classList.add('armas'); suena('recarga'); }, 2700);
+      luego(function () { o.d.classList.add('armas'); suena('recarga'); if (S.indexOf(5) >= 0) suena('huesos'); }, 2700);
       ATR.forEach(function (_, j) { luego(function () { cuenta(j); }, 3350 + j * 1020); });
       luego(function () { o.d.classList.add('rem'); suena('latido'); }, 3350 + 4 * 1020); luego(acaba, 3350 + 4 * 1020 + 620); // un momento de calma antes del último golpe
     }
@@ -120,7 +120,7 @@
       function txt(t, X0, Y0, m, al, max) { t = t.toUpperCase(); x.font = 'italic 900 ' + m + 'px ' + F; var w = x.measureText(t).width; if (w > max) { m = Math.floor(m * max / w); x.font = 'italic 900 ' + m + 'px ' + F; } x.textAlign = al; x.lineWidth = m * .1; x.lineJoin = 'round'; x.strokeStyle = 'rgba(3,8,9,.72)'; x.strokeText(t, X0, Y0); g = x.createLinearGradient(0, Y0 - m * .75, 0, Y0); g.addColorStop(0, '#dcfaf4'); g.addColorStop(1, '#4dc9b6'); x.fillStyle = g; x.fillText(t, X0, Y0); return m; }
       // los nombres, en las esquinas de fuera, y las armas al otro lado
       txt(NOM[s[0]][0], 1024, 170, 104, 'right', 400); txt(NOM[s[0]][1], 1024, 262, 104, 'right', 400); txt(NOM[s[1]][0], 56, 1666, 104, 'left', 400); txt(NOM[s[1]][1], 56, 1758, 104, 'left', 400);
-      [[I[3], 838, 590], [I[7], 242, 1330]].forEach(function (a) { if (a[0]) { var w = 400, h = w * a[0].naturalHeight / a[0].naturalWidth; x.drawImage(a[0], a[1] - w / 2, a[2] - h / 2, w, h); } });
+      [[I[3], 838, 590, s[0]], [I[7], 242, 1330, s[1]]].forEach(function (a) { if (a[0]) { var w = a[3] === 5 ? 280 : 400, h = w * a[0].naturalHeight / a[0].naturalWidth; x.drawImage(a[0], a[1] - w / 2, a[2] - h / 2, w, h); } });
       // el marcador, sobre la línea que los separa
       g = x.createLinearGradient(0, 700, 0, 1110); g.addColorStop(0, 'rgba(3,8,9,0)'); g.addColorStop(.25, 'rgba(3,8,9,.86)'); g.addColorStop(.75, 'rgba(3,8,9,.86)'); g.addColorStop(1, 'rgba(3,8,9,0)'); x.fillStyle = g; x.fillRect(0, 700, 1080, 410);
       ATR.forEach(function (a, j) { var X0 = 156 + j * 256, v = r.v[j]; x.textAlign = 'center'; x.fillStyle = 'rgba(222,228,234,.8)'; x.font = '500 30px ' + X; x.fillText(a, X0, 912); [0, 1].forEach(function (k) { x.font = '900 82px ' + F; x.fillStyle = v[k] > v[1 - k] ? '#8fe6d6' : 'rgba(222,228,234,.42)'; x.fillText(v[k], X0, k ? 1002 : 866); }); });
