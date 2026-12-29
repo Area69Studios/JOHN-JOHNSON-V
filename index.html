@@ -914,21 +914,21 @@
     .sino-in.glass { /* la foto de la autovía va dentro del propio marco; más oscura donde está el texto */
       background:
         linear-gradient(100deg, rgba(4,5,7, .3) 0%, rgba(4,5,7, .55) 42%, rgba(4,5,7, .82) 62%, rgba(4,5,7, .86) 100%),
-        url(img/sino-jj.webp?v=4) 26% 30% / cover no-repeat;
+        url(img/sino-jj5.webp?v=1) 24% 0% / cover no-repeat;
     }
     @media (max-width: 900px) {
-      .sino-in.glass { background: linear-gradient(180deg, rgba(4,5,7, .35), rgba(4,5,7, .8) 40%, rgba(4,5,7, .88)), url(img/sino-jj.webp?v=4) 22% 30% / cover no-repeat; }
+      .sino-in.glass { background: linear-gradient(180deg, rgba(4,5,7, .35), rgba(4,5,7, .8) 40%, rgba(4,5,7, .88)), url(img/sino-jj5m.webp?v=1) 50% 0% / cover no-repeat; }
     }
     @media (max-width: 900px) and (orientation: portrait) { /* en móvil todo el texto cabe en pantalla y la línea de avance no lo cruza */
       .sino-hud { display: none; }
-      .sino-title { --t: min(3.6rem, 14.5cqi, 6.6svh) !important; }
+      .sino-title { --t: min(3.6rem, 11.6cqi, 5.3svh) !important; margin-top: max(0px, min(calc(28vw - 45px), 9svh)); } /* hueco para que se vea la cara de Johnson entre el rótulo y la V */
       .sino-body p { font-size: min(.95rem, 1.95svh) !important; line-height: 1.42 !important; } .sino-body .sino-lead { font-size: min(1.02rem, 2.15svh) !important; line-height: 1.38 !important; }
       .sino-body, .sino-outro { gap: 1.4svh; }
     }
     .prev-glass { width: min(1320px, 100%); margin-inline: auto; padding: clamp(50px, 9vh, 100px) clamp(22px, 4vw, 70px) clamp(50px, 9vh, 100px); }
     @media (max-width: 900px) {
       .glass { border-radius: 22px; }
-      .sino-in.glass { width: calc(100% - 24px); margin-top: 64px; padding: 26px 20px; }
+      .sino-in.glass { width: calc(100% - 24px); margin-top: 64px; padding: 12px 20px 26px; }
       .prev-glass { padding: 40px 16px; }
     }
     /* ---------- Final: créditos que suben como en el cine y cierre con la V ---------- */
@@ -2048,7 +2048,7 @@
   <script src="saga.js?v=1" defer></script>
   <script src="armas.js?v=15" defer></script>
   <script src="lugares.js?v=1" defer></script>
-  <script src="glitch.js?v=4" defer></script>
+  <script src="glitch.js?v=5" defer></script>
   <script src="personajes3d.js?v=17" defer></script>
   <script src="movimiento.js?v=2" defer></script>
   <script src="efectos.js?v=1" defer></script>

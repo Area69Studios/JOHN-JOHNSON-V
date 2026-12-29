@@ -58,11 +58,11 @@
   function cover(im, b, px, py) { var k = Math.max(b.width / im.naturalWidth, b.height / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; return [b.left + (b.width - w) * px, b.top + (b.height - h) * py, w, h]; }
   function pos(im) { var p = getComputedStyle(im).objectPosition.split(' '); return [parseFloat(p[0]) / 100 || 0, parseFloat(p[1]) / 100 || 0]; }
   function load(src) { var i = new Image(); i.src = src; return i; }
-  var foto = $('.photo img'), sino = null, port = function () { return innerWidth <= 900 ? 1 : 0; };
+  var foto = $('.photo img'), sino = [], port = function () { return innerWidth <= 900 ? 1 : 0; };
   // dónde va el lienzo en cada sección y qué imagen rompe
   var S = [
     { id: '', host: $('.photo'), src: function () { var p = pos(foto); return { im: foto, r: cover(foto, foto.getBoundingClientRect(), p[0], p[1]) }; }, al: 1, amp: 1, ink: 1, dk: [1, 1, 0, 1] },
-    { id: 'sinopsis', host: $('.sino-in'), src: function (b) { sino = sino || load('img/sino-jj.webp?v=4'); return { im: sino, r: cover(sino, b, port() ? .22 : .26, .3) }; }, al: 1, amp: .9, ink: .6, dk: function () { return port() ? [.55, .15, 1, 1] : [.62, .16, 0, 1]; } },
+    { id: 'sinopsis', host: $('.sino-in'), src: function (b) { var q = port(), im = sino[q] = sino[q] || load('img/sino-jj5' + (q ? 'm' : '') + '.webp?v=1'); return { im: im, r: cover(im, b, q ? .5 : .24, 0) }; }, al: 1, amp: .9, ink: .6, dk: function () { return port() ? [.55, .15, 1, 1] : [.62, .16, 0, 1]; } },
     { id: 'previamente', host: $('.prev-glass'), src: function (b) { return { im: foto, r: cover(foto, b, .42, .5) }; }, al: .45, amp: .95, ink: .8, dk: [1, 1, 0, 0] },
     { id: 'personajes', host: $('.sa-lc'), src: function () { var im = $('.sa.on img'), p = pos(im); return { im: im, r: cover(im, im.getBoundingClientRect(), p[0], p[1]) }; }, al: 1, amp: .75, ink: .7, dk: [1, 1, 0, 0] },
     { id: 'kruger', host: $('.kr-pin'), src: function () { var e = $('.kr-cam img:nth-of-type(4)'), r = e.getBoundingClientRect(); return { im: e, r: [r.left, r.top, r.width, r.height] }; }, al: .8, amp: .8, ink: .6, dk: [1, 1, 0, 0] },
