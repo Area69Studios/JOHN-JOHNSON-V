@@ -3,7 +3,7 @@
 (function () {
   var LISTA = 'PLdofRgeecOGQ', FONDO = 13, ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var b = document.querySelector('.lista-b'), p = document.getElementById('listaP'), x = document.querySelector('.lista-x'), ol = p && p.querySelector('.lista-c'), mb = document.getElementById('soundBtn'); if (!b || !p) return;
-  var Y = null, listo = false, estado = -1, base = 100, sala = false, tm = 0, antes = false, pausada = false, ids = [], fallos = 0, quiere = false, cortada = false;
+  var Y = null, listo = false, estado = -1, base = 100, sala = false, habla = false, meta = 0, tm = 0, antes = false, pausada = false, ids = [], fallos = 0, quiere = false, cortada = false;
   function suena() { return listo && !cortada && (estado === 1 || estado === 3); }
   function web(on) { if (window.JJMusic && JJMusic.isPlaying() !== on) JJMusic.toggle(); }
   function boton() { // mientras hay playlist, el botón «Música» de la barra es suyo
@@ -17,13 +17,18 @@
   if (mb) mb.addEventListener('click', function (e) { if (!suena() && !pausada) return; e.stopImmediatePropagation(); if (suena()) { pausada = true; Y.pauseVideo(); } else { pausada = false; Y.playVideo(); } }, true);
 
   function volumen(a, ms) { // YouTube solo admite saltos de volumen: se hacen pequeños y seguidos
-    clearInterval(tm); if (!listo) return; var de = Y.getVolume(), t = performance.now(); if (typeof de !== 'number') return;
+    clearInterval(tm); if (!listo) return; meta = performance.now() + ms; var de = Y.getVolume(), t = performance.now(); if (typeof de !== 'number') return;
     tm = setInterval(function () { var q = Math.min(1, (performance.now() - t) / ms); Y.setVolume(Math.round(de + (a - de) * (1 - Math.pow(1 - q, 2)))); if (q >= 1) clearInterval(tm); }, 50);
   }
   function guarda(v) { try { if (v) localStorage.setItem('jjvol', v); else localStorage.removeItem('jjvol'); } catch (e) {} }
   addEventListener('jjsala', function (e) {
-    if (e.detail && !sala) { sala = true; if (suena()) { base = Y.getVolume(); guarda(base); volumen(Math.min(base, FONDO), 1100); } else base = 0; }
+    if (e.detail && !sala) { sala = true; if (suena()) { if (!habla) base = Y.getVolume(); guarda(base); volumen(Math.min(base, FONDO), 1100); } else base = 0; }
     else if (!e.detail && sala) { sala = false; if (base && !cortada) { volumen(base, 1500); setTimeout(guarda, 1700); } }
+  });
+  // mientras habla un personaje, la canción queda un poco por debajo
+  addEventListener('jjbaja', function (e) {
+    if (e.detail) { if (habla || sala || !suena()) return; habla = true; if (!base || performance.now() > meta) base = Y.getVolume(); guarda(base); volumen(Math.round(base * .35), 250); }
+    else if (habla) { habla = false; if (!sala && !cortada) { volumen(base, 900); setTimeout(guarda, 1100); } }
   });
   // el susto de Meregildo corta la canción de golpe cuando falla la luz, y al acabar sigue por donde iba, subiendo poco a poco
   addEventListener('jjcalla', function (e) {

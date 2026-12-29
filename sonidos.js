@@ -149,13 +149,13 @@
   window.JJSonido = suena;
   // voces grabadas: voz(archivo) la deja cargada y voz(archivo, volumen) la hace sonar; devuelve cómo pararla
   var voces = {};
-  suena.voz = function (url, vol) {
-    var p = voces[url] = voces[url] || fetch(url).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }), s = null, fuera = false;
+  suena.voz = function (url, vol, baja) { // baja: la música baja un poco mientras habla
+    var p = voces[url] = voces[url] || fetch(url).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }), s = null, fuera = false, bajada = false; function musica(on) { if (!baja || bajada === on || !window.JJMusic || !JJMusic.baja) return; bajada = on; JJMusic.baja(on); }
     p.catch(function () { delete voces[url]; }); if (!vol || !ctx || ctx.state !== 'running') return function () {};
     p.then(function (b) { return b instanceof ArrayBuffer ? new Promise(function (si, no) { ctx.decodeAudioData(b, si, no); }) : b; }).then(function (b) {
-      voces[url] = Promise.resolve(b); if (fuera) return; var g = ctx.createGain(); g.gain.value = vol; s = ctx.createBufferSource(); s.buffer = b; s.connect(g); g.connect(out); s.start();
+      voces[url] = Promise.resolve(b); if (fuera) return; var g = ctx.createGain(); g.gain.value = vol; s = ctx.createBufferSource(); s.buffer = b; s.connect(g); g.connect(out); s.onended = function () { musica(false); }; musica(true); s.start(ctx.currentTime + (baja ? .06 : 0));
     }).catch(function () { delete voces[url]; });
-    return function () { fuera = true; if (s) try { s.stop(); } catch (e) {} };
+    return function () { fuera = true; if (s) try { s.stop(); } catch (e) {} musica(false); };
   };
   suena.render = function (n, i) { var c = new OfflineAudioContext(1, 44100, 44100), g = c.createGain(); g.gain.value = VOL; g.connect(c.destination); S[n](c, g, .02, i); return c.startRendering(); }; // para medirlos
 

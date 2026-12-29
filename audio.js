@@ -51,7 +51,7 @@
     comp.threshold.value = -16; comp.knee.value = 8; comp.ratio.value = 3; comp.attack.value = .015; comp.release.value = .25;
     fade = ctx.createGain(); fade.gain.value = 1; // fundido del final de la canción
     tapon = ctx.createBiquadFilter(); tapon.type = 'lowpass'; tapon.frequency.value = 18000; tapon.Q.value = .5; musica = ctx.createGain(); // la sala oscura tapona la música
-    master.connect(tapon); tapon.connect(musica); musica.connect(fade); fade.connect(warm); warm.connect(comp); comp.connect(ctx.destination);
+    master.connect(tapon); tapon.connect(musica); debajo = ctx.createGain(); musica.connect(debajo); debajo.connect(fade); fade.connect(warm); warm.connect(comp); comp.connect(ctx.destination);
 
     // Bus común de los graves y las cuerdas
     duck = ctx.createGain(); duck.gain.value = 1; duck.connect(master);
@@ -237,6 +237,7 @@
 
   /* ---------- La sala oscura: silencio taponado ----------
      La música se ahoga como al taparse los oídos y queda un zumbido grave con presión de aire y, muy de vez en cuando, un golpe lejano. */
+  var debajo = null; // baja un poco la música mientras alguien habla
   var tapon = null, musica = null, enSala = false, dron = null;
   function creaDron(c, dest) {
     var g = c.createGain(), t = c.currentTime, L = [], lp = c.createBiquadFilter(); g.gain.value = 0; lp.type = 'lowpass'; lp.frequency.value = 210; lp.Q.value = .7; lp.connect(g); g.connect(dest);
@@ -258,6 +259,10 @@
       if (!playing && !sola) return; if (dron) { clearInterval(dron.tm); dron.fin(); } var d = dron = creaDron(ctx, comp); d.g.gain.setValueAtTime(0, t); d.g.gain.linearRampToValueAtTime(.2, t + 2.6);
       var sig = t + 6; d.tm = setInterval(function () { if (ctx.currentTime > sig - .5) { d.golpe(sig); sig += 11 + Math.random() * 9; } }, 200);
     } else if (dron) { var e = dron; dron = null; clearInterval(e.tm); e.g.gain.cancelScheduledValues(t); e.g.gain.setValueAtTime(e.g.gain.value, t); e.g.gain.linearRampToValueAtTime(0, t + 1.1); setTimeout(function () { e.fin(); if (!playing && !dron) ctx.suspend(); }, 1300); }
+  }
+
+  function baja(on) { // alguien habla: la música se queda debajo y, al acabar, sube otra vez
+    dispatchEvent(new CustomEvent('jjbaja', { detail: on })); if (!ctx) return; var t = ctx.currentTime, p = debajo.gain; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(on ? .3 : 1, t + (on ? .2 : .9));
   }
 
   function calla(on) { // el susto de Meregildo: silencio total de golpe y, al acabar, vuelve poco a poco
@@ -345,6 +350,7 @@
     isPlaying: function () { return playing; },
     isAudible: audible,
     calla: calla,
+    baja: baja,
     sala: sala, // entra o sale el silencio taponado de la sala oscura (si la música está quitada, no suena nada)
     renderSala: function (seg) { var o = new OfflineAudioContext(2, 44100 * seg, 44100), cp = o.createDynamicsCompressor(); cp.threshold.value = -16; cp.knee.value = 8; cp.ratio.value = 3; cp.connect(o.destination); var d = creaDron(o, cp); d.g.gain.setValueAtTime(0, 0); d.g.gain.linearRampToValueAtTime(.2, 2.6); for (var w = 6; w < seg; w += 13) d.golpe(w); return o.startRendering(); },
     onState: function (fn) { if (ctx) ctx.addEventListener('statechange', fn); },
