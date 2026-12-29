@@ -104,6 +104,9 @@
     pillado: function (c, d, t) { nota(c, d, t, 185, 48, .55, .7, .002, 900); aire(c, d, t, 2600, 300, .3, .45); [.1, .19, .3].forEach(function (x) { aire(c, d, t + x, 1700, 500, .04, .24); }); },
     nucleo: function (c, d, t) { nota(c, d, t, 73, 147, .7, .5, .02, 500); [293.7, 440, 587].forEach(function (f, i) { nota(c, d, t + .1 + i * .09, f, f, .7 - i * .1, .22 - i * .04, .006, 1700); }); aire(c, d, t, 300, 1600, .5, .22, .3); },
     // la casa de Meregildo (espalda.js)
+    cruje: function (c, d, t, k) { // nudillos y falanges: unos cuantos chasquidos secos, a destiempo
+      k = k || .6; for (var i = 0, n = 4 + Math.round(3 * k), x = t; i < n; i++) { var f = 300 + Math.random() * 380, v = k * (.55 + Math.random() * .45); nota(c, d, x, f, f * .62, .028, .34 * v, .001, 1500); aire(c, d, x, 1500 + Math.random() * 700, 700, .016, .30 * v); if (i % 3 === 0) nota(c, d, x, 130, 80, .05, .26 * v, .002, 320); x += .022 + Math.random() * .05; }
+    },
     huesos: function (c, d, t, k) { k = k || .4; var f = 210 + Math.random() * 60; nota(c, d, t, f, f * .7, .06, .5 * k, .002, 700 + 900 * k); aire(c, d, t, 900 + 1300 * k, 420, .03, .34 * k); nota(c, d, t + .085, f * .8, f * .55, .07, .36 * k, .002, 600 + 700 * k); nota(c, d, t + .01, 72, 44, .14, .36 * k, .004, 240); }, // un paso suyo; k, lo cerca que está
     gira: function (c, d, t) { aire(c, d, t, 260, 620, .22, .20, .09); nota(c, d, t + .12, 92, 66, .14, .16, .006, 360); },
     hierro: function (c, d, t) { aire(c, d, t, 1300, 500, .03, .22); nota(c, d, t, 240, 170, .08, .26, .002, 1200); },

@@ -27,7 +27,7 @@
       'La familia M4 entró en servicio en 1994 como versión acortada del M16.',
       'Utiliza munición 5,56×45 mm OTAN, normalmente con cargadores de 30 cartuchos.',
       'Su cañón corto y su culata compacta la hacen especialmente manejable en espacios cerrados.'] },
-    viktoria: { w: 1507.5, p: [[0,0],[150,0],[75,0],[225,0],[430,0],[430,-190],[510,0],[590,0],[650,70]], n: 'Silver Blade', d: 'Cuchillo de combate', cu: [8, .4801, .0611, .0757], a: .308, r: -.3, t: [
+    viktoria: { w: 1507.5, p: [[0,0],[150,0],[75,0],[225,0],[430,0],[430,-190],[510,0],[590,0],[650,70]], n: 'Silver Blade', d: 'Cuchillo de combate', cu: { g: 8, x: .4801, y: .0611, t: [-1.02, 1.45], m: [.15, .505, .0757] }, a: .308, r: -.3, t: [
       'Un cuchillo de combate de lo más corriente: 19 cm de hoja plateada, punta recortada y unos dientes de sierra junto a la guarda. No es una pieza única, y a Viktoria le da igual.',
       'Aprendió a usarlo en la calle, no en un cuartel. No hay técnica que estudiarle ni guardia que leerle: cuando te das cuenta de que lo ha sacado, ya es tarde.',
       'El mango es de caucho con surcos, para que no resbale, y del pomo cuelga un cordón que anudó con sus propias manos.',
@@ -39,12 +39,18 @@
       'No busca pelea. Prefiere resolverlo con una llamada, porque así no tiene que volver a atarse el cinturón.',
       'Los bordes están gastados, y eso no se consigue llevándolo colgado en la pared.'
     ] },
+    karma: { w: 1051, m: .42, cu: { g: 10, x: -.4791, y: .1827, t: [-1.45, .3], p: [-0.4707, 0.0676, .046] }, p: [[0,0],[0,-150],[440,0],[150,0],[60,-290],[-250,-290],[0,150],[0,400],[150,330],[-70,190],[-210,-30],[130,130]], n: 'Uzi', d: 'Subfusil', a: .664, t: [
+      'Es un subfusil de origen israelí, diseñado a finales de los años 40 por Uziel Gal, que le dio su nombre.',
+      'Utiliza munición 9×19 mm Parabellum, y el cargador va dentro de la propia empuñadura. Es corto, pesado y muy fácil de esconder debajo de ropa ancha.',
+      'Karma dice que la ganó en una apuesta. El vendedor dice que se la cambió por unos papeles que resultaron ser falsos.',
+      'El cordón de cuentas lo hizo ella. El seguro lo lleva puesto casi siempre, sobre todo porque no recuerda para qué lado se quita.'
+    ] },
     mere: { w: 1189, hu: 1, vz: [['voces/mere-peineta.mp3?v=1', 1.08], ['voces/mere-peineta-2.mp3?v=1', .84]], p: [[-150,-250],[-130,-150],[-110,-60],[-90,20],[-90,105],[-90,185],[20,40],[150,-250],[130,-150],[110,-60],[90,20],[90,105],[90,185],[-20,40],[40,-420],[110,-60],[130,-150],[150,-250]], q: [[.3166,.0973,-.0228],[.3254,.1608,.165],[.3075,.0307,.191]], n: 'Sus propias manos', d: 'Dos, de momento', a: .801, m: -.26, t: [
       'Son sus propias manos. La abierta es para saludar; la cerrada, por si el saludo no convence.',
       'Suman 54 huesos, 27 en cada una. Siguen estando todos, aunque un perro de Castries lo ha intentado dos veces.',
       'No usan munición, no se encasquillan y no dejan huellas, porque para eso hace falta tener piel.',
       'Lleva un dedo vendado. Nadie sabe qué se puede haber hecho ahí un esqueleto, y nadie se atreve a preguntárselo.'] }
-  }; // a: alto entre ancho; r: ladeada; m: hacia dónde mira en reposo; t: lo que cuenta de ella Malpa, una frase por párrafo; hu: 1, es de hueso; 2, de tela; cu: lleva algo que cuelga (el cordón: su grupo, dónde está el agujero y a qué altura va el mango; el cinturón, ver cinta); uno: de una pieza, no se desmonta; vz: lo que dice al levantarlo, por turnos, con su volumen; q: las tres articulaciones del dedo que se levanta (grupos 15, 16 y 17); p: adónde va cada grupo de piezas al desmontarla [x, y, a cada lado], en píxeles de su dibujo, que mide w de ancho
+  }; // a: alto entre ancho; r: ladeada; m: hacia dónde mira en reposo; t: lo que cuenta de ella Malpa, una frase por párrafo; hu: 1, es de hueso; 2, de tela; cu: lleva algo que cuelga (el cordón: g, su grupo; x, y, dónde está el agujero; t, cuánto puede girar a cada lado; m, de dónde a dónde va el mango y a qué altura; p, la pared que no atraviesa: x, hasta qué altura y su mitad de grueso; el cinturón, ver cinta); uno: de una pieza, no se desmonta; vz: lo que dice al levantarlo, por turnos, con su volumen; q: las tres articulaciones del dedo que se levanta (grupos 15, 16 y 17); p: adónde va cada grupo de piezas al desmontarla [x, y, a cada lado], en píxeles de su dibujo, que mide w de ancho
   var calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches, movil = window.matchMedia('(pointer: coarse)').matches, PI = Math.PI, RX = .13;
   var gc = null, gl = null, U = {}, roto = false, tx = {};
   var VS = 'attribute vec3 p;attribute vec4 n;attribute vec2 m;uniform mat3 R;uniform vec3 k;uniform vec2 o;uniform float d;uniform vec3 G[19];uniform mat3 B0,B1,B2;uniform vec3 C[3];uniform float ge;varying vec3 P,N,D;varying vec3 q;' + // k: zoom, alto entre ancho del lienzo, ladeo
@@ -147,8 +153,8 @@
   /* un cordón que cuelga de un agujero: lazo, nudo y dos puntas. Cada punto cae y se queda atrás cuando el arma gira (Verlet), y el dibujo del cordón se dobla siguiéndolos.
      En el modelo va recto hacia abajo: el lazo llega a 92, el nudo a 132 y las puntas a 294 y 324 (píxeles de su dibujo, desde el agujero) */
   function cuerda(T, A, V, nv) {
-    var e = 1 / A.w, ho = [A.cu[1], A.cu[2], 0], S = new Int16Array(V), B = new Int8Array(V), W = new Uint8Array(V), i0 = nv, i1 = 0, i, LN = 132 * e, SG = [40.5 * e, 48 * e], X = new Float64Array(27), O = new Float64Array(27), ult = null, M = [], n = 24, TB = [new Float32Array((n + 1) * 12), new Float32Array((n + 1) * 12)], off = [0, 0, 0], R0 = new Float32Array(9);
-    for (i = 0; i < nv; i++) if ((W[i * 12 + 6] / 13 | 0) === A.cu[0]) { if (i < i0) i0 = i; i1 = i + 1; }
+    var e = 1 / A.w, ho = [A.cu.x, A.cu.y, 0], mg = A.cu.m, pa = A.cu.p, lim = A.cu.t, S = new Int16Array(V), B = new Int8Array(V), W = new Uint8Array(V), i0 = nv, i1 = 0, i, LN = 132 * e, SG = [40.5 * e, 48 * e], X = new Float64Array(27), O = new Float64Array(27), ult = null, M = [], n = 24, TB = [new Float32Array((n + 1) * 12), new Float32Array((n + 1) * 12)], off = [0, 0, 0], R0 = new Float32Array(9);
+    for (i = 0; i < nv; i++) if ((W[i * 12 + 6] / 13 | 0) === A.cu.g) { if (i < i0) i0 = i; i1 = i + 1; }
     var N = i1 - i0, Z = new Float32Array(N * 8); // de cada punto: a los lados, hacia abajo, de fondo, normal, y qué parte es
     for (i = 0; i < N; i++) { var j = (i + i0) * 6, b = (i + i0) * 12, y = ho[1] - S[j + 1] / 24000; Z.set([S[j] / 24000 - ho[0], y, S[j + 2] / 24000, B[b + 8] / 127, B[b + 9] / 127, B[b + 10] / 127, y > LN ? (S[j] / 24000 < ho[0] ? 1 : 2) : 0, 0], i * 8); }
     function gira(ry, rx) { M = postura(A, ry, rx); }
@@ -159,14 +165,17 @@
       var i, k, c, H = fuera([ho[0] + off[0], ho[1] + off[1], off[2]]), am = Math.exp(-roce * h), g = -17 * h * h, D;
       for (i = 0; i < 27; i++) { var v = (X[i] - O[i]) * am; O[i] = X[i]; X[i] += v + (i % 3 === 1 ? g : 0); }
       for (k = 0; k < 6; k++) {
-        D = dentro(X[0] - H[0], X[1] - H[1], X[2] - H[2]); var l = Math.hypot(D[0], D[1], D[2]) || 1e-6, z = Math.max(-.5, Math.min(.5, D[2] / l)), t = Math.max(-1.02, Math.min(1.45, Math.atan2(D[0], -D[1]))), q = Math.sqrt(1 - z * z); D = [Math.sin(t) * q, -Math.cos(t) * q, z]; // el nudo no atraviesa ni el pomo ni el mango
+        D = dentro(X[0] - H[0], X[1] - H[1], X[2] - H[2]); var l = Math.hypot(D[0], D[1], D[2]) || 1e-6, z = Math.max(-.5, Math.min(.5, D[2] / l)), t = Math.max(lim[0], Math.min(lim[1], Math.atan2(D[0], -D[1]))), q = Math.sqrt(1 - z * z); D = [Math.sin(t) * q, -Math.cos(t) * q, z]; // el nudo no atraviesa ni el pomo ni el mango
         var P = fuera([D[0] * LN, D[1] * LN, D[2] * LN]); X[0] = H[0] + P[0]; X[1] = H[1] + P[1]; X[2] = H[2] + P[2];
         for (c = 0; c < 2; c++) {
           var a = 3 + c * 12, L = SG[c]; if (!k) { P = fuera([D[0] + (c ? .30 : -.24), D[1], D[2] + (c ? -.12 : .12)]); for (i = 0; i < 3; i++) X[a + i] += (X[i] + P[i] * L - X[a + i]) * .10; } // salen del nudo un poco abiertas
           tira(0, a, L, .1); for (i = 0; i < 3; i++) tira(a + i * 3, a + i * 3 + 3, L, .5); tira(0, a + 3, L * 1.7, .1, 1); for (i = 0; i < 2; i++) tira(a + i * 3, a + i * 3 + 6, L * 1.7, .5, 1);
         }
         for (i = 1; i < 4; i++) tira(3 + i * 3, 15 + i * 3, 12 * e, .5, 1);
-        if (choca) for (i = 3; i < 27; i += 3) { var p = dentro(X[i], X[i + 1], X[i + 2]), u = (p[1] - A.cu[3]) / (70 * e), w = p[2] / (52 * e), m = Math.sqrt(u * u + w * w); if (p[0] > .15 && p[0] < .505 && m < 1) { m = 1 / Math.max(m, .05); p = fuera([p[0], A.cu[3] + u * m * 70 * e, w * m * 52 * e]); X[i] = p[0]; X[i + 1] = p[1]; X[i + 2] = p[2]; } }
+        if (choca) for (i = 3; i < 27; i += 3) {
+          var p = dentro(X[i], X[i + 1], X[i + 2]), u, w, m; if (pa) { if (p[0] > pa[0] && p[1] > pa[1] && Math.abs(p[2]) < pa[2]) { p = fuera([pa[0], p[1], p[2]]); X[i] = p[0]; X[i + 1] = p[1]; X[i + 2] = p[2]; } continue; }
+          u = (p[1] - mg[2]) / (70 * e); w = p[2] / (52 * e); m = Math.sqrt(u * u + w * w); if (p[0] > mg[0] && p[0] < mg[1] && m < 1) { m = 1 / Math.max(m, .05); p = fuera([p[0], mg[2] + u * m * 70 * e, w * m * 52 * e]); X[i] = p[0]; X[i + 1] = p[1]; X[i + 2] = p[2]; }
+        }
       }
     }
     function asienta(ry, rx) { gira(ry, rx); var H = fuera([ho[0] + off[0], ho[1] + off[1], off[2]]); for (var i = 0; i < 9; i++) { var L = i ? LN + SG[i > 4 ? 1 : 0] * ((i - 1) % 4 + 1) : LN; X[i * 3] = O[i * 3] = H[0] + (i > 4 ? .01 : 0); X[i * 3 + 1] = O[i * 3 + 1] = H[1] - L; X[i * 3 + 2] = O[i * 3 + 2] = H[2]; } for (i = 0; i < 260; i++) tick(1 / 120, 7, off[0] === 0); ult = [ry, rx]; }
@@ -184,13 +193,17 @@
     return {
       n: N, viva: false, asienta: function (ry, rx) { asienta(ry, rx); viste(); }, // ya parado, como colgaría en esa postura
       paso: function (ry, rx, dt) { // de la postura anterior a esta, a trocitos
-        var g = A.cu[0] * 3, o1 = [GG[g], GG[g + 1], GG[g + 2]], o0 = off; if (!ult || Math.abs(ry - ult[0]) > 1.3 || Math.abs(rx - ult[1]) > 1.3) { off = [0, 0, 0]; asienta(ry, rx); viste(); this.viva = true; return; }
+        var g = A.cu.g * 3, o1 = [GG[g], GG[g + 1], GG[g + 2]], o0 = off; if (!ult || Math.abs(ry - ult[0]) > 1.3 || Math.abs(rx - ult[1]) > 1.3) { off = [0, 0, 0]; asienta(ry, rx); viste(); this.viva = true; return; }
         var k = Math.max(1, Math.ceil(dt * 240)), i, m = 0; for (i = 1; i <= k; i++) { var t = i / k; gira(ult[0] + (ry - ult[0]) * t, ult[1] + (rx - ult[1]) * t); off = [0, 1, 2].map(function (j) { return o0[j] + (o1[j] - o0[j]) * t; }); tick(dt / k, calmo ? 9 : 1.7, Math.abs(off[0]) < .01); }
         ult = [ry, rx]; for (i = 0; i < 27; i++) m = Math.max(m, Math.abs(X[i] - O[i]) * k / dt); if (!(m < 1e3)) { ult = null; m = 1; } this.viva = m > .012; viste();
       }
     };
   }
 
+  function leToca() { // la peineta sale justo una de cada cinco veces que se amplían las manos, en un puesto al azar de esas cinco
+    if (PEINETA !== null) return Math.random() < PEINETA; var q; try { q = JSON.parse(localStorage.getItem('jjmanos')); } catch (e) {} q = q || leToca.q; if (!q || !(q[0] < 4)) q = [-1, Math.random() * 5 | 0]; q = leToca.q = [q[0] + 1, q[1]]; try { localStorage.setItem('jjmanos', JSON.stringify(q)); } catch (e) {} return q[0] === q[1];
+  }
+  var CRUJE = [[.03, .5], [.3, .8], [.58, 1], [1.5, .3], [2.3, .3], [3.02, 1], [3.3, .8], [3.65, .5]]; // cuándo crujen los huesos mientras se mueve, y cuánto
   var turno = Math.random() * 2 | 0; try { turno = +(localStorage.getItem('jjdedo') || turno); } catch (e) {}
   function toca(L) { return L[turno % L.length]; } // la frase que toca: no se repite la de la última vez
   function visor(caja, id, op) { // un lienzo que se gira: inercia y, al rato, vuelve a su postura
@@ -202,6 +215,7 @@
       if (prev && now - prev > 60 && now - prev < 500) { if (++lento > 12 && esc > .55) { esc = .55; lento = 0; mide(); } } else lento = Math.max(0, lento - .2); prev = now; if (des !== dq) des = calmo ? dq : dq > des ? Math.min(1, des + dt / 1.7) : Math.max(0, des - dt / 1.35); sx += (mx - sx) * Math.min(1, dt * 6); sy += (my - sy) * Math.min(1, dt * 6); zo += (zq - zo) * Math.min(1, dt * 9); fx += (px - fx) * Math.min(1, dt * 7); fy += (py - fy) * Math.min(1, dt * 7);
       if (ge) { // gira la mano, enseña el dedo, lo aguanta y lo guarda
         var g = (now - ge.t0) / 1000, en = function (a, b) { return suave((g - a) / (b - a)); }, m = en(0, .85) - en(3.2, 4.1), f = Math.max(0, Math.min(1, (g - .7) / .34));  f = g < .7 ? 0 : g < 1.04 ? 1 - Math.pow(1 - f, 3) * (1 - f * .6) + Math.sin(f * PI) * .07 : 1 - en(3., 3.45);
+        if (ge.c < CRUJE.length && g > CRUJE[ge.c][0]) { if (window.JJSonido) JJSonido('cruje', CRUJE[ge.c][1]); ge.c++; }
         if (g > .7 && !ge.s) { ge.s = 1; if (window.JJSonido) { JJSonido('huesos'); JJSonido('tope'); if (JJSonido.voz && ARMAS[id].vz) { var z = toca(ARMAS[id].vz); callar = JJSonido.voz(z[0], z[1], true); turno++; try { localStorage.setItem('jjdedo', turno); } catch (e) {} } } } if (g > 4.15) { ge = null; suelta = now; vy = vx = 0; ry = RY; rx = RX; }
         else { var golpe = g > .7 ? Math.exp(-(g - .7) * 5) * Math.sin((g - .7) * 22) * .10 : 0, vai = m * Math.sin(g * 5.2) * .05; pinta(id, W, H, ge.ry + (RY - ge.ry) * m + PI * m + vai, ge.rx + (.04 - ge.rx) * m + golpe, op.zoom, op.aire, 1 + (zo - 1) * (1 - m), fx, fy, des, { m: m, f: f }); cx.clearRect(0, 0, W, H); cx.drawImage(gc, 0, 0); if (m < .02 && g > 3.5) { ry = ge.ry; rx = ge.rx; } kick(); return; }
       }
@@ -229,19 +243,19 @@
     addEventListener('pointermove', mueve, { passive: true }); addEventListener('pointerup', deja); addEventListener('pointercancel', deja); addEventListener('pointermove', pasa, { passive: true }); addEventListener('jjmueve', gira); var ro = window.ResizeObserver ? new ResizeObserver(mide) : null; if (ro) ro.observe(caja); else addEventListener('resize', mide);
     return {
       entra: function () { if (!vivo) return; var quita = !listo && window.JJCarga ? JJCarga(caja, op.carga) : null; pide(id, function (mal) { if (quita) quita(); if (!vivo) return; if (mal) { if (op.mal) op.mal(); return; } listo = true; if (op.lista) op.lista(); mide(); if (!calmo) { ry = RY - 2.2; vy = 5.5; suelta = performance.now() - 300; } kick(); }); }, // al aparecer llega girando
-      peineta: function (t) { if (ge || coge || des || dq || !listo || Math.abs(vy) > .3) return false; ge = { t0: performance.now() - (t || 0), ry: ry - Math.round((ry - RY) / (2 * PI)) * 2 * PI, rx: rx }; kick(); return true; }, ocupada: function () { return !!ge; },
+      peineta: function (t) { if (ge || coge || des || dq || !listo || Math.abs(vy) > .3) return false; ge = { c: 0, t0: performance.now() - (t || 0), ry: ry - Math.round((ry - RY) / (2 * PI)) * 2 * PI, rx: rx }; kick(); return true; }, ocupada: function () { return !!ge; },
       desmonta: function (si, ya) { dq = si ? 1 : 0; if (ya) des = dq; zq = 1; kick(); }, gira: function (a, b) { vy += a; vx += b; suelta = performance.now(); kick(); }, kick: kick, clic: function () { return movido < 8; }, pon: function (a, b) { ry = a; rx = b; vy = vx = 0; suelta = performance.now() + 1e9; sx = sy = mx = my = 0; if (tx[id] && tx[id].c) tx[id].c.asienta(ry, rx); pinta(id, W, H, ry, rx, op.zoom, op.aire, zo, fx, fy, des); cx.clearRect(0, 0, W, H); cx.drawImage(gc, 0, 0); return cv; },
       fuera: function () { vivo = false; if (callar) callar(); cancelAnimationFrame(raf); if (ro) ro.disconnect(); else removeEventListener('resize', mide); removeEventListener('pointermove', mueve); removeEventListener('pointerup', deja); removeEventListener('pointercancel', deja); removeEventListener('pointermove', pasa); removeEventListener('jjmueve', gira); cv.remove(); }
     };
   }
 
   /* ---- ampliada, a toda la pantalla ---- */
-  var D = null, dv = null, foco = null, PEINETA = .2; // una de cada cinco veces que se miran las manos de Meregildo en grande, una sola por vez
+  var D = null, dv = null, foco = null, PEINETA = null; // una de cada cinco veces que se miran las manos de Meregildo en grande, una sola por vez
   function amplia(id, chica) {
     if (D) return; var A = ARMAS[id]; foco = document.activeElement; D = document.createElement('div'); D.className = 'ar-g'; D.setAttribute('role', 'dialog'); D.setAttribute('aria-modal', 'true'); D.setAttribute('aria-label', A.n);
     D.innerHTML = '<div class="ar-v" tabindex="0" aria-label="Gira el arma con las flechas"></div><button class="ar-b" type="button" hidden>Desmontar</button><div class="ar-t"><h3></h3><p class="ar-d"></p><div class="ar-p"></div></div><button class="ar-x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>';
     D.querySelector('h3').textContent = A.n; D.querySelector('.ar-d').textContent = A.d; if (A.t) { D.classList.add('con'); A.t.forEach(function (x) { var q = document.createElement('p'); q.textContent = x; D.querySelector('.ar-p').appendChild(q); }); } document.body.appendChild(D); document.documentElement.classList.add('ar-ab'); if (window.JJ3D && JJ3D.pausa) JJ3D.pausa(true); if (window.JJSonido) JJSonido('sala');
-    dv = visor(D.querySelector('.ar-v'), id, { zoom: 1.08, aire: 1.16, libre: true, carga: '84px', activa: function () { return !!D; }, mal: cierra, lista: function () { if (!D) return; D.querySelector('.ar-b').hidden = !!A.uno; if (A.q && !calmo && Math.random() < PEINETA) { if (A.vz && window.JJSonido && JJSonido.voz) JJSonido.voz(toca(A.vz)[0]); /* que ya esté cargada */ setTimeout(function prueba() { if (D === mio && !dv.peineta()) setTimeout(prueba, 1500); }, 3000 + Math.random() * 4000); } } }); var mio = D; dv.entra(); requestAnimationFrame(function () { if (D) D.classList.add('on'); });
+    dv = visor(D.querySelector('.ar-v'), id, { zoom: 1.08, aire: 1.16, libre: true, carga: '84px', activa: function () { return !!D; }, mal: cierra, lista: function () { if (!D) return; D.querySelector('.ar-b').hidden = !!A.uno; if (A.q && !calmo && leToca()) { if (A.vz && window.JJSonido && JJSonido.voz) JJSonido.voz(toca(A.vz)[0]); /* que ya esté cargada */ setTimeout(function prueba() { if (D === mio && !dv.peineta()) setTimeout(prueba, 1500); }, 3000 + Math.random() * 4000); } } }); var mio = D; dv.entra(); requestAnimationFrame(function () { if (D) D.classList.add('on'); });
     var B = D.querySelector('.ar-b'), suelto = false; B.addEventListener('click', function () { if (dv.ocupada()) return; suelto = !suelto; dv.desmonta(suelto); B.textContent = suelto ? 'Volver a montar' : 'Desmontar'; if (window.JJSonido) { JJSonido(suelto ? 'gira' : 'hierro'); clearTimeout(B.t); if (!suelto && !calmo) B.t = setTimeout(function () { if (D) JJSonido('tope'); }, 1150); } });
     D.querySelector('.ar-x').addEventListener('click', cierra); D.querySelector('.ar-x').focus({ preventScroll: true }); addEventListener('keydown', tecla, true); D.vuelve = chica;
   }
