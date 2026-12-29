@@ -27,6 +27,12 @@
       'La familia M4 entró en servicio en 1994 como versión acortada del M16.',
       'Utiliza munición 5,56×45 mm OTAN, normalmente con cargadores de 30 cartuchos.',
       'Su cañón corto y su culata compacta la hacen especialmente manejable en espacios cerrados.'] },
+    viktoria: { w: 1507.5, p: [[0,0],[150,0],[75,0],[225,0],[430,0],[430,-190],[510,0],[590,0],[650,70]], n: 'Silver Blade', d: 'Cuchillo de combate', a: .288, r: -.3, t: [
+      'Un cuchillo de combate de lo más corriente: 19 cm de hoja plateada, punta recortada y unos dientes de sierra junto a la guarda. No es una pieza única, y a Viktoria le da igual.',
+      'Aprendió a usarlo en la calle, no en un cuartel. No hay técnica que estudiarle ni guardia que leerle: cuando te das cuenta de que lo ha sacado, ya es tarde.',
+      'El mango es de caucho con surcos, para que no resbale, y del pomo cuelga un cordón que anudó con sus propias manos.',
+      'Es corto, ligero y no hace ruido. Todo lo contrario que ella.'
+    ] },
     mere: { w: 1189, hu: 1, p: [[-150,-250],[-130,-150],[-110,-60],[-90,20],[-90,105],[-90,185],[20,40],[150,-250],[130,-150],[110,-60],[90,20],[90,105],[90,185],[-20,40],[40,-420],[110,-60],[130,-150],[150,-250]], q: [[.3166,.0973,-.0228],[.3254,.1608,.165],[.3075,.0307,.191]], n: 'Sus propias manos', d: 'Dos, de momento', a: .801, m: -.26, t: [
       'Son sus propias manos. La abierta es para saludar; la cerrada, por si el saludo no convence.',
       'Suman 54 huesos, 27 en cada una. Siguen estando todos, aunque un perro de Castries lo ha intentado dos veces.',
@@ -164,5 +170,6 @@
   function mira() { F.forEach(function (f) { var d = cerca && !f.sf.hidden && f.c.offsetWidth > 0; if (d && !f.dentro) { f.dentro = true; f.v.entra(); } else if (!d) f.dentro = false; }); }
   new IntersectionObserver(function (e) { cerca = e[e.length - 1].isIntersecting; mira(); }, { rootMargin: '-10% 0px' }).observe(sec);
   F.forEach(function (f) { new MutationObserver(mira).observe(f.sf, { attributes: true, attributeFilter: ['hidden', 'class', 'style'] }); });
+  document.querySelectorAll('[data-arma]').forEach(function (b) { b.addEventListener('click', function () { amplia(b.dataset.arma); }); }); // el botón de Los aliados
   window.JJArmas = { F: F, suerte: function (x) { PEINETA = x; }, ahora: function (t) { return dv && dv.peineta(t); }, amplia: amplia, cierra: cierra, prueba: function (id, z) { var d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;top:0;width:660px;height:400px;z-index:999'; document.body.appendChild(d); var v = visor(d, id, { zoom: z || 1.17, aire: z && .01, carga: '46px', activa: function () { return true; } }); v.entra(); return v; } }; // prueba: para las capturas de comprobación
 })();
