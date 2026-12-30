@@ -190,9 +190,9 @@
   /* ---------- el juego ---------- */
   function corte() {
     var o = J.abre('vg co', 'El corte de Shima'), d = o.d, crea = J.crea, fase = '', Q = null, L = [], ti = -1, U = null, tm = [], notas = [], fallos = 0, hechos = 0, motivo = '', lento = 1, freno = 0, ant = 0, traza = [], toque = null, marca = null, limpios = 0;
-    var mesa = crea('div', 'co-m', '<img class="co-sh" src="img/p3-shima.webp?v=2" alt=""><canvas class="co-3"></canvas><canvas class="co-2" aria-label="Pasa el dedo o el ratón por donde estaba la línea"></canvas><div class="bm-h"><p class="bm-t co-n" aria-label="Cortes"></p><p class="bm-f"></p></div><div class="co-f"><h2></h2><p></p></div><p class="co-p" aria-hidden="true"></p><p class="bm-v" aria-live="polite"></p>');
+    var mesa = crea('div', 'co-m', '<img class="co-sh" src="img/p3-shima.webp?v=5" alt=""><canvas class="co-3"></canvas><canvas class="co-2" aria-label="Pasa el dedo o el ratón por donde estaba la línea"></canvas><div class="bm-h"><p class="bm-t co-n" aria-label="Cortes"></p><p class="bm-f"></p></div><div class="co-f"><h2></h2><p></p></div><p class="co-p" aria-hidden="true"></p><p class="bm-v" aria-live="polite"></p>');
     var c3 = mesa.querySelector('.co-3'), c2 = mesa.querySelector('.co-2'), x = c2.getContext('2d'), num = mesa.querySelector('.co-n'), pf = mesa.querySelector('.bm-f'), rot = mesa.querySelector('.co-f'), pre = mesa.querySelector('.co-p'), voz = mesa.querySelector('.bm-v');
-    d.insertBefore(mesa, o.tx); o.figura('shima'); suena('sala'); J.tres.trae().catch(function () {}); var mereI = J.carga('img/p3-mere.webp?v=2');
+    d.insertBefore(mesa, o.tx); o.figura('shima'); suena('sala'); J.tres.trae().catch(function () {}); var mereI = J.carga('img/p3-mere.webp?v=5');
     function luego(f, ms) { tm.push(setTimeout(f, ms)); } function limpia() { tm.forEach(clearTimeout); tm = []; } function estado(c) { d.className = 'jg vg co on ' + c; }
     function suelta() { if (Q) { Q.fin(); Q = null; var c = c3.cloneNode(); c3.parentNode.replaceChild(c, c3); c3 = c; } } o.alCerrar = function () { fase = ''; limpia(); suelta(); };
     function di(t, ms) { voz.textContent = t; voz.className = 'bm-v on'; clearTimeout(di.t); di.t = setTimeout(function () { voz.classList.remove('on'); }, ms || 1900); }

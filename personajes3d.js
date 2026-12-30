@@ -7,13 +7,13 @@
   // En móviles y tabletas la memoria es poca (el iPhone cerraba la página): mapas de 800 px (c3bm-, c3hm-, c3m-) en vez de 1200,
   // solo los del personaje a la vista y sus dos vecinos, y un único lienzo.
   var movil = window.matchMedia('(pointer: coarse)').matches;
-  var FS = 'precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 a;uniform float z,lx,w,n0,al0,ca;uniform sampler2D k,o2;uniform vec2 F[6];' + // a = giro (horizontal, vertical); z = grosor del volumen
+  var FS = 'precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 a;uniform float z,lx,w,n0,al0,ca;uniform sampler2D k,o2,cc;uniform vec3 T0,T1,T2;uniform vec2 F[6];' + // a = giro (horizontal, vertical); z = grosor del volumen
     'float C(vec2 p,float i,float j){p=clamp(p,.002,.998);return texture2D(t,vec2((p.x+i)/3.,(p.y+j)/2.)).r;}float H(vec2 p){return C(p,0.,0.);}' + // ca: 0 = una sola capa, 1 = cuerpo, 2 = pelo; o2 = la otra capa
     'float O(vec2 p,float m){p=clamp(p,.002,.998);float r=texture2D(o2,vec2(p.x/3.,p.y/2.)).r;return r>m&&texture2D(o2,vec2((p.x+2.)/3.,(p.y+1.)/2.)).r>.4?r:0.;}' +
     'float S(float a,float b,float x){float q=clamp((x-a)/(b-a),0.,1.);return q*q*(3.-2.*q);}' +
     'vec3 env(vec3 r,float o){float y=-r.y,s=.10+o*.9,az=atan(r.x,r.z),g=1./(1.+o*1.6);' +
     'float L=S(.18+s,.18-s*.4,abs(az+1.-lx*.6))*S(-.8-o,-.2,y),Q=S(.22+s,.22-s*.4,abs(az-1.5))*S(-.9-o,-.3,y),T=S(.35-o*.6,1.,y);' +
-    'return L*vec3(.86,1.,.97)*2.7*g+Q*vec3(.12,.98,.80)*3.*g+T*vec3(.42,.86,.8)*.9+vec3(.010,.055,.050)*(1.+y);}' +
+    'return L*T0*2.6*g+Q*T1*2.6*g+T*mix(T0,T2,.5)*.7+T2*.045*(1.+y);}' +
     'float M(vec2 p,float j){p=clamp(p,.004,.996);return texture2D(k,vec2((p.x+n0)/7.,(p.y+j)/4.)).r;}' +
     // cada mechón u objeto cuelga de tres muelles (ver «Física»): el gris del mapa dice a qué distancia de la raíz está el punto, y la curva es suave
     'vec2 Q(vec2 a,vec2 b,vec2 c,float m){float i=1.-m;return 3.*i*i*m*a+3.*i*m*m*b+m*m*m*c;}' +
@@ -31,11 +31,11 @@
     // sombra arrojada: se camina hacia la luz por encima del relieve
     'vec2 E=ca>1.5?-D:ca>.5?W(p):vec2(0.);float sh=0.,j=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);for(int i=0;i<14;i++){float q=(float(i)+.4+j);q=(2.+q*q*1.25)/1024.;vec2 e=p+K.xy*q;float hs=H(e);if(ca>1.5&&hs>h&&C(e,2.,1.)<.4)hs=0.;if(ca>.5)hs=max(hs,O(p+K.xy*q+E,h+K.z*q/z));sh=max(sh,clamp((hs*z-(h*z+K.z*q+.0015))/(.0025+q*.12),0.,1.));}sh=1.-.86*sh;' +
     'float nv=clamp(n.z,0.,1.),fr=pow(1.-nv,4.),b=pow(al2,1.45),dk=S(.42,.12,al2);vec3 r=2.*nv*n-V;' +
-    'vec3 c=vec3(.27,.60,.54)*b*1.15+vec3(.62,.66,.64)*al2*al2*al2*.55+vec3(.004,.013,.012);' +
+    'vec3 cr=pow(texture2D(cc,clamp(p,.004,.996)).rgb*2.,vec3(2.5));vec3 c=cr*(b*.62+al2*al2*al2*.42)+vec3(.005);' + // el color natural de la ilustración, sobre su claridad +
     'float k=pow(clamp((dot(n,K)+.12)/1.12,0.,1.),1.25)*sh,rm=pow(max(dot(n,normalize(vec3(.94,-.12,.10))),0.),1.6),bk=pow(max(dot(n,normalize(vec3(-.90,.10,-.10))),0.),2.);' +
-    'vec3 li=vec3(1.,1.1,1.07)*2.*k+vec3(.08,.95,.78)*2.7*rm+vec3(.35,.9,.85)*1.4*bk+vec3(.03,.12,.11)*(.6-.4*n.y);' +
-    'float sp=max(dot(n,normalize(K+V)),0.);vec3 q=c*li*pow(ao,1.3)+(pow(sp,38.)+pow(sp,9.)*.07)*sh*ao*vec3(.8,1.,.96)*(.30+.5*al2-.06*dk);' +
-    'float gl=ca>1.5?0.:M(p,1.);if(gl>.01){float jj=step(n0,.5),e=(p.x-.5-.03*jj)+(p.y-.38)*.55-lx*.30-a.x*.45-mix(.13*sin(w*.6),.17*sin(w*.85),jj)*al0;q+=gl*(1.+1.1*jj)*(S(.055,.015,abs(e))*.34+S(.014,.004,abs(e-.085))*.26+S(.42,.33,p.y)*.03)*vec3(.42,1.,.90);}' + // reflejo que cruza los cristales
+    'vec3 li=T0*2.2*k+T1*2.5*rm+T2*1.3*bk+(T2*.10+.03)*(.6-.4*n.y);' +
+    'float sp=max(dot(n,normalize(K+V)),0.);vec3 q=c*li*pow(ao,1.3)+(pow(sp,38.)+pow(sp,9.)*.07)*sh*ao*T0*(.30+.5*al2-.06*dk);' +
+    'float gl=ca>1.5?0.:M(p,1.);if(gl>.01){float jj=step(n0,.5),e=(p.x-.5-.03*jj)+(p.y-.38)*.55-lx*.30-a.x*.45-mix(.13*sin(w*.6),.17*sin(w*.85),jj)*al0;q+=gl*(1.+1.1*jj)*(S(.055,.015,abs(e))*.34+S(.014,.004,abs(e-.085))*.26+S(.42,.33,p.y)*.03)*mix(T0,T2,.6);}' + // reflejo que cruza los cristales
     'q+=(env(r,.42)*(1.-dk)+env(r,.12)*dk)*(.022+.02*dk+.5*fr)*pow(ao,1.2);q=max(q-.010,0.)*1.12;q=q*(1.+q*.10)/(1.+q*.62)*(1.06-.55*pow(v.y,2.2));' +
     'gl_FragColor=vec4(pow(clamp(q,0.,1.),vec3(1./2.2))*al,al);}';
   var Z = { jj: .184, tomas: .326, emilio: .288, shima: .26, kaia: .322, mere: .313, yen: .253 };
@@ -46,7 +46,16 @@
     var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 q;varying vec2 v;void main(){v=vec2(q.x*.5+.5,.5-q.y*.5);gl_Position=vec4(q,0.,1.);}')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false; gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); var q = gl.getAttribLocation(pr, 'q'); gl.enableVertexAttribArray(q); gl.vertexAttribPointer(q, 2, gl.FLOAT, false, 0, 0);
-    ['a', 'z', 'lx', 'w', 'n0', 'al0', 'k', 'F', 'ca', 'o2'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); }); gl.uniform1i(U.o2, 2); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); return true;
+    ['a', 'z', 'lx', 'w', 'n0', 'al0', 'k', 'F', 'ca', 'o2', 'cc', 'T0', 'T1', 'T2'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); }); gl.uniform1i(U.o2, 2); gl.uniform1i(U.cc, 3); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); return true;
+  }
+  /* Cada uno tiene su mundo de color: luz principal, contraluz y relleno. El color de la piel, la ropa y el pelo sale de su ilustración (img/c3c-*.webp, muy pequeña). */
+  var TONO = window.JJTONO = {
+    jj: [[1.06, 1, .95], [1, .36, .62], [.62, .42, .95]], tomas: [[1.06, 1, .93], [.22, .92, .84], [1, .66, .34]], emilio: [[1.08, .99, .86], [1.05, .60, .16], [.75, .50, .28]], shima: [[1.08, .97, .88], [1.1, .34, .12], [.80, .30, .24]],
+    kaia: [[1.04, .99, .97], [.60, .40, 1.15], [.42, .36, .95]], mere: [[1, 1.03, .90], [.52, .95, .22], [.35, .62, .40]], yen: [[.94, 1, 1.08], [.14, .62, 1.12], [.30, .50, 1]]
+  };
+  function croma(im) { // va en su propia unidad de textura, a color
+    var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); if (im.close) im.close();
+    [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]); }); gl.activeTexture(gl.TEXTURE0); return t;
   }
   function tex(im) {
     var c = im; if (!im.close) { c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); } // 3 × 2 mapas
@@ -54,7 +63,8 @@
     [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]); }); return t;
   }
   var CERO = new Float32Array(12);
-  function draw(t, z, ax, ay, lx, s, n, w, vida, fis) { // t = [cuerpo, pelo] o [todo]
+  function draw(t, z, ax, ay, lx, s, n, w, vida, fis) { // t = [cuerpo, pelo] o [todo]; t.c = su color y t.id = quién es
+    var T = TONO[t.id] || TONO.jj; gl.uniform3fv(U.T0, T[0]); gl.uniform3fv(U.T1, T[1]); gl.uniform3fv(U.T2, T[2]); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, t.c);
     gl.uniform2fv(U.F, fis || CERO); if (gc.width !== s) gc.width = gc.height = s; gl.viewport(0, 0, s, s);
     gl.uniform2f(U.a, ax, ay); gl.uniform1f(U.z, z); gl.uniform1f(U.lx, lx); gl.uniform1f(U.w, w || 0); gl.uniform1f(U.n0, n || 0); gl.uniform1f(U.al0, vida ? 1 : 0);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t[1] || t[0]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t[0]);
@@ -67,7 +77,7 @@
     [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]); });
     gl.uniform1i(U.k, 1); gl.activeTexture(gl.TEXTURE0);
   }
-  window.JJ3D = { init: init, tex: tex, vivo: vivo, draw: draw, canvas: gc, Z: Z }; // para sacar los renders fijos
+  window.JJ3D = { init: init, tex: tex, vivo: vivo, draw: draw, croma: croma, canvas: gc, Z: Z }; // para sacar los renders fijos
 
   var sec = document.getElementById('personajes'); if (!sec || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var P = [].slice.call(sec.querySelectorAll('.sa')).map(function (e) { var im = e.querySelector('img'); if (movil) im.decoding = 'sync'; return { e: e, im: im, id: im.getAttribute('data-p'), t: null, cv: null, k: '' }; });
@@ -78,7 +88,7 @@
   }
   function suelta(p) { if (p.cv) { p.cv.width = p.cv.height = 0; p.cv.remove(); p.cv = null; } p.k = ''; p.im.style.visibility = ''; }
   function stop() { dead = true; P.forEach(function (p) { suelta(p); tira(p); }); }
-  function tira(p) { if (p.t) { p.t.forEach(function (t) { gl.deleteTexture(t); }); p.t = null; } }
+  function tira(p) { if (p.t) { p.t.concat(p.t.c).forEach(function (t) { gl.deleteTexture(t); }); p.t = null; } }
   gc.addEventListener('webglcontextlost', function (e) { e.preventDefault(); stop(); });
   /* Física. Cada personaje tiene dos cadenas de tres muelles: el pelo (ligero) y los objetos que cuelgan (pesados, tardan más en pararse).
      La raíz va pegada a la cabeza: cuando gira por el ratón, el móvil, el scroll o al entrar, los tramos se quedan atrás, la adelantan y rebotan. */
@@ -135,15 +145,16 @@
   var pausado = false; window.JJ3D.pausa = function (on) { pausado = on; prev = 0; if (!on) { P[cur].k = ''; calma(); kick(); } }; // mientras la sala oscura tapa la página
   var started = false, pidiendo = false;
   function carga(p, fin) { // las capas de un personaje, una detrás de otra; no se enseña hasta tenerlas todas
-    var m = movil ? 'm-' : '-', q = p.id === 'mere' ? ['c3' + m + 'mere.webp?v=' + (movil ? 1 : 2)] : ['c3b' + m + p.id + '.webp?v=' + (p.id === 'tomas' ? 3 : 1), 'c3h' + m + p.id + '.webp?v=' + (p.id === 'tomas' ? 3 : 1)], ts = [];
-    function mal() { p.mal = true; ts.forEach(function (t) { gl.deleteTexture(t); }); fin(); }
+    var m = movil ? 'm-' : '-', q = p.id === 'mere' ? ['c3' + m + 'mere.webp?v=' + (movil ? 1 : 2)] : ['c3b' + m + p.id + '.webp?v=' + (p.id === 'tomas' ? 3 : 1), 'c3h' + m + p.id + '.webp?v=' + (p.id === 'tomas' ? 3 : 1)], ts = []; q.unshift('c3c-' + p.id + '.webp?v=1'); // primero su color, que pesa muy poco
+    ts.id = p.id;
+    function mal() { p.mal = true; ts.concat(ts.c || []).forEach(function (t) { gl.deleteTexture(t); }); fin(); }
     function pon(im) {
-      try { ts.push(tex(im)); } catch (x) { dead = true; } if (dead) { fin(); return; }
-      if (ts.length < q.length) { sig(); return; }
+      try { if (ts.c) ts.push(tex(im)); else ts.c = croma(im); } catch (x) { dead = true; } if (dead) { fin(); return; }
+      if (ts.length + 1 < q.length) { sig(); return; }
       p.t = ts; if (P[cur] === p && movil) t0 = performance.now() - 1500; kick(); fin(); // en móvil entra ya de frente, en la misma postura que el render fijo
     }
     function sig() {
-      var u = 'img/' + q[ts.length];
+      var u = 'img/' + q[ts.c ? ts.length + 1 : 0];
       if (window.createImageBitmap && window.fetch) { // así la imagen descomprimida se suelta en cuanto está en la gráfica
         fetch(u).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b); }).then(pon, mal); return;
       }

@@ -9,8 +9,8 @@
   var DICE = ['Nadie sabe cómo lo ha hecho. John tampoco.', 'Lo tenía planeado antes de que sonara la campana.', 'Ha ganado. También ha volado el marcador.', 'Nadie ha visto el golpe. Solo el resultado.', 'Un disparo. El segundo era por educación.', 'No ha movido ni un hueso. Que se sepa.', 'Había cambiado el marcador antes de empezar.', 'Había apostado por sí misma. Diez a uno.', 'Ha ganado con un carné de árbitro recién impreso.', 'Nadie le había explicado las reglas. Tampoco habría hecho caso.'];
   var ATR = ['Caos', 'Combate', 'Sigilo', 'Ingenio'], calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, movil = matchMedia('(pointer: coarse)').matches;
   var DATO = IDS.map(function (id) { return [].map.call(document.querySelectorAll('#sf-' + id + ' .sf-stats em'), function (e) { var n = parseInt(e.textContent, 10); return isNaN(n) ? null : n; }); });
-  function fig(i) { return 'img/p3-' + IDS[i] + '.webp?v=' + (VER[IDS[i]] || 2); }
-  function sitio(i, c) { if (c && i >= BANDA) return ''; return 'img/' + (innerWidth <= 900 ? 'lum-' : 'lu-') + IDS[i] + (c ? '-c' : '') + '.webp?v=2'; }
+  function fig(i) { return 'img/p3-' + IDS[i] + '.webp?v=5'; }
+  function sitio(i, c) { if (c && i >= BANDA) return ''; return 'img/' + (innerWidth <= 900 ? 'lum-' : 'lu-') + IDS[i] + (c ? '-c' : '') + '.webp?v=3'; }
   function suena(n, i) { if (window.JJSonido) JJSonido(n, i); }
   function dice(i) { if (i < BANDA) suena('personaje', i); else suena('foco'); }
   function azar(n) { return Math.floor(Math.random() * n); }
@@ -20,7 +20,7 @@
     var o = J.abre('vs', 'Versus'), S = [0, 1], turno = 0, fase = 'elige', baja = true, T = [], L3 = [null, null], R = null, calla = null;
     var ya = [].map.call(sec.querySelectorAll('.st'), function (t) { return t.getAttribute('aria-selected') === 'true'; }).indexOf(true); S[0] = Math.max(0, ya); do S[1] = azar(IDS.length); while (S[1] === S[0]); if (de && de.length === 2) S = de.slice();
     function lado(k) { return '<div class="vs-l vs-' + 'ab'[k] + '" data-k="' + k + '"><div class="vs-s"><img class="vs-fo" alt=""><img class="vs-fr" alt=""></div><div class="vs-f"><img alt=""><canvas></canvas></div><div class="vs-so"></div><img class="vs-w" alt=""><p class="vs-n"><span></span><b></b><i></i></p></div>'; }
-    var e = J.crea('div', 'vs-m', '<div class="vs-e">' + lado(0) + lado(1) + '<canvas class="vs-ch" aria-hidden="true"></canvas><div class="vs-vs" aria-hidden="true"><b>V</b><b>S</b></div><div class="vs-t">' + ATR.map(function (a) { return '<div class="vs-r"><b></b><i><u></u></i><span>' + a + '</span><i><u></u></i><b></b></div>'; }).join('') + '</div></div><div class="vs-c"><h2>Versus</h2><div class="vs-g">' + IDS.map(function (id, i) { return '<button type="button"' + (i === BANDA ? ' class="al"' : '') + ' data-i="' + i + '" aria-label="' + NOM[i].join(' ') + '"><img src="img/vt-' + id + '.webp?v=1" alt="" width="100" height="100"><em></em></button>'; }).join('') + '</div><div class="mg-bo"><button type="button" class="mg-1 vs-ya">Enfrentarlos</button><button type="button" class="vs-az">Al azar</button></div></div><div class="vs-fin" aria-live="polite"></div>');
+    var e = J.crea('div', 'vs-m', '<div class="vs-e">' + lado(0) + lado(1) + '<canvas class="vs-ch" aria-hidden="true"></canvas><div class="vs-vs" aria-hidden="true"><b>V</b><b>S</b></div><div class="vs-t">' + ATR.map(function (a) { return '<div class="vs-r"><b></b><i><u></u></i><span>' + a + '</span><i><u></u></i><b></b></div>'; }).join('') + '</div></div><div class="vs-c"><h2>Versus</h2><div class="vs-g">' + IDS.map(function (id, i) { return '<button type="button"' + (i === BANDA ? ' class="al"' : '') + ' data-i="' + i + '" aria-label="' + NOM[i].join(' ') + '"><img src="img/vt-' + id + '.webp?v=2" alt="" width="100" height="100"><em></em></button>'; }).join('') + '</div><div class="mg-bo"><button type="button" class="mg-1 vs-ya">Enfrentarlos</button><button type="button" class="vs-az">Al azar</button></div></div><div class="vs-fin" aria-live="polite"></div>');
     o.d.insertBefore(e, o.d.querySelector('.mg-x')); var M = [e.querySelector('.vs-a'), e.querySelector('.vs-b')], G = e.querySelectorAll('.vs-g button'), Q = e.querySelectorAll('.vs-r'), fin = e.querySelector('.vs-fin'), est = e.querySelector('.vs-e');
     function luego(f, ms) { T.push(setTimeout(function () { if (o.vivo) f(); }, ms)); }
     function olvida() { T.forEach(clearTimeout); T = []; if (calla) { calla(); calla = null; } }
@@ -28,7 +28,7 @@
     function suelta(k) { if (L3[k]) { clearTimeout(L3[k].t); if (L3[k].f) L3[k].f.fin(); L3[k] = null; } M[k].classList.remove('v3'); }
     function pinta(k, nuevo) { // coloca al personaje elegido en su lado
       var i = S[k], m = M[k], c = m.querySelector('canvas'); suelta(k); m.querySelector('.vs-fo').src = sitio(i); var fr = m.querySelector('.vs-fr'); fr.hidden = i >= BANDA; if (i < BANDA) fr.src = sitio(i, 1); m.querySelector('.vs-f img').src = fig(i);
-      var w = m.querySelector('.vs-w'); w.hidden = !ARMA[i]; if (ARMA[i]) { w.src = 'img/va-' + IDS[i] + '-' + 'di'[k] + '.webp?v=2'; w.style.setProperty('--w', ANCHO[i]); w.style.setProperty('--x', i === 8 ? '2.4cqw' : '0cqw'); /* el nombre de Karma es más largo */ }
+      var w = m.querySelector('.vs-w'); w.hidden = !ARMA[i]; if (ARMA[i]) { w.src = 'img/va-' + IDS[i] + '-' + 'di'[k] + '.webp?v=3'; w.style.setProperty('--w', ANCHO[i]); w.style.setProperty('--x', i === 8 ? '2.4cqw' : '0cqw'); /* el nombre de Karma es más largo */ }
       var n = m.querySelector('.vs-n'); n.children[0].textContent = NOM[i][0]; n.children[1].textContent = NOM[i][1]; n.children[2].textContent = ARMA[i] || APODO[IDS[i]] || ''; n.classList.toggle('lar', NOM[i][0].length > 7 || NOM[i][1].length > 7);
       if (nuevo) { m.classList.remove('entra'); void m.offsetWidth; m.classList.add('entra'); }
       if (i < BANDA && !movil && !calmo && window.JJ3D && JJ3D.suelto) { var q = L3[k] = { t0: 0 }; q.t = setTimeout(function () { if (o.vivo && L3[k] === q) q.f = JJ3D.suelto(IDS[i], c, 1000); }, 350); } // el render en 3D entra encima del fijo cuando está listo
@@ -113,7 +113,7 @@
   }
   function cartel(q) {
     var F = '"Big Shoulders Display", Impact, sans-serif', X = '"Inter Tight", system-ui, sans-serif', s = q.s, r = q.r, f = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('900 100px "Big Shoulders Display"'), document.fonts.load('500 40px "Inter Tight"')]).catch(function () {}) : null;
-    var U = []; s.forEach(function (i, k) { U.push('img/lum-' + IDS[i] + '.webp?v=2', i < BANDA ? 'img/lum-' + IDS[i] + '-c.webp?v=2' : '', fig(i), ARMA[i] ? 'img/va-' + IDS[i] + '-' + 'di'[k] + '.webp?v=2' : ''); }); U.push('img/a69.webp?v=3');
+    var U = []; s.forEach(function (i, k) { U.push('img/lum-' + IDS[i] + '.webp?v=3', i < BANDA ? 'img/lum-' + IDS[i] + '-c.webp?v=3' : '', fig(i), ARMA[i] ? 'img/va-' + IDS[i] + '-' + 'di'[k] + '.webp?v=3' : ''); }); U.push('img/a69.webp?v=3');
     return Promise.all(U.map(function (u) { return u ? J.carga(u) : null; }).concat(f)).then(function (I) {
       var c = document.createElement('canvas'), x = c.getContext('2d'), g; c.width = 1080; c.height = 1920; x.fillStyle = '#8fe6d6'; x.fillRect(0, 0, 1080, 1920);
       [0, 1].forEach(function (k) {

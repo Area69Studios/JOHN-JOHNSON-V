@@ -6,7 +6,7 @@
   var sec = document.getElementById('personajes'); if (!sec) return;
   var root = document.documentElement, movil = matchMedia('(pointer: coarse)').matches, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var IDS = ['jj', 'tomas', 'emilio', 'shima', 'kaia', 'mere', 'yen'], VER = { jj: 3, tomas: 4, yen: 3 }, NOM = ['John Johnson', 'Tomás Carreta', 'Emilio Shuang-Ye', 'Shima Asuka', 'Kaia Vuković', 'Meregildo Smith', 'Yen Tsai'];
-  var fija = function (id) { return 'img/p3-' + id + '.webp?v=' + (VER[id] || 2); };
+  var fija = function (id) { return 'img/p3-' + id + '.webp?v=5'; };
   function suena(n, i) { if (window.JJSonido) JJSonido(n, i); }
   function crea(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h) e.innerHTML = h; return e; }
 

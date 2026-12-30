@@ -102,7 +102,7 @@
     if (k < 16) { e.i = Math.min(2, Math.max(0, Math.floor((k - 5.9) / 3.4))); e.q = k - 5.9 - e.i * 3.4; } else { e.i = k < 19.6 ? 3 : Math.min(4, 3 + Math.floor((k - 19.6) / 3.4)); e.q = k - 19.6 - (e.i - 3) * 3.4; } return e;
   }
   function entra() {
-    if (D || falla) return; var im = new Image(), n = ++turno; im.onload = function () { if (n === turno && !D && !ocupada() && performance.now() - ultimo > 9000) monta(im); }; im.src = 'img/p3-yen.webp?v=3';
+    if (D || falla) return; var im = new Image(), n = ++turno; im.onload = function () { if (n === turno && !D && !ocupada() && performance.now() - ultimo > 9000) monta(im); }; im.src = 'img/p3-yen.webp?v=5';
   }
   function monta(im) {
     var d = document.createElement('div'), cv = document.createElement('canvas'), gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); if (!gl) { falla = true; return; }
