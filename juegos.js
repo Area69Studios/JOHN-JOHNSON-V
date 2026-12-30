@@ -42,7 +42,7 @@
   function cartel(q) { // q: id, sobre, titulo (líneas), frase, dato; o pinta(), si el juego dibuja la suya (versus)
     if (q.pinta) return q.pinta();
     var F = '"Big Shoulders Display", Impact, sans-serif', T = '"Inter Tight", system-ui, sans-serif', letra = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('900 100px "Big Shoulders Display"'), document.fonts.load('500 40px "Inter Tight"')]).catch(function () {}) : null;
-    return Promise.all([carga(fija(q.id)), carga('img/anillo.webp?v=2'), carga('img/a69.webp?v=4'), letra]).then(function (r) {
+    return Promise.all([carga(fija(q.id)), carga('img/anillo.webp?v=2'), carga('img/a69.webp?v=5'), letra]).then(function (r) {
       var c = document.createElement('canvas'), x = c.getContext('2d'), g; c.width = 1080; c.height = 1920;
       x.fillStyle = '#040507'; x.fillRect(0, 0, 1080, 1920); g = x.createRadialGradient(540, 720, 60, 540, 760, 1150); g.addColorStop(0, '#312737'); g.addColorStop(.45, '#101323'); g.addColorStop(1, 'rgba(4,5,7,0)'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
       if (r[1]) { var h = 1240 * r[1].naturalHeight / r[1].naturalWidth; x.drawImage(r[1], -80, 690 - h / 2, 1240, h); } if (r[0]) x.drawImage(r[0], -110, 250, 1300, 1300);

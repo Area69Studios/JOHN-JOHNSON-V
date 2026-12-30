@@ -113,7 +113,7 @@
   }
   function cartel(q) {
     var F = '"Big Shoulders Display", Impact, sans-serif', X = '"Inter Tight", system-ui, sans-serif', s = q.s, r = q.r, f = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('900 100px "Big Shoulders Display"'), document.fonts.load('500 40px "Inter Tight"')]).catch(function () {}) : null;
-    var U = []; s.forEach(function (i, k) { U.push('img/lum-' + IDS[i] + '.webp?v=3', i < BANDA ? 'img/lum-' + IDS[i] + '-c.webp?v=3' : '', fig(i), ARMA[i] ? 'img/va-' + IDS[i] + '-' + 'di'[k] + '.webp?v=3' : ''); }); U.push('img/a69.webp?v=4');
+    var U = []; s.forEach(function (i, k) { U.push('img/lum-' + IDS[i] + '.webp?v=3', i < BANDA ? 'img/lum-' + IDS[i] + '-c.webp?v=3' : '', fig(i), ARMA[i] ? 'img/va-' + IDS[i] + '-' + 'di'[k] + '.webp?v=3' : ''); }); U.push('img/a69.webp?v=5');
     return Promise.all(U.map(function (u) { return u ? J.carga(u) : null; }).concat(f)).then(function (I) {
       var c = document.createElement('canvas'), x = c.getContext('2d'), g; c.width = 1080; c.height = 1920; x.fillStyle = '#f7dcaa'; x.fillRect(0, 0, 1080, 1920);
       [0, 1].forEach(function (k) {
