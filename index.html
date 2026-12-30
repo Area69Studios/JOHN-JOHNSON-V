@@ -1484,7 +1484,7 @@
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       var v = document.getElementById('introV');
       v.muted = true; v.preload = 'auto';
-      v.src = window.innerHeight > window.innerWidth ? 'video/intro-v.mp4?v=5' : 'video/intro-h.mp4?v=5';
+      v.src = window.innerHeight > window.innerWidth ? 'video/intro-v.mp4?v=6' : 'video/intro-h.mp4?v=6';
     })();
   </script>
   <div class="bg" aria-hidden="true">
@@ -1721,7 +1721,7 @@
   <script>
     (function () {
       var intro = document.getElementById('intro'), v = document.getElementById('introV'), root = document.documentElement;
-      var FADE_AT = 6.55, done = false, wait;
+      var FADE_AT = 8, done = false, wait;
       function remove() { if (intro.parentNode) { v.pause(); v.removeAttribute('src'); v.load(); intro.parentNode.removeChild(intro); } }
       function fly() { // la V de la portada nace justo encima de la V del vídeo y vuela a su sitio
         var mv = document.querySelector('.hero .v-move'), vv = document.querySelector('.hero .vm'), im = vv && vv.querySelector('img');
@@ -1743,7 +1743,7 @@
       }
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { done = true; root.classList.remove('intro-on'); remove(); return; }
       wait = setTimeout(leave, 5000); // conexión muy lenta: no se hace esperar a nadie
-      v.addEventListener('playing', function () { intro.classList.add('on'); clearTimeout(wait); wait = setTimeout(leave, 11000); });
+      v.addEventListener('playing', function () { intro.classList.add('on'); clearTimeout(wait); wait = setTimeout(leave, 13000); });
       v.addEventListener('ended', leave); v.addEventListener('error', leave);
       (function watch() { if (done) return; if (v.currentTime >= FADE_AT) leave(true); else requestAnimationFrame(watch); })();
       var pr = v.play(); if (pr && pr.catch) pr.catch(leave); // si el móvil no deja reproducir, se pasa a la portada
