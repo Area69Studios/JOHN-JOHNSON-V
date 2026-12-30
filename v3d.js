@@ -36,28 +36,28 @@
   }
 
   /* ---- la sala: paneles de luz [centro, ancho, alto, color, fuerza], como en la intro ---- */
-  var LUCES = [[0, 9, 2, 14, 2.2, .90, 1, .98, 5], [-9, 2, 4, 1.1, 11, .6, .92, .85, 7], [-7.4, 2, 6.4, .35, 11, 1, 1, 1, 9], [9, 1, 3, 1.6, 9, .08, .60, .50, 9], [7, 3, 7.5, .3, 9, 1, 1, 1, 6], [0, -3, 11, 16, .5, .03, .34, .26, 4], [2, 4.6, 11, 9, .35, .72, .96, .9, 5], [-3, 2.4, 12, 3.6, 7, .35, .80, .70, .34]];
+  var LUCES = [[0, 9, 2, 14, 2.2, 0.953, 0.978, 0.925, 5], [-9, 2, 4, 1.1, 11, 0.952, 0.864, 0.705, 7], [-7.4, 2, 6.4, .35, 11, 1.000, 1.000, 1.000, 9], [9, 1, 3, 1.6, 9, 0.909, 0.516, 0.120, 9], [7, 3, 7.5, .3, 9, 1.000, 1.000, 1.000, 6], [0, -3, 11, 16, .5, 0.533, 0.209, 0.045, 4], [2, 4.6, 11, 9, .35, 0.972, 0.910, 0.792, 5], [-3, 2.4, 12, 3.6, 7, 0.913, 0.732, 0.449, .34]];
   function norm(v) { var l = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]); return v.map(function (c) { return c / l; }); }
   function cruz(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
   function v3(a) { return 'vec3(' + a.map(function (c) { return c.toFixed(4); }).join() + ')'; }
   var PAN = LUCES.map(function (l) { var c = l.slice(0, 3), z = norm(c.map(function (x) { return -x; })), x = norm(cruz([0, 1, 0], z)), y = cruz(z, x); return 'o+=P(p,r,q,' + [v3(c), v3(z), v3(x), v3(y)].join() + ',vec2(' + (l[3] / 2).toFixed(3) + ',' + (l[4] / 2).toFixed(3) + '))*' + v3(l.slice(5, 8).map(function (c) { return c * l[8]; })) + ';'; }).join('');
   var VS = 'attribute vec3 a,n;attribute vec2 e;uniform mat3 R;uniform vec4 cam;varying vec3 w,N,o,on;varying vec2 f;void main(){w=R*a;N=R*n;o=a;on=n;f=e;vec3 z=normalize(vec3(-.9,-.2,14.5)),x=normalize(cross(vec3(0.,1.,0.),z)),y=cross(z,x),q=w-vec3(-.9,-.2,14.5);vec3 v=vec3(dot(q,x),dot(q,y),dot(q,z));gl_Position=vec4(v.x*cam.x,v.y*cam.y,-v.z*.6-6.,-v.z);}';
   var FS = 'precision highp float;varying vec3 w,N,o,on;varying vec2 f;uniform float t,gi,br,al;uniform vec3 tq;' +
-    'float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}' +
+    'float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(1.,.908,.737)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}' +
     // un panel de luz visto en el reflejo: dónde corta el rayo al rectángulo, con el borde más blando cuanto más áspero el metal
     'float P(vec3 p,vec3 r,float q,vec3 c,vec3 n,vec3 x,vec3 y,vec2 s){float d=dot(r,n);if(d>-.001)return 0.;float k=dot(c-p,n)/d;if(k<0.)return 0.;vec3 h=p+r*k-c;vec2 u=abs(vec2(dot(h,x),dot(h,y))),b=vec2(q*k)+.02;vec2 m=smoothstep(s+b,s-min(b,s),u);return m.x*m.y*min(1.,min(s.x/(b.x*.6),1.)*min(s.y/(b.y*.6),1.));}' +
-    'vec3 E(vec3 p,vec3 r,float q){vec3 o=vec3(.002,.010,.009)+vec3(.05,.25,.22)*smoothstep(-.2,1.,r.y)*.35+vec3(.02,.12,.10)*smoothstep(-.2,-1.,r.z);' + PAN + 'return o;}' +
+    'vec3 E(vec3 p,vec3 r,float q){vec3 o=vec3(.003,.004,.011)+vec3(.358,.141,.05)*smoothstep(-.2,1.,r.y)*.35+vec3(.119,.046,.039)*smoothstep(-.2,-1.,r.z);' + PAN + 'return o;}' +
     'void main(){vec3 V=normalize(vec3(-.9,-.2,14.5)-w),n=normalize(N);float g1=vn(vec3(o.x*2.,o.y*70.,o.z*2.)),g2=vn(o*1.7)*.6+vn(o*4.1+3.)*.4;' + // cepillado fino y manchas del metal
     'n=normalize(n+(g1-.5)*.012*vec3(0.,1.,0.)+(g2-.5)*.014*vec3(1.,.6,0.));vec3 r=reflect(-V,n);float nv=max(dot(n,V),0.),F=pow(1.-nv,5.),q=.05+.07*g2;' +
-    'float gy=smoothstep(-3.3,3.3,o.y);vec3 ga=mix(vec3(.022,.16,.145),vec3(.10,.60,.52),smoothstep(0.,.55,gy));ga=mix(ga,vec3(.72,.98,.93),smoothstep(.5,1.,gy));' +
+    'float gy=smoothstep(-3.3,3.3,o.y);vec3 ga=mix(vec3(.198,.066,.036),vec3(.891,.519,.135),smoothstep(0.,.55,gy));ga=mix(ga,vec3(.986,.928,.818),smoothstep(.5,1.,gy));' +
     'float dentro=step(abs(o.x),.62)*step(-2.3,o.y)*step(.3,abs(on.x)+max(on.y,0.)),ao=mix(1.,smoothstep(-2.4,2.6,o.y)*.8+.12,dentro*step(1.5,f.y));' + // entre los dos brazos llega menos luz
     'vec3 e1=E(w,r,q),e2=E(w,r,.012);vec3 c=e1*(ga*(1.-F)+F)*(.62+.2*g1)+e2*(.045+.55*F);' +
     'c+=ga*ga*.42*step(.9,abs(on.z))+ga*.03;float bi=step(.5,f.y)*step(f.y,1.5);' +
-    'c+=(vec3(.80,1.,.96)*pow(max(dot(n,normalize(vec3(-.15,.9,.45))),0.),5.)*1.1+vec3(.05,.72,.60)*pow(max(dot(n,normalize(vec3(.92,-.1,.45))),0.),4.)*(.25+.75*gy)*1.25+vec3(.10,.60,.52)*pow(max(dot(n,normalize(vec3(-.9,.15,.4))),0.),4.)*(.1+.9*gy)*.55)*(.35+.65*bi);' + // las aristas recogen la luz de arriba y de los lados
-    'float bd=mix(-4.6,4.6,.5-.5*cos(t*.52)),dy=(o.x*.12+o.y-bd)/1.25;c+=(ga*.55+vec3(.05,.20,.17))*exp(-dy*dy)*(.34+.45*bi);' + // el calor que sube y baja
-    'c+=vec3(.30,1.,.86)*f.x*gi*.9;' + // al girarla deprisa se encienden los biseles
-    'float dt=length(w-tq)-br*9.;c+=vec3(.45,1.,.9)*exp(-dt*dt*5.)*step(.001,br)*pow(1.-br,1.5)*1.6;' + // onda desde donde se toca
-    'c*=ao;c=max(c-vec3(.016,.020,.019),0.)*1.06;c=c*(1.+c*.12)/(1.+c*.55);gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);}';
+    'c+=(vec3(1.,.952,.86)*pow(max(dot(n,normalize(vec3(-.15,.9,.45))),0.),5.)*1.1+vec3(.958,.63,.227)*pow(max(dot(n,normalize(vec3(.92,-.1,.45))),0.),4.)*(.25+.75*gy)*1.25+vec3(.891,.519,.135)*pow(max(dot(n,normalize(vec3(-.9,.15,.4))),0.),4.)*(.1+.9*gy)*.55)*(.35+.65*bi);' + // las aristas recogen la luz de arriba y de los lados
+    'float bd=mix(-4.6,4.6,.5-.5*cos(t*.52)),dy=(o.x*.12+o.y-bd)/1.25;c+=(ga*.55+vec3(.26,.108,.053))*exp(-dy*dy)*(.34+.45*bi);' + // el calor que sube y baja
+    'c+=vec3(1.,.921,.774)*f.x*gi*.9;' + // al girarla deprisa se encienden los biseles
+    'float dt=length(w-tq)-br*9.;c+=vec3(1.,.931,.801)*exp(-dt*dt*5.)*step(.001,br)*pow(1.-br,1.5)*1.6;' + // onda desde donde se toca
+    'c*=ao;c=max(c-vec3(.015,.015,.019),0.)*1.06;c=c*(1.+c*.12)/(1.+c*.55);gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);}';
 
   var gc = document.createElement('canvas'), gl = null, U = {}, nv = 0, listo = 0, dead = false;
   function sh(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(x)); return x; }

@@ -22,7 +22,7 @@
   for (var hy = 0; hy < 128; hy++) for (var hx = 0; hx < 128; hx++) { var hk = Math.max(0, 1 - Math.abs(hx - 63.5) / (14 + 50 * hy / 127)), hi = (hy * 128 + hx) * 4; hk = hk * hk * (3 - 2 * hk); hd.data[hi] = 150; hd.data[hi + 1] = 235; hd.data[hi + 2] = 218; hd.data[hi + 3] = 255 * hk * Math.min(1, hy / 14) * Math.pow(1 - hy / 127, 1.1); }
   hg.putImageData(hd, 0, 0);
   /* El color de cada mundo: luz, haz, niebla y sombra */
-  var COL = { jj: ['255,214,196', '255,176,170', '196,92,150', '14,6,24'], tomas: ['255,226,176', '255,214,150', '86,160,150', '5,22,24'], emilio: ['255,206,130', '255,190,110', '206,122,52', '22,11,4'], shima: ['255,178,110', '255,150,90', '206,72,52', '22,6,6'],
+  var COL = { jj: ['255,214,196', '255,176,170', '196,92,150', '14,6,24'], tomas: ['255,232,184', '255,220,160', '132,132,88', '12,13,7'], emilio: ['255,206,130', '255,190,110', '206,122,52', '22,11,4'], shima: ['255,178,110', '255,150,90', '206,72,52', '22,6,6'],
     kaia: ['222,206,255', '196,176,255', '118,96,206', '9,7,26'], mere: ['226,244,150', '206,230,130', '122,166,72', '6,16,8'], yen: ['150,226,255', '120,206,255', '52,130,214', '4,12,38'] };
   function tinte(o, col) { var g = o.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgb(' + col + ')'; g.fillRect(0, 0, o.width, o.height); g.restore(); }
   function mundo(id) { var q = COL[id]; tinte(luz, q[0]); tinte(haz, q[1]); tinte(nie, q[2]); tinte(som, q[3]); } // las formas son las mismas, solo cambian de color

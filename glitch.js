@@ -31,12 +31,12 @@
     'float mo=step(.5,h(b+f+13.))*mb+in1*step(.78,h(vec2(floor(p.x/(u*46.)),y1+f)));vec2 k=vec2(u*5.);q=mix(q,(floor(q/k)+.5)*k,min(mo,1.));' +
     // separación de luz: el contorno se desdobla en verde agua a un lado y blanco al otro
     'float s=u*(7.+13.*h(vec2(y1,f+15.)));vec4 c=S(q),cl=S(q-vec2(s,0.)),cr=S(q+vec2(s,0.));float l=L(c)*c.a,ll=L(cl)*cl.a,lr=L(cr)*cr.a;' +
-    'float lt=clamp(l*1.25,0.,1.);vec3 ram=mix(vec3(.01,.03,.035),vec3(.07,.42,.36),smoothstep(0.,.45,lt));ram=mix(ram,vec3(.80,1.,.96),smoothstep(.4,1.,lt));vec3 o=mix(c.rgb*c.a,ram*c.a,.7)+vec3(.10,.95,.80)*max(ll-l,0.)*1.35+vec3(.75,1.,.96)*max(lr-l,0.)*.7;float A=max(c.a,max(ll,lr));' +
+    'float lt=clamp(l*1.25,0.,1.);vec3 ram=mix(vec3(.021,.031,.055),vec3(.455,.275,.22),smoothstep(0.,.45,lt));ram=mix(ram,vec3(1.,.973,.918),smoothstep(.4,1.,lt));vec3 o=mix(c.rgb*c.a,ram*c.a,.7)+vec3(1.,.903,.714)*max(ll-l,0.)*1.35+vec3(1.,.97,.911)*max(lr-l,0.)*.7;float A=max(c.a,max(ll,lr));' +
     // matriz de puntos de datos, como la de la foto de portada
     'vec2 g=p/(u*6.);vec2 gi=floor(g);float dt=(1.-smoothstep(.16,.30,length(fract(g)-.5)))*step(.45,h(gi+floor(f*.5)))*step(.70,h(vec2(y1+31.,f)))*in1;' +
-    'o+=vec3(.25,.95,.82)*dt*(.25+.5*h(gi))*ink;A=max(A,dt*.7*ink);' +
+    'o+=vec3(1.,.903,.714)*dt*(.25+.5*h(gi))*ink;A=max(A,dt*.7*ink);' +
     // líneas finas de barrido y filo de luz en el borde del corte
-    'o*=.86+.14*step(.5,fract(p.y/(u*3.)));float fy=fract(p.y/(u*22.)+h(vec2(f,1.))*3.);float e=in1*(1.-step(u*1.1/(u*22.),fy))*step(.6,h(vec2(y1,f+17.)));o+=vec3(.35,1.,.88)*e*.45*ink;A=max(A,e*.6*ink);' +
+    'o*=.86+.14*step(.5,fract(p.y/(u*3.)));float fy=fract(p.y/(u*22.)+h(vec2(f,1.))*3.);float e=in1*(1.-step(u*1.1/(u*22.),fy))*step(.6,h(vec2(y1,f+17.)));o+=vec3(1.,.957,.871)*e*.45*ink;A=max(A,e*.6*ink);' +
     'vec2 n=p/res;float kd=mix(dk.x,dk.y,smoothstep(0.,.62,mix(n.x,n.y,dk.z)));o*=kd;float af=al*min(A,1.);gl_FragColor=vec4(min(o,vec3(1.))*al,mix(af,al,dk.w));}';
   function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o)); return o; }
   var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);

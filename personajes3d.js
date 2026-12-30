@@ -50,7 +50,7 @@
   }
   /* Cada uno tiene su mundo de color: luz principal, contraluz y relleno. El color de la piel, la ropa y el pelo sale de su ilustración (img/c3c-*.webp, muy pequeña). */
   var TONO = window.JJTONO = {
-    jj: [[1.06, 1, .95], [1, .36, .62], [.62, .42, .95]], tomas: [[1.06, 1, .93], [.22, .92, .84], [1, .66, .34]], emilio: [[1.08, .99, .86], [1.05, .60, .16], [.75, .50, .28]], shima: [[1.08, .97, .88], [1.1, .34, .12], [.80, .30, .24]],
+    jj: [[1.06, 1, .95], [1, .36, .62], [.62, .42, .95]], tomas: [[1.06, 1, .93], [.98, .80, .42], [.52, .58, .36]], emilio: [[1.08, .99, .86], [1.05, .60, .16], [.75, .50, .28]], shima: [[1.08, .97, .88], [1.1, .34, .12], [.80, .30, .24]],
     kaia: [[1.04, .99, .97], [.60, .40, 1.15], [.42, .36, .95]], mere: [[1, 1.03, .90], [.52, .95, .22], [.35, .62, .40]], yen: [[.94, 1, 1.08], [.14, .62, 1.12], [.30, .50, 1]]
   };
   function croma(im) { // va en su propia unidad de textura, a color

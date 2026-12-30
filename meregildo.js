@@ -17,7 +17,7 @@
     [['#finRoll', null, 'f1'], ['#finRoll > div:nth-child(5)', null, 'f2']].slice(0, innerWidth > 900 ? 2 : 1)
   ];
   var H = S.map(function (r, i) { // una sola figura por sitio, que cambia de rincón
-    var e = document.createElement('span'), im = new Image(); e.className = 'mg'; e.setAttribute('aria-hidden', 'true'); im.src = 'img/mere-busto.webp?v=1'; im.alt = ''; im.decoding = 'async'; im.draggable = false; e.appendChild(im);
+    var e = document.createElement('span'), im = new Image(); e.className = 'mg'; e.setAttribute('aria-hidden', 'true'); im.src = 'img/mere-busto.webp?v=3'; im.alt = ''; im.decoding = 'async'; im.draggable = false; e.appendChild(im);
     return { e: e, im: im, i: i, r: -1, dentro: false };
   });
   function pon(h) {
@@ -57,7 +57,7 @@
     vistos[h.i] = 1; guarda(); var n = cuenta(); if (window.JJSonido) JJSonido('hallazgo', n); if (window.JJGlitch) JJGlitch({ full: true, dur: 320 }); if (navigator.vibrate) navigator.vibrate([20, 60, 40]);
     document.documentElement.classList.remove('mg-mano'); setTimeout(function () { quita(h); }, 130); // se va en mitad del glitch
     if (!av) { av = document.createElement('div'); av.className = 'mg-av'; av.setAttribute('role', 'status'); document.body.appendChild(av); }
-    av.innerHTML = '<span class="mg-ca"><img src="img/mere-icono.webp?v=1" alt=""></span><span><b>Meregildo encontrado</b><small>' + FR[n - 1] + '</small></span><em>' + n + '<i>/' + N + '</i></em>'; void av.offsetWidth; av.classList.add('on'); clearTimeout(tm); tm = setTimeout(function () { av.classList.remove('on'); }, n < N ? 4200 : 1500);
+    av.innerHTML = '<span class="mg-ca"><img src="img/mere-icono.webp?v=3" alt=""></span><span><b>Meregildo encontrado</b><small>' + FR[n - 1] + '</small></span><em>' + n + '<i>/' + N + '</i></em>'; void av.offsetWidth; av.classList.add('on'); clearTimeout(tm); tm = setTimeout(function () { av.classList.remove('on'); }, n < N ? 4200 : 1500);
     linea(); if (n === N) setTimeout(abre, 1500);
   }
 
@@ -75,7 +75,7 @@
   function abre() {
     if (D) return; antes = document.activeElement; if (av) av.classList.remove('on');
     var m = innerHeight > innerWidth; D = document.createElement('div'); D.className = 'mg-sec'; D.setAttribute('role', 'dialog'); D.setAttribute('aria-modal', 'true'); D.setAttribute('aria-labelledby', 'mgT');
-    D.innerHTML = '<div class="mg-fi" aria-hidden="true"><img class="mg-an" src="img/anillo.webp?v=1" alt=""><img class="mg-me" src="img/p3-mere.webp?v=5" alt=""></div><div class="mg-tx"><p class="mg-et">Cinco de cinco</p><h2 id="mgT">Ahora te busca <em>él</em></h2><p>Lo has encontrado en toda la web y en ningún momento lo has visto moverse. Meregildo no piensa dar explicaciones, pero te deja quedarte con esto.</p><div class="mg-bo"><button type="button" class="mg-1">' + (modo ? 'Devolver a la banda' : 'Activar modo Meregildo') + '</button><a href="img/mere-fondo-' + (m ? 'movil' : 'pc') + '.jpg?v=1" download="meregildo-' + (m ? 'movil' : 'pc') + '.jpg">Descargar fondo de pantalla</a></div></div><button type="button" class="mg-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>';
+    D.innerHTML = '<div class="mg-fi" aria-hidden="true"><img class="mg-an" src="img/anillo.webp?v=3" alt=""><img class="mg-me" src="img/p3-mere.webp?v=5" alt=""></div><div class="mg-tx"><p class="mg-et">Cinco de cinco</p><h2 id="mgT">Ahora te busca <em>él</em></h2><p>Lo has encontrado en toda la web y en ningún momento lo has visto moverse. Meregildo no piensa dar explicaciones, pero te deja quedarte con esto.</p><div class="mg-bo"><button type="button" class="mg-1">' + (modo ? 'Devolver a la banda' : 'Activar modo Meregildo') + '</button><a href="img/mere-fondo-' + (m ? 'movil' : 'pc') + '.jpg?v=1" download="meregildo-' + (m ? 'movil' : 'pc') + '.jpg">Descargar fondo de pantalla</a></div></div><button type="button" class="mg-x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>';
     document.body.appendChild(D); document.documentElement.classList.add('mg-ab'); if (window.JJCarga) JJCarga.espera(D.querySelector('.mg-fi'), D.querySelectorAll('.mg-me'), '84px'); void D.offsetWidth; D.classList.add('on'); if (window.JJSonido) JJSonido('secreto'); D.querySelector('.mg-1').focus({ preventScroll: true });
     D.querySelector('.mg-x').addEventListener('click', cierra); D.querySelector('.mg-1').addEventListener('click', function () { var on = !modo; cierra(); pasa(on); if (on) $('#personajes').scrollIntoView({ behavior: 'smooth' }); });
     D.addEventListener('keydown', function (e) { if (e.key === 'Escape') { cierra(); return; } if (e.key !== 'Tab') return; var f = D.querySelectorAll('button, a'), a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } });

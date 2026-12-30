@@ -23,12 +23,12 @@
     'vec2 mapa(vec3 p){',
     'vec3 q=vec3(abs(p.x),p.y,p.z);',
     'float d=el(q-vec3(0.,.32,-.14),vec3(.72,.70,.84));',
-    'd=un(d,el(q-vec3(0.,.24,.28),vec3(.56,.46,.44)),.22);',
+    'd=un(d,el(q-vec3(.199,.154,.219),vec3(.56,.46,.44)),.22);',
     'd=un(d,ca(q,vec3(.13,.085,.70),vec3(.50,.17,.50),.075),.16);',
     'd=un(d,ca(q,vec3(.33,-.32,.55),vec3(.56,-.19,.36),.085),.20);',
     'd=un(d,ca(q,vec3(.56,-.19,.36),vec3(.68,-.12,-.22),.05),.10);',
     'd=un(d,el(q-vec3(0.,-.40,.42),vec3(.34,.27,.29)),.22);',
-    'd=qu(d,el(q-vec3(.88,-.02,.22),vec3(.20,.30,.34)),.12);',
+    'd=qu(d,el(q-vec3(.88,-.02,.22),vec3(.212,.293,.33)),.12);',
     'vec3 o=q-vec3(.275,-.07,.74);o.xy=R(-.38)*o.xy;d=qu(d,el(o,vec3(.225,.178,.42)),.05);d=un(d,ca(q,vec3(.07,.02,.80),vec3(.52,.20,.50),.055),.07);',
     'vec3 z=q-vec3(.062,-.315,.80);z.xy=R(.34)*z.xy;d=qu(d,el(z,vec3(.075,.155,.34)),.03);',
     'd=un(d,ca(q,vec3(0.,.02,.74),vec3(0.,-.17,.80),.035),.09);',
@@ -43,7 +43,7 @@
     'float c=el(p-vec3(0.,.34,-.17),vec3(.86,.83,.98))+me;',
     'float fl=.30+.09*cos(p.x*5.)+.05*sin(p.x*31.)+.03*sin(p.x*67.+1.);',
     'float cara=max(max(q.x-.585-.05*p.y,p.y-fl),-.02-p.z);',
-    'float la=el(q-vec3(.74-.10*S(-.5,-1.,p.y),-.24,-.08),vec3(.19,.74,.50))+me*(1.-S(-.5,-1.,p.y)*.6);',
+    'float la=el(q-vec3(.74-.10*S(-.5,-1.,p.y),-.24,-.08),vec3(.903,.665,.331))+me*(1.-S(-.5,-1.,p.y)*.6);',
     'c=max(un(c,la,.14),-cara);c=max(c,-el(p-vec3(0.,.30,-.14),vec3(.70,.68,.82)));',
     'if(c<e.x)e=vec2(c,2.);',
     'vec3 a=p-vec3(0.,-.485,.80);a.yz=R(.35)*a.yz;float an=length(vec2(length(a.xy)-.072,a.z))-.015;if(an<e.x)e=vec2(an,3.);',
@@ -70,7 +70,7 @@
     'vec4 C(vec2 p){vec2 v=(p-pj.xy)/pj.zw;if(v.x<0.||v.x>1.||v.y<0.||v.y>1.)return vec4(0.);return texture2D(tx,v)*S(1.,.72,v.y);}' +
     'float G(vec2 f,float n){n=floor(n*32.);return texture2D(gt,vec2((mod(n,8.)+.1+f.x*.8)/8.,(floor(n/8.)+.06+f.y*.88)/4.)).r;}' +
     'vec4 K(vec2 p){vec2 v=(p-pc.xy)/pc.zw;if(v.x<0.||v.x>1.||v.y<0.||v.y>1.)return vec4(0.);return texture2D(cl,vec2(v.x,1.-v.y));}' +
-    'vec3 H(vec4 t){float l=t.r;return vec3(.75*l*l+.06*l,l*.95,l*.86)+vec3(.85,1.,.97)*t.g;}' +
+    'vec3 H(vec4 t){float l=t.r;return vec3(.75*l*l+.06*l,l*.95,l*.86)+vec3(1.,.975,.925)*t.g;}' +
     'void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);float co0=h1(floor(p.x/(ce*.72))+s),y=p.y/res.y;' +
     'float ve=S(0.,.05,k*1.05-y*.95-.35*co0)*(1.-S(0.,.05,fin*1.6-y*.95-.35*co0));if(ve<.004){gl_FragColor=vec4(0.);return;}' + // el código cae columna a columna y se retira igual
     // de vez en cuando unas filas se van de sitio
@@ -79,9 +79,9 @@
     'float sale=S(0.,1.,ap*1.5-.5*h(id+7.)),ba=mod(k*.16,1.4)-.2;vec2 ci=(id+.5)*g;float xr=S(.13,.08,abs(y-ba))*u;' + // una franja que pasa como unos rayos X: debajo de su cara está la calavera
     'vec4 yb=C(ci),yn=C(q),kb=K(ci),kn=K(q);kb=vec4(H(kb),kb.a);kn=vec4(H(kn),kn.a);float xb=xr*kb.a,xn=xr*kn.a;yb=mix(yb*mix(1.,.45,xr),kb,xb);yn=mix(yn*mix(1.,.45,xr),kn,xn);' +
     'vec4 b=mix(kb,yb,u)*sale,n=mix(kn,yn,u);float lu=dot(b.rgb,vec3(.3,.5,.2)),ve2=S(.75,1.,ap)*mix(.62,.30+.55*S(.16,0.,abs(y-ba)),u);' +
-    'vec3 c=vec3(.10,.80,.68)*le*(co*.34*(1.-b.a*.8)+lu*2.1*b.a)+vec3(.85,1.,.97)*le*(S(.975,1.,fa)*.45*(1.-b.a)+S(.45,.9,lu)*b.a*.75);c=mix(c,n.rgb*.95+c*.16,ve2*n.a);' +
-    'c+=vec3(.75,1.,.94)*kn.a*(1.-u)*K(q).g*.55*S(.75,1.,ap);if(mu>.001){float L=ce*13.,pt=res.y>res.x?S(.70,.60,y):1.-S(.54,.44,p.x/res.x)*S(.14,.24,y)*S(.84,.74,y);vec2 mp=p/L;mp.x+=.5*mod(floor(mp.y),2.);vec2 mi=floor(mp);vec4 t=texture2D(cl,vec2(fract(mp.x),1.-fract(mp.y)));c+=H(t)*t.a*.42*pt*(1.-n.a)*S(.92,1.05,length(((p-pc.xy)/pc.zw-vec2(.5,.45))/vec2(.40,.45)))*step(h(mi+s),mu);}' + // se ríen todas a la vez
-    'c+=vec3(.002,.010,.009);float bo=S(.06,0.,abs(k*1.05-y*.95-.35*co0-.03));c+=vec3(.5,1.,.92)*bo*le*.8;c*=.93+.07*sin(p.y*3.1416/max(1.,ce*.16));gl_FragColor=vec4(min(c,1.)*ve,ve*.975);}';
+    'vec3 c=vec3(.96,.748,.395)*le*(co*.34*(1.-b.a*.8)+lu*2.1*b.a)+vec3(1.,.975,.925)*le*(S(.975,1.,fa)*.45*(1.-b.a)+S(.45,.9,lu)*b.a*.75);c=mix(c,n.rgb*.95+c*.16,ve2*n.a);' +
+    'c+=vec3(1.,.97,.911)*kn.a*(1.-u)*K(q).g*.55*S(.75,1.,ap);if(mu>.001){float L=ce*13.,pt=res.y>res.x?S(.70,.60,y):1.-S(.54,.44,p.x/res.x)*S(.14,.24,y)*S(.84,.74,y);vec2 mp=p/L;mp.x+=.5*mod(floor(mp.y),2.);vec2 mi=floor(mp);vec4 t=texture2D(cl,vec2(fract(mp.x),1.-fract(mp.y)));c+=H(t)*t.a*.42*pt*(1.-n.a)*S(.92,1.05,length(((p-pc.xy)/pc.zw-vec2(.5,.45))/vec2(.40,.45)))*step(h(mi+s),mu);}' + // se ríen todas a la vez
+    'c+=vec3(.015,.02,.043);float bo=S(.06,0.,abs(k*1.05-y*.95-.35*co0-.03));c+=vec3(1.,.96,.881)*bo*le*.8;c*=.93+.07*sin(p.y*3.1416/max(1.,ce*.16));gl_FragColor=vec4(min(c,1.)*ve,ve*.975);}';
   function sh(gl, t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(x)); return x; }
   function tex(gl, n, im, l) { var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, t); if (im) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, l, l, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]); }); }
 
