@@ -816,7 +816,7 @@
     @media (max-width: 640px) {
       .brand span, .sound-label { display: none; }
       .nav-mid a { padding: 7px 10px; font-size: .76rem; white-space: nowrap; }
-      .nav-mid a[data-s="top"], .nav-mid a[data-s="kruger"], .nav-mid a[data-s="final"] { display: none; }
+      .nav-mid a[data-s="top"], .nav-mid a[data-s="votos"], .nav-mid a[data-s="kruger"], .nav-mid a[data-s="final"] { display: none; }
       .hero { margin-top: -2vh; }
       .v { font-size: clamp(13rem, 72vw, 22rem); } .v-ring { width: calc(1.627 * clamp(13rem, 72vw, 22rem)); }
       .name { font-size: clamp(2.6rem, 14vw, 4.5rem); --sw: 1.4px; }
@@ -1165,6 +1165,35 @@
     .yh-b { display: flex; align-items: center; gap: 14px; margin-top: 26px; font: 500 .95rem var(--f-text); color: #f8ebd0; font-variant-numeric: tabular-nums; } .yh-b i { width: 190px; height: 5px; border-radius: 5px; background: rgba(222,228,234, .18); overflow: hidden; } .yh-b u { display: block; height: 100%; border-radius: 5px; background: var(--sol); transition: width .4s linear; }
     @media (max-width: 899px) and (orientation: portrait) { .yh-b { margin-top: 16px; } .yh-b i { flex: 1; } .yh-b span { white-space: nowrap; }  .yh-t { left: 22px; right: 22px; width: auto; top: auto; bottom: max(26px, env(safe-area-inset-bottom)); translate: none; } .yh-e { margin-bottom: 12px; } .yh-m { font-size: 2.7rem; } }
     /* Los aliados: personajes secundarios, foto, nombre y descripción. Para añadir a alguien, otro <li> */
+    /* Votación (votos.js): una columna por personaje que crece con sus votos (--r: 0 a 1, respecto al primero). En pantallas estrechas son filas */
+    .votos { position: relative; z-index: 3; background: var(--bg); } .vo { position: relative; display: grid; gap: clamp(26px, 4vh, 44px); padding: clamp(96px, 13vh, 140px) max(var(--gr), clamp(48px, 5vw, 96px), calc(50vw - 780px)) clamp(72px, 11vh, 120px) max(var(--gl), clamp(28px, 5vw, 96px), calc(50vw - 780px)); }
+    .vo h2 { font-size: clamp(2.4rem, min(4.4vw, 8vh), 4.4rem); } .vo-h p { margin-top: 18px; max-width: 54ch; font-size: 1.05rem; line-height: 1.55; color: var(--cal); text-wrap: pretty; }
+    .vo-l { --crece: clamp(110px, 27vh, 300px); list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: clamp(6px, .8vw, 14px); align-items: end; position: relative; }
+    .vo-l li { --r: 0; min-width: 0; padding-top: calc((1 - var(--r)) * var(--crece)); transition: padding-top 1s var(--ease); } /* el hueco de arriba y la columna suman siempre lo mismo: la página no se mueve al votar */ .vo-l button { display: grid; justify-items: center; width: 100%; padding: 0; border: 0; background: none; color: var(--cal); font: inherit; cursor: pointer; text-align: center; -webkit-tap-highlight-color: transparent; }
+    .vo-c { position: relative; display: block; width: 100%; border-radius: 18px; background: linear-gradient(180deg, rgb(var(--os)), rgba(var(--lz), .5) 46%, rgba(var(--lz), .9)); box-shadow: inset 0 1px 0 rgba(255,255,255, .22), inset 0 0 0 1px rgba(var(--lz), .3), 0 24px 44px -22px #000; transition: box-shadow .4s; }
+    .vo-c::after { content: ""; display: block; height: calc(62px + var(--r) * var(--crece)); transition: height 1s var(--ease); }
+    .vo-a { position: relative; display: block; overflow: hidden; border-radius: 18px 18px 0 0; aspect-ratio: 432/479; -webkit-mask: linear-gradient(#000 74%, transparent); mask: linear-gradient(#000 74%, transparent); } .vo-a img { display: block; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 100%; transition: transform .6s var(--ease); }
+    .vo-n { position: absolute; left: 9px; top: 9px; min-width: 24px; padding: 5px 6px 4px; border-radius: 999px; background: rgba(6,6,12, .72); color: #fbf4e5; font: 900 .95rem/1 var(--f-display); text-align: center; } .vo-n:empty { display: none; } .es1 .vo-n { background: rgb(var(--lz)); color: #0b0a12; }
+    .vo-p { position: absolute; left: 0; right: 0; bottom: 14px; font: 900 clamp(1.7rem, 2.5vw, 2.7rem)/1 var(--f-display); color: #0d0a12; white-space: nowrap; }
+    .vo-t { display: grid; gap: 3px; margin-top: 16px; } .vo-t strong { font: 900 clamp(1.15rem, 1.65vw, 1.7rem)/1 var(--f-display); text-transform: uppercase; color: #fbf4e5; } .vo-t small { font-size: .82rem; color: var(--cal); } .vo-q { margin-top: 8px; font-size: .86rem; color: rgb(var(--lz)); font-variant-numeric: tabular-nums; }
+    .vo-b { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; margin-top: 12px; padding: 0 clamp(10px, 1.1vw, 18px); border-radius: 999px; border: 1px solid rgba(var(--lz), .5); background: rgba(var(--os), .6); color: #fbf4e5; font-size: .86rem; font-weight: 600; white-space: nowrap; transition: background .25s, color .25s; }
+    .vo-l button:focus-visible { outline: none; } .vo-l button:focus-visible .vo-b { outline: 2px solid #fbf4e5; outline-offset: 3px; }
+    @media (hover: hover) { .vo-l button:hover .vo-a img { transform: scale(1.06); } .vo-l button:hover .vo-c { box-shadow: inset 0 1px 0 rgba(255,255,255, .3), inset 0 0 0 2px rgb(var(--lz)), 0 24px 60px -14px rgba(var(--lz), .45); } .vo-l button:hover .vo-b { background: rgb(var(--lz)); color: #0b0a12; } }
+    .mio .vo-c { box-shadow: inset 0 0 0 2px #fbf4e5, 0 24px 60px -14px rgba(var(--lz), .6) !important; } .mio .vo-b { background: #fbf4e5 !important; border-color: #fbf4e5; color: #0b0a12; }
+    .vo-mas { position: absolute; z-index: 2; left: 50%; bottom: 58px; translate: -50% 0; padding: 6px 12px 4px; border-radius: 999px; background: #fbf4e5; color: #0b0a12; font: 900 1.2rem/1 var(--f-display); pointer-events: none; animation: vo-mas 1.5s var(--ease) both; } @keyframes vo-mas { 0% { opacity: 0; transform: translateY(18px) scale(.7); } 22%, 60% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-22px); } }
+    .vo-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 30px; min-height: 48px; text-align: center; color: var(--cal); } .vo-pie p { margin: 0; } .vo-tot { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; } .vo-tot i { width: 8px; height: 8px; border-radius: 50%; background: rgba(222,228,234, .35); } .vivo .vo-tot i { background: var(--sol); box-shadow: 0 0 10px rgba(244,187,96, .8); }
+    .vo-yo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 18px; } .vo-yo:empty { display: none; } .vo-yo b { color: #fbf4e5; } .vo-yo button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: linear-gradient(180deg, #ffe0a4, #f4bb60); color: #14100a; font: 600 .95rem/1 var(--f-text); cursor: pointer; } .vo-yo button:disabled { opacity: .6; } .vo-yo button:focus-visible { outline: 2px solid #fbf4e5; outline-offset: 3px; }
+    @media (min-width: 901px) { .vo { grid-template-columns: minmax(0, 1fr) auto; column-gap: 48px; padding-top: clamp(92px, 12vh, 132px); } .vo-l { grid-column: 1 / -1; grid-row: 2; } .vo-pie { grid-column: 2; grid-row: 1; align-self: end; flex-direction: column; align-items: flex-end; justify-content: flex-end; } } /* el recuento y tu voto, arriba a la derecha: siempre a la vista */
+    @media (max-width: 900px) {
+      .vo { padding: 96px max(var(--gr), 18px) 72px max(var(--gl), 18px); } .vo-l { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .vo-l button { position: relative; isolation: isolate; grid-template-columns: 76px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 14px; align-items: center; justify-items: start; height: 86px; padding-right: 14px; overflow: hidden; border-radius: 18px; text-align: left; background: rgba(var(--os), .5); box-shadow: inset 0 0 0 1px rgba(var(--lz), .28); }
+      .vo-l button::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(var(--lz), .2), rgba(var(--lz), .5)); transform: scaleX(calc(var(--r) * .99)); transform-origin: 0 50%; transition: transform 1s var(--ease); }
+      .vo-l li { padding: 0; } .vo-c { display: contents; } .vo-c::after { display: none; } .vo-a { grid-column: 1; grid-row: 1 / 3; width: 76px; height: 86px; aspect-ratio: auto; border-radius: 0; -webkit-mask: linear-gradient(90deg, #000 78%, transparent); mask: linear-gradient(90deg, #000 78%, transparent); } .vo-a img { object-position: 50% 0; }
+      .vo-n { left: 6px; top: 6px; font-size: .84rem; min-width: 21px; padding: 4px 5px 3px; } .vo-t { grid-column: 2; grid-row: 1; align-self: end; margin: 0; display: block; line-height: 1.1; } .vo-t strong { font-size: 1.4rem; } .vo-t small { font-size: .8rem; margin-left: 6px; } .vo-q { grid-column: 2; grid-row: 2; align-self: start; margin-top: 4px; color: #f3e9d8; }
+      .vo-p { position: static; grid-column: 3; grid-row: 1; align-self: end; justify-self: end; color: #fbf4e5; font-size: 1.6rem; } .vo-b { grid-column: 3; grid-row: 2; align-self: start; justify-self: end; min-height: 26px; margin-top: 4px; padding: 0 12px; font-size: .78rem; }
+      .mio button { box-shadow: inset 0 0 0 2px #fbf4e5; } .vo-mas { left: auto; right: 84px; bottom: 32px; translate: none; } .vo-pie { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) { .vo-l li, .vo-c::after, .vo-l button::before, .vo-a img { transition: none !important; } .vo-mas { animation-duration: .01s; } }
     .otros { position: relative; z-index: 3; background: var(--bg); overflow-x: clip; } .ot { position: relative; display: grid; gap: clamp(28px, 4.6vh, 48px); padding: clamp(96px, 13vh, 140px) max(var(--gr), clamp(48px, 5vw, 96px), calc(50vw - 780px)) clamp(72px, 11vh, 120px) max(var(--gl), clamp(28px, 5vw, 96px), calc(50vw - 780px)); }
     .ot h2 { font-size: clamp(2.4rem, min(4.4vw, 8vh), 4.4rem); } .ot-fs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(28px, 4vw, 64px); } .ot-fs li { flex: 1 1 240px; max-width: 460px; }
     .ot-i { --x: 0; --y: 0; position: relative; display: block; width: min(100%, 44svh); margin-inline: auto; aspect-ratio: 4/5; perspective: 1100px; }
@@ -1497,14 +1526,14 @@
         <img src="img/a69.webp?v=5" alt="" width="192" height="192">
         <span>Área 69 Studios</span>
       </a>
-      <div class="nav-mid" id="navMid"><i class="nav-ind" aria-hidden="true"></i><a href="#top" data-s="top" class="on">Inicio</a><a href="#sinopsis" data-s="sinopsis">Sinopsis</a><a href="#previamente" data-s="previamente">Saga</a><a href="#personajes" data-s="personajes">La banda</a><a href="#kruger" data-s="kruger">Los Krüger</a><a href="#final" data-s="final">Créditos</a></div>
+      <div class="nav-mid" id="navMid"><i class="nav-ind" aria-hidden="true"></i><a href="#top" data-s="top" class="on">Inicio</a><a href="#sinopsis" data-s="sinopsis">Sinopsis</a><a href="#previamente" data-s="previamente">Saga</a><a href="#personajes" data-s="personajes">La banda</a><a href="#votos" data-s="votos">Vota</a><a href="#kruger" data-s="kruger">Los Krüger</a><a href="#final" data-s="final">Créditos</a></div>
       <div class="nav-actions">
       <button class="sound" id="soundBtn" data-music-toggle type="button" aria-pressed="false" aria-label="Activar música">
         <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-label">Música</span>
       </button>
       </div>
     </nav>
-    <nav class="sdots" id="sdots" aria-label="Secciones"><a href="#top" data-s="top"><span>Inicio</span></a><a href="#sinopsis" data-s="sinopsis"><span>Sinopsis</span></a><a href="#previamente" data-s="previamente"><span>Saga</span></a><a href="#personajes" data-s="personajes"><span>La banda</span></a><a href="#kruger" data-s="kruger"><span>Los Krüger</span></a><a href="#final" data-s="final"><span>Créditos</span></a></nav>
+    <nav class="sdots" id="sdots" aria-label="Secciones"><a href="#top" data-s="top"><span>Inicio</span></a><a href="#sinopsis" data-s="sinopsis"><span>Sinopsis</span></a><a href="#previamente" data-s="previamente"><span>Saga</span></a><a href="#personajes" data-s="personajes"><span>La banda</span></a><a href="#votos" data-s="votos"><span>Tu favorito</span></a><a href="#kruger" data-s="kruger"><span>Los Krüger</span></a><a href="#final" data-s="final"><span>Créditos</span></a></nav>
 
     <section class="hero">
       <p class="kicker"><span class="k-new">Nuevo</span>Capítulo 05 · En preproducción<svg class="k-go" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5l3.5 3.5L3 8.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></p>
@@ -1608,6 +1637,26 @@
         <li class="ot-karma"><span class="ot-i"><span class="ot-c"><span class="ot-m"><img src="img/ot-karma-fondo.webp?v=2" width="960" height="1200" alt="" loading="lazy" decoding="async"></span><img class="ot-p" src="img/ot-karma-pj.webp?v=2" width="960" height="1200" alt="Karma Poep Roken" loading="lazy" decoding="async"><i class="ot-l"></i></span></span><h3>Karma Poep Roken</h3><p>También conocida como Cokretta. Neerlandesa de 21 años, de Ámsterdam y con raíces jamaicanas, relajada y poco convencional. Se mueve entre falsificaciones, apuestas y negocios turbios. Es amiga de John Johnson desde que coincidieron en Adelaida, y su lealtad pesa más que el dinero.</p><button class="sf-arma ot-arma" type="button" data-arma="karma" aria-haspopup="dialog"></button></li>
         <li class="ot-viktoria"><span class="ot-i"><span class="ot-c"><span class="ot-m"><img src="img/ot-viktoria-fondo.webp?v=2" width="960" height="1200" alt="" loading="lazy" decoding="async"></span><img class="ot-p" src="img/ot-viktoria-pj.webp?v=2" width="960" height="1200" alt="Viktoria Sokolova" loading="lazy" decoding="async"><i class="ot-l"></i></span></span><h3>Viktoria Sokolova</h3><p>Joven bielorrusa de origen indonesio, desafiante y de temperamento explosivo. No tiene formación militar: aprendió a pelear en la calle. Domina el cuerpo a cuerpo y las armas blancas, y se fía más de su instinto que de cualquier plan. Por eso es tan difícil verla venir.</p><button class="sf-arma ot-arma" type="button" data-arma="viktoria" aria-haspopup="dialog"></button></li>
       </ul>
+    </div>
+  </section>
+
+  <section class="votos" id="votos" aria-labelledby="votosTitle">
+    <div class="gbg-w" aria-hidden="true"><div class="gbg"><i style="background-image:url(img/bg-suave.webp?v=2)"></i></div></div>
+    <div class="vo">
+      <header class="vo-h"><h2 class="banda-title" id="votosTitle">Tu <em>favorito</em></h2><p>Vota a quien más te guste. Los votos de todos llegan en directo y puedes cambiar el tuyo cuando quieras.</p></header>
+      <ol class="vo-l">
+        <li data-v="jj" style="--lz:244,140,186;--os:58,24,52"><button type="button" aria-pressed="false"><span class="vo-c"><span class="vo-a"><img src="img/vo-jj.webp?v=1" width="432" height="479" alt="" loading="lazy" decoding="async"></span><span class="vo-n" aria-hidden="true"></span><b class="vo-p">0 %</b></span><span class="vo-t"><strong>John</strong><small>Johnson</small></span><span class="vo-q">0 votos</span><span class="vo-b">Votar</span></button></li>
+        <li data-v="tomas" style="--lz:206,196,136;--os:44,46,26"><button type="button" aria-pressed="false"><span class="vo-c"><span class="vo-a"><img src="img/vo-tomas.webp?v=1" width="432" height="479" alt="" loading="lazy" decoding="async"></span><span class="vo-n" aria-hidden="true"></span><b class="vo-p">0 %</b></span><span class="vo-t"><strong>Tomás</strong><small>Carreta</small></span><span class="vo-q">0 votos</span><span class="vo-b">Votar</span></button></li>
+        <li data-v="emilio" style="--lz:245,176,65;--os:66,38,10"><button type="button" aria-pressed="false"><span class="vo-c"><span class="vo-a"><img src="img/vo-emilio.webp?v=1" width="432" height="479" alt="" loading="lazy" decoding="async"></span><span class="vo-n" aria-hidden="true"></span><b class="vo-p">0 %</b></span><span class="vo-t"><strong>Emilio</strong><small>Shuang-Ye</small></span><span class="vo-q">0 votos</span><span class="vo-b">Votar</span></button></li>
+        <li data-v="shima" style="--lz:255,122,61;--os:70,20,12"><button type="button" aria-pressed="false"><span class="vo-c"><span class="vo-a"><img src="img/vo-shima.webp?v=1" width="432" height="479" alt="" loading="lazy" decoding="async"></span><span class="vo-n" aria-hidden="true"></span><b class="vo-p">0 %</b></span><span class="vo-t"><strong>Shima</strong><small>Asuka</small></span><span class="vo-q">0 votos</span><span class="vo-b">Votar</span></button></li>
+        <li data-v="kaia" style="--lz:169,139,255;--os:36,26,82"><button type="button" aria-pressed="false"><span class="vo-c"><span class="vo-a"><img src="img/vo-kaia.webp?v=1" width="432" height="479" alt="" loading="lazy" decoding="async"></span><span class="vo-n" aria-hidden="true"></span><b class="vo-p">0 %</b></span><span class="vo-t"><strong>Kaia</strong><small>Vuković</small></span><span class="vo-q">0 votos</span><span class="vo-b">Votar</span></button></li>
+        <li data-v="mere" style="--lz:180,214,90;--os:34,50,18"><button type="button" aria-pressed="false"><span class="vo-c"><span class="vo-a"><img src="img/vo-mere.webp?v=1" width="432" height="479" alt="" loading="lazy" decoding="async"></span><span class="vo-n" aria-hidden="true"></span><b class="vo-p">0 %</b></span><span class="vo-t"><strong>Meregildo</strong><small>Smith</small></span><span class="vo-q">0 votos</span><span class="vo-b">Votar</span></button></li>
+        <li data-v="yen" style="--lz:63,180,255;--os:10,40,88"><button type="button" aria-pressed="false"><span class="vo-c"><span class="vo-a"><img src="img/vo-yen.webp?v=1" width="432" height="479" alt="" loading="lazy" decoding="async"></span><span class="vo-n" aria-hidden="true"></span><b class="vo-p">0 %</b></span><span class="vo-t"><strong>Yen</strong><small>Tsai</small></span><span class="vo-q">0 votos</span><span class="vo-b">Votar</span></button></li>
+        <li data-v="itzel" style="--lz:255,112,120;--os:66,14,46"><button type="button" aria-pressed="false"><span class="vo-c"><span class="vo-a"><img src="img/vo-itzel.webp?v=1" width="432" height="479" alt="" loading="lazy" decoding="async"></span><span class="vo-n" aria-hidden="true"></span><b class="vo-p">0 %</b></span><span class="vo-t"><strong>Itzel</strong><small>Calihua</small></span><span class="vo-q">0 votos</span><span class="vo-b">Votar</span></button></li>
+        <li data-v="karma" style="--lz:206,134,240;--os:46,22,78"><button type="button" aria-pressed="false"><span class="vo-c"><span class="vo-a"><img src="img/vo-karma.webp?v=1" width="432" height="479" alt="" loading="lazy" decoding="async"></span><span class="vo-n" aria-hidden="true"></span><b class="vo-p">0 %</b></span><span class="vo-t"><strong>Karma</strong><small>Poep Roken</small></span><span class="vo-q">0 votos</span><span class="vo-b">Votar</span></button></li>
+        <li data-v="viktoria" style="--lz:134,186,240;--os:18,34,62"><button type="button" aria-pressed="false"><span class="vo-c"><span class="vo-a"><img src="img/vo-viktoria.webp?v=1" width="432" height="479" alt="" loading="lazy" decoding="async"></span><span class="vo-n" aria-hidden="true"></span><b class="vo-p">0 %</b></span><span class="vo-t"><strong>Viktoria</strong><small>Sokolova</small></span><span class="vo-q">0 votos</span><span class="vo-b">Votar</span></button></li>
+      </ol>
+      <div class="vo-pie"><p class="vo-tot"><i aria-hidden="true"></i><span></span></p><p class="vo-yo" role="status"></p></div>
     </div>
   </section>
 
@@ -2071,6 +2120,7 @@
   <script src="red.js?v=3" defer></script>
   <script src="versus.js?v=14" defer></script>
   <script src="aliados.js?v=1" defer></script>
+  <script src="votos.js?v=1" defer></script>
   <script>
     (function () {
       var b = document.getElementById('soundBtn');
@@ -2174,7 +2224,7 @@
       var mid = document.getElementById('navMid'); if (!mid) return;
       var ind = mid.querySelector('.nav-ind'), links = mid.querySelectorAll('a'), cur = '';
       function place() {
-        var a = mid.querySelector('a.on'); mid.classList.toggle('none', !a); if (!a) return;
+        var a = mid.querySelector('a.on'); mid.classList.toggle('none', !a || !a.offsetWidth); if (!a) return;
         ind.style.width = a.offsetWidth + 'px'; ind.style.transform = 'translateX(' + a.offsetLeft + 'px)';
       }
       function set(id) {
@@ -2183,7 +2233,7 @@
         place();
         var dl = document.querySelectorAll('#sdots a'); for (i = 0; i < dl.length; i++) dl[i].classList.toggle('on', dl[i].getAttribute('data-s') === id);
       }
-      var ids = ['sinopsis', 'previamente', 'personajes', 'kruger', 'final'], raf = 0;
+      var ids = ['sinopsis', 'previamente', 'personajes', 'votos', 'kruger', 'final'], raf = 0;
       function upd() {
         raf = 0; var mid2 = innerHeight * .5, id = 'top';
         for (var i = 0; i < ids.length; i++) { var el = document.getElementById(ids[i]); if (el && el.getBoundingClientRect().top < mid2) id = ids[i]; }
