@@ -256,12 +256,21 @@
     };
   }
 
+  /* ---- dónde se vende (enlaces de Malpa): botón abajo a la derecha del arma ---- */
+  var TIENDA = {
+    jj: 'https://adeportes.es/revolveres-airsoft/563-revolver-dan-wesson-8-asg.html',
+    emilio: 'https://adeportes.es/fusiles-asalto-airsoft/989-623-m4-sr-16-cm515-cyma.html#/29-color-tan',
+    kaia: 'https://adeportes.es/fusiles-asalto-airsoft/1436-1281-m4-ronin-saigo-defense.html#/28-color-negro/301-bateria_y_cargador_de_bateria-no'
+  };
+  function tienda(id) { if (!TIENDA[id]) return null; var a = document.createElement('a'); a.className = 'ar-w'; a.href = TIENDA[id]; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = '<img src="img/adeportes.webp?v=1" alt=""><span>Ver en adeportes</span>'; a.setAttribute('aria-label', 'Ver ' + ARMAS[id].n + ' en adeportes. Se abre en otra pestaña'); return a; }
+
   /* ---- ampliada, a toda la pantalla ---- */
   var D = null, dv = null, foco = null, PEINETA = null; // una de cada cinco veces que se miran las manos de Meregildo en grande, una sola por vez
   function amplia(id, chica) {
     if (D) return; var A = ARMAS[id]; foco = document.activeElement; D = document.createElement('div'); D.className = 'ar-g'; D.setAttribute('role', 'dialog'); D.setAttribute('aria-modal', 'true'); D.setAttribute('aria-label', A.n);
     D.innerHTML = '<div class="ar-v" tabindex="0" aria-label="Gira el arma con las flechas"></div><button class="ar-b" type="button" hidden>Desmontar</button><div class="ar-t"><h3></h3><p class="ar-d"></p><div class="ar-p"></div></div><button class="ar-x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>';
     D.querySelector('h3').textContent = A.n; D.querySelector('.ar-d').textContent = A.d; if (A.t) { D.classList.add('con'); A.t.forEach(function (x) { var q = document.createElement('p'); q.textContent = x; D.querySelector('.ar-p').appendChild(q); }); } document.body.appendChild(D); document.documentElement.classList.add('ar-ab'); if (window.JJ3D && JJ3D.pausa) JJ3D.pausa(true); if (window.JJSonido) JJSonido('sala');
+    var W = tienda(id); if (W) D.insertBefore(W, D.querySelector('.ar-t'));
     dv = visor(D.querySelector('.ar-v'), id, { zoom: 1.08, aire: 1.16, libre: true, carga: '84px', activa: function () { return !!D; }, mal: cierra, lista: function () { if (!D) return; D.querySelector('.ar-b').hidden = !!A.uno; if (A.q && !calmo && leToca()) { if (A.vz && window.JJSonido && JJSonido.voz) JJSonido.voz(toca(A.vz)[0]); /* que ya esté cargada */ setTimeout(function prueba() { if (D === mio && !dv.peineta()) setTimeout(prueba, 1500); }, 3000 + Math.random() * 4000); } } }); var mio = D; dv.entra(); requestAnimationFrame(function () { if (D) D.classList.add('on'); });
     var B = D.querySelector('.ar-b'), suelto = false; B.addEventListener('click', function () { if (dv.ocupada()) return; suelto = !suelto; dv.desmonta(suelto); B.textContent = suelto ? 'Volver a montar' : 'Desmontar'; if (window.JJSonido) { JJSonido(suelto ? 'gira' : 'hierro'); clearTimeout(B.t); if (!suelto && !calmo) B.t = setTimeout(function () { if (D) JJSonido('tope'); }, 1150); } });
     D.querySelector('.ar-x').addEventListener('click', cierra); D.querySelector('.ar-x').focus({ preventScroll: true }); addEventListener('keydown', tecla, true); D.vuelve = chica;
@@ -269,7 +278,7 @@
   function cierra() { if (!D) return; var d = D, c = d.vuelve; D = null; dv.fuera(); dv = null; removeEventListener('keydown', tecla, true); d.classList.remove('on'); setTimeout(function () { d.remove(); }, 300); document.documentElement.classList.remove('ar-ab'); if (window.JJ3D && JJ3D.pausa) JJ3D.pausa(false); if (foco && foco.focus) foco.focus({ preventScroll: true }); if (c) c.kick(); }
   function tecla(e) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cierra(); return; } var m = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key]; if (m) { e.preventDefault(); e.stopPropagation(); dv.gira(m[0], m[1]); return; }
-    if (e.key === 'Tab') { e.preventDefault(); var L = [D.querySelector('.ar-x'), D.querySelector('.ar-v'), D.querySelector('.ar-b')].filter(function (x) { return !x.hidden; }); L[(L.indexOf(document.activeElement) + (e.shiftKey ? L.length - 1 : 1)) % L.length].focus(); }
+    if (e.key === 'Tab') { e.preventDefault(); var L = [D.querySelector('.ar-x'), D.querySelector('.ar-v'), D.querySelector('.ar-b'), D.querySelector('.ar-w')].filter(function (x) { return x && !x.hidden; }); L[(L.indexOf(document.activeElement) + (e.shiftKey ? L.length - 1 : 1)) % L.length].focus(); }
   }
 
   /* ---- en la tarjeta de un aliado (data-arma) ---- */
@@ -284,7 +293,7 @@
   var sec = document.getElementById('personajes'), cerca = false; if (!sec || !window.IntersectionObserver) return;
   var F = Object.keys(ARMAS).map(function (id) {
     var sf = document.getElementById('sf-' + id), r = sf && sf.querySelector('.sf-r'); if (!r) return null; var A = ARMAS[id], c = document.createElement('button'); c.type = 'button'; c.className = 'sf-arma'; c.setAttribute('aria-label', 'Su arma: ' + A.n + ', ' + A.d + '. Ampliar');
-    c.innerHTML = '<span class="ar-c"></span><span class="ar-n"><b></b><small></small></span>'; c.querySelector('b').textContent = A.n; c.querySelector('small').textContent = A.d; r.insertBefore(c, r.firstChild);
+    c.innerHTML = '<span class="ar-c"></span><span class="ar-n"><b></b><small></small></span>'; c.querySelector('b').textContent = A.n; c.querySelector('small').textContent = A.d; var w = tienda(id); if (w) { var q = document.createElement('div'); q.className = 'ar-q'; q.appendChild(c); q.appendChild(w); r.insertBefore(q, r.firstChild); } else r.insertBefore(c, r.firstChild);
     var f = { id: id, sf: sf, c: c, dentro: false }; f.v = visor(c.querySelector('.ar-c'), id, { zoom: 1.17, carga: '46px', activa: function () { return f.dentro && !D; }, mal: function () { c.hidden = true; } }); c.addEventListener('click', function (e) { if (e.detail && !f.v.clic()) return; amplia(id, f.v); }); return f;
   }).filter(Boolean);
   function mira() { F.forEach(function (f) { var d = cerca && !f.sf.hidden && f.c.offsetWidth > 0; if (d && !f.dentro) { f.dentro = true; f.v.entra(); } else if (!d) f.dentro = false; }); }
