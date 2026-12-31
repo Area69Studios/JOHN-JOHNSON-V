@@ -21,11 +21,16 @@
     S.forEach(function (c) { c.pos = c.v ? 1 + S.filter(function (o) { return o.v > c.v; }).length : 0; });
     L.forEach(function (c, i) {
       c.li.style.setProperty('--r', max ? (c.v / max).toFixed(4) : innerWidth > 900 ? .5 : 0); c.li.classList.toggle('es1', c.pos === 1); c.li.classList.toggle('mio', c.id === mio); c.b.setAttribute('aria-pressed', c.id === mio);
-      c.li.querySelector('.vo-p').textContent = (T ? Math.round(c.v / T * 100) : 0) + ' %'; c.li.querySelector('.vo-q').textContent = c.v === 1 ? '1 voto' : c.v.toLocaleString('es-ES') + ' votos'; c.li.querySelector('.vo-n').textContent = c.pos || ''; c.li.querySelector('.vo-b').textContent = c.id === mio ? 'Tu voto' : 'Votar';
-      if (pinta.ya && c.v > antes[i]) mas(c, c.v - antes[i]);
+      numero(c, T ? Math.round(c.v / T * 100) : 0); c.li.querySelector('.vo-q').textContent = c.v === 1 ? '1 voto' : c.v.toLocaleString('es-ES') + ' votos'; c.li.querySelector('.vo-n').textContent = c.pos || ''; c.li.querySelector('.vo-b').textContent = c.id === mio ? 'Tu voto' : 'Votar';
+      if (c.v > antes[i]) { if (pinta.ya) mas(c, c.v - antes[i]); brilla(c, pinta.ya ? 0 : i * 70); }
     });
     pinta.ya = true; tot.textContent = T ? (T === 1 ? '1 voto' : T.toLocaleString('es-ES') + ' votos') + ' en total' : 'Todavía no ha votado nadie. El primer voto puede ser el tuyo.'; estado(mio); ordena(S, ya);
   }
+  function numero(c, n) { // el tanto por ciento cuenta hasta su sitio
+    var e = c.li.querySelector('.vo-p'), de = c.por || 0, t0 = 0; c.por = n; clearInterval(c.tn); if (calmo || de === n || !cerca) { e.textContent = n + ' %'; return; }
+    t0 = performance.now(); c.tn = setInterval(function () { var k = Math.min(1, (performance.now() - t0) / 900); k = 1 - Math.pow(1 - k, 3); e.textContent = Math.round(de + (n - de) * k) + ' %'; if (k === 1) clearInterval(c.tn); }, 33);
+  }
+  function brilla(c, ms) { if (calmo || !cerca) return; setTimeout(function () { c.li.classList.remove('sube'); void c.li.offsetWidth; c.li.classList.add('sube'); }, ms); setTimeout(function () { c.li.classList.remove('sube'); }, ms + 1400); }
   function mas(c, n) { if (calmo || !cerca) return; var e = c.li.querySelector('.vo-mas'); if (e) e.remove(); e = document.createElement('i'); e.className = 'vo-mas'; e.setAttribute('aria-hidden', 'true'); e.textContent = '+' + n; c.li.querySelector('.vo-c').appendChild(e); setTimeout(function () { e.remove(); }, 1500); }
   // el orden cambia con los votos; si tienes el ratón encima espera a que salgas, para que no se te mueva lo que vas a pulsar
   function ordena(S, ya) {
