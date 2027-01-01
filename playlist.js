@@ -7,14 +7,43 @@
   function suena() { return listo && !cortada && (estado === 1 || estado === 3); }
   function web(on) { if (window.JJMusic && JJMusic.isPlaying() !== on) JJMusic.toggle(); }
   function boton() { // mientras hay playlist, el botón «Música» de la barra es suyo
-    if (!mb) return; var on = suena() || (!pausada && window.JJMusic && JJMusic.isPlaying()); mb.setAttribute('aria-pressed', on ? 'true' : 'false'); mb.setAttribute('aria-label', on ? 'Silenciar música' : 'Activar música'); mb.classList.remove('waiting'); b.classList.toggle('suena', suena()); rotulo();
+    if (!mb) return; var on = puesta ? !pausada : (!pausada && window.JJMusic && JJMusic.isPlaying()); if (!puesta) lista(false); mb.setAttribute('aria-pressed', on ? 'true' : 'false'); mb.setAttribute('aria-label', on ? 'Silenciar música' : 'Activar música'); mb.classList.remove('waiting'); b.classList.toggle('suena', suena()); rotulo();
   }
   var rot = mb && mb.querySelector('.sound-label'), normal = rot && rot.textContent;
   function rotulo() { // con una canción de la playlist, el botón dice «Ahora sonando...» y cuál es
-    if (!rot || cortada) return; var on = suena(), li = on && ol.children[Y.getPlaylistIndex()], t = li ? li.querySelector('b').textContent : ''; mb.classList.toggle('lista', on); if (!on) { rot.textContent = normal; return; }
-    rot.textContent = 'Ahora sonando...'; if (t) { var n = document.createElement('b'); n.textContent = t; rot.appendChild(n); mb.setAttribute('aria-label', 'Ahora sonando: ' + t + '. Pausar'); }
+    if (!rot || cortada) return; var li = puesta && ol.children[Y.getPlaylistIndex()], t = li ? li.querySelector('b').textContent : '', q = pausada ? 'En pausa' : 'Ahora sonando...'; mb.classList.toggle('lista', puesta); pinta();
+    if (!puesta) { rot.textContent = normal; mb.removeAttribute('aria-expanded'); return; }
+    rot.textContent = q; if (t) { var n = document.createElement('b'); n.textContent = t; rot.appendChild(n); } mb.setAttribute('aria-label', q.replace('...', '') + (t ? ': ' + t : '') + '. Cambiar de canción'); mb.setAttribute('aria-expanded', menu && !menu.hidden ? 'true' : 'false');
   }
-  if (mb) mb.addEventListener('click', function (e) { if (!suena() && !pausada) return; e.stopImmediatePropagation(); if (suena()) { pausada = true; Y.pauseVideo(); } else { pausada = false; Y.playVideo(); } }, true);
+  // con la playlist puesta, el botón de arriba despliega las canciones: se cambia, se pausa o se vuelve al ambiente sin bajar hasta el cierre
+  var puesta = false, menu = null, mc, mp, IC = { ant: 'M6 5v14M19 5.5v13L9 12z', sig: 'M18 5v14M5 5.5v13L15 12z', pausa: 'M8 5v14M16 5v14', sigue: 'M8 5v14l11-7z' };
+  function icono(n) { return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="' + IC[n] + '" fill="' + (n === 'pausa' ? 'none' : 'currentColor') + '" stroke="currentColor" stroke-width="' + (n === 'pausa' ? 3.4 : 2) + '" stroke-linejoin="round" stroke-linecap="round"/></svg>'; }
+  function salta(d) { var n = ids.length, k = Y.getPlaylistIndex(); for (var i = 1; i <= n; i++) { var q = (k + d * i + n * i) % n; if (!ol.children[q].classList.contains('sin')) { quiere = true; Y.playVideoAt(q); return; } } }
+  function pausa() { if (pausada) { pausada = false; Y.playVideo(); } else { pausada = true; Y.pauseVideo(); } boton(); }
+  function tecla(n, t, f) { var e = document.createElement('button'); e.type = 'button'; e.innerHTML = icono(n); e.setAttribute('aria-label', t); e.addEventListener('click', f); return e; }
+  function hazMenu() {
+    menu = document.createElement('div'); menu.className = 'canc'; menu.id = 'cancMenu'; menu.hidden = true; menu.setAttribute('role', 'group'); menu.setAttribute('aria-label', 'Canciones de la playlist'); mb.setAttribute('aria-controls', 'cancMenu');
+    var f = document.createElement('div'), w = document.createElement('button'); f.className = 'canc-f'; f.appendChild(tecla('ant', 'Canción anterior', function () { salta(-1); })); mp = tecla('pausa', 'Pausar', pausa); f.appendChild(mp); f.appendChild(tecla('sig', 'Canción siguiente', function () { salta(1); }));
+    w.type = 'button'; w.className = 'canc-w'; w.textContent = 'Volver al ambiente'; w.addEventListener('click', function () { lista(false); antes = true; abre(false); mb.focus(); }); f.appendChild(w);
+    mc = document.createElement('ol'); mc.className = 'lista-c'; menu.appendChild(f); menu.appendChild(mc); document.body.appendChild(menu);
+    menu.addEventListener('keydown', function (e) { var d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (!d) return; e.preventDefault(); var L = [].slice.call(menu.querySelectorAll('button')), k = L.indexOf(document.activeElement); L[(k + d + L.length) % L.length].focus(); });
+  }
+  function pinta() { // copia las canciones de la lista del cierre, con la que suena marcada
+    if (!menu || menu.hidden) return; var k = Y.getPlaylistIndex(), foco = [].indexOf.call(mc.children, document.activeElement && document.activeElement.parentNode), y = mc.scrollTop; mc.innerHTML = ol.innerHTML;
+    [].forEach.call(mc.children, function (li, i) { li.classList.toggle('on', i === k); li.firstChild.addEventListener('click', function () { if (i === Y.getPlaylistIndex()) { if (pausada) pausa(); return; } quiere = true; pausada = false; Y.playVideoAt(i); }); });
+    mc.scrollTop = y; if (foco > -1 && mc.children[foco]) mc.children[foco].firstChild.focus({ preventScroll: true }); mp.innerHTML = icono(pausada ? 'sigue' : 'pausa'); mp.setAttribute('aria-label', pausada ? 'Seguir' : 'Pausar'); menu.classList.toggle('quieta', pausada);
+  }
+  function sitio() { var r = mb.getBoundingClientRect(), v = document.documentElement.clientWidth; menu.style.top = Math.round(r.bottom + 10) + 'px'; menu.style.right = Math.max(12, Math.round(v - r.right)) + 'px'; }
+  function lista(on) {
+    if (on && !menu) hazMenu(); if (!menu || menu.hidden === !on) return; menu.hidden = !on; mb.setAttribute('aria-expanded', on ? 'true' : 'false'); if (!on) return;
+    sitio(); pinta(); var a = mc.querySelector('.on'); if (a) mc.scrollTop = a.offsetTop - mc.clientHeight / 2 + a.offsetHeight / 2;
+  }
+  if (mb) mb.addEventListener('click', function (e) { if (!puesta) return; e.stopImmediatePropagation(); lista(!menu || menu.hidden); }, true);
+  document.addEventListener('pointerdown', function (e) { if (menu && !menu.hidden && !menu.contains(e.target) && !mb.contains(e.target)) lista(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu && !menu.hidden) { e.stopPropagation(); lista(false); mb.focus(); } }, true);
+  addEventListener('resize', function () { if (menu && !menu.hidden) sitio(); });
+  addEventListener('scroll', function () { if (menu && !menu.hidden) { var r = mb.getBoundingClientRect(); if (r.bottom < 0) lista(false); else sitio(); } }, { passive: true });
+  addEventListener('jjsala', function (e) { if (e.detail) lista(false); });
 
   function volumen(a, ms) { // YouTube solo admite saltos de volumen: se hacen pequeños y seguidos
     clearInterval(tm); if (!listo) return; meta = performance.now() + ms; var de = Y.getVolume(), t = performance.now(); if (typeof de !== 'number') return;
@@ -51,10 +80,10 @@
     function crea() {
       Y = new YT.Player(d, { width: '100%', height: '100%', playerVars: { listType: 'playlist', list: LISTA, playsinline: 1, rel: 0, color: 'white', origin: location.origin }, events: {
         onReady: function () { listo = true; quita(); var v = 0; try { v = +localStorage.getItem('jjvol'); } catch (e) {} if (v) { Y.setVolume(v); guarda(); } Y.getIframe().title = 'Playlist de John Johnson 5 en YouTube'; canciones(); },
-        onStateChange: function (e) { estado = e.data; if (estado === 1) { fallos = 0; quiere = true; pausada = false; web(false); } if (estado === 2 && !cortada) pausada = true; canciones(); marca(); boton(); },
+        onStateChange: function (e) { estado = e.data; if (estado === 1) { fallos = 0; quiere = true; puesta = true; pausada = false; web(false); } if (estado === 0 && Y.getPlaylistIndex() === ids.length - 1) pausada = true; if (estado === 2 && !cortada) pausada = true; canciones(); marca(); boton(); },
         onError: function () { // canción no disponible en ese país o fuera de YouTube: se salta. Si es la primera, YouTube no da ni la lista, y hay que pedirla empezando por la siguiente
           if (++fallos > 9) return; if (!(Y.getPlaylist() || []).length) { Y.cuePlaylist({ listType: 'playlist', list: LISTA, index: fallos }); return; }
-          var k = Y.getPlaylistIndex(), li = ol.children[k]; if (li) li.classList.add('sin'); if (quiere && k + 1 < ids.length) Y.playVideoAt(k + 1);
+          var k = Y.getPlaylistIndex(), li = ol.children[k]; if (li) li.classList.add('sin'); pinta(); if (quiere && k + 1 < ids.length) Y.playVideoAt(k + 1);
         }
       } });
     }
@@ -64,10 +93,10 @@
   function abre(on) {
     if (on) { antes = !!(window.JJMusic && JJMusic.isPlaying()); if (!montado) { montado = true; monta(); } }
     p.hidden = !on; p.closest('.fin-end').classList.toggle('lis', on); b.setAttribute('aria-expanded', on ? 'true' : 'false');
-    if (!on) { if (listo) Y.pauseVideo(); pausada = false; estado = listo ? 2 : estado; if (antes) web(true); setTimeout(function () { pausada = false; boton(); }, 400); }
+    if (!on) { if (listo) Y.pauseVideo(); pausada = puesta = false; lista(false); estado = listo ? 2 : estado; if (antes) web(true); setTimeout(function () { if (p.hidden) pausada = puesta = false; boton(); }, 400); }
   }
   b.addEventListener('click', function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); abre(p.hidden); });
   x.addEventListener('click', function () { abre(false); b.focus(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !p.hidden && !sala && p.contains(document.activeElement)) { abre(false); b.focus(); } });
-  window.JJLista = { suena: suena, dron: function () { return suena() && !ios; }, volumen: function () { return listo ? Y.getVolume() : null; } };
+  window.JJLista = { suena: suena, puesta: function () { return puesta; }, dron: function () { return suena() && !ios; }, volumen: function () { return listo ? Y.getVolume() : null; } };
 })();
