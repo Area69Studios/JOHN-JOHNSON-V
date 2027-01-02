@@ -1060,7 +1060,7 @@
     .lista-v { position: relative; aspect-ratio: 16/9; min-height: 200px; width: 100%; border-radius: 14px; overflow: hidden; background: #070911; } .lista-v iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
     .fin-end :is(.fin-title, .fin-soon, .fin-btns) { transition: opacity .4s, visibility .4s; } .fin-end.lis :is(.fin-title, .fin-soon, .fin-btns) { opacity: 0; visibility: hidden; }
     @media (min-width: 760px) { .lista-p { display: grid; grid-template-columns: 1.25fr 1fr; gap: 4px 12px; width: min(860px, calc(100vw - 80px)); left: 50%; right: auto; translate: -50% 0; } .lista-p .lista-v { min-height: 0; } .lista-p .lista-c { margin: 0; height: 0; min-height: 100%; max-height: none; } .lista-s { grid-column: 1 / -1; } }
-    .lista-c .sin { opacity: .45; } .lista-c { list-style: none; margin: 10px 0 0; padding: 0; max-height: clamp(42px, calc(100svh - 600px), 232px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(244,187,96, .5) transparent; } .lista-c button { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: baseline; padding: 9px 12px; border: 0; border-radius: 10px; background: none; color: var(--cal); text-align: left; cursor: pointer; transition: background .2s; } .lista-c button:hover { background: rgba(244,187,96, .12); } .lista-c button:focus-visible, .lista-s:focus-visible { outline: 2px solid var(--sol); outline-offset: -2px; }
+    .lista-c .sin { opacity: .45; } .lista-c li[hidden] { display: none; } .lista-c { list-style: none; margin: 10px 0 0; padding: 0; max-height: clamp(42px, calc(100svh - 600px), 232px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(244,187,96, .5) transparent; } .lista-c button { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: baseline; padding: 9px 12px; border: 0; border-radius: 10px; background: none; color: var(--cal); text-align: left; cursor: pointer; transition: background .2s; } .lista-c button:hover { background: rgba(244,187,96, .12); } .lista-c button:focus-visible, .lista-s:focus-visible { outline: 2px solid var(--sol); outline-offset: -2px; }
     .lista-c b { font: 500 .95rem/1.3 var(--f-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lista-c small { font: 400 .84rem/1.3 var(--f-text); color: var(--cal-dim); max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lista-c .on button { background: rgba(244,187,96, .18); } .lista-c .on b { color: var(--sol); } .lista-no { padding: 10px 12px; font-size: .95rem; } .lista-s { display: block; width: max-content; margin: 8px auto 2px; padding: 4px 8px; font-size: .88rem; color: var(--cal-dim); text-underline-offset: 3px; }
     .lista-x { position: absolute; right: 0; top: -44px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: #080d10; background: var(--cal); border: 0; }
     .fin-foot {
@@ -2123,7 +2123,7 @@
   <script src="efectos.js?v=2" defer></script>
   <script src="meregildo.js?v=5" defer></script>
   <script src="sala.js?v=11" defer></script>
-  <script src="playlist.js?v=5" defer></script>
+  <script src="playlist.js?v=6" defer></script>
   <script src="juegos.js?v=13" defer></script>
   <script src="vigilia.js?v=3" defer></script>
   <script src="yen.js?v=6" defer></script>
