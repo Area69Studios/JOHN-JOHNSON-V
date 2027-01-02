@@ -7,38 +7,43 @@
   function suena() { return listo && !cortada && (estado === 1 || estado === 3); }
   function web(on) { if (window.JJMusic && JJMusic.isPlaying() !== on) JJMusic.toggle(); }
   function boton() { // mientras hay playlist, el botón «Música» de la barra es suyo
-    if (!mb) return; var on = puesta ? !pausada : (!pausada && window.JJMusic && JJMusic.isPlaying()); if (!puesta) lista(false); mb.setAttribute('aria-pressed', on ? 'true' : 'false'); mb.setAttribute('aria-label', on ? 'Silenciar música' : 'Activar música'); mb.classList.remove('waiting'); b.classList.toggle('suena', suena()); rotulo();
+    if (!mb) return; var on = puesta ? !pausada : (!pausada && window.JJMusic && JJMusic.isPlaying()); mb.setAttribute('aria-pressed', on ? 'true' : 'false'); mb.setAttribute('aria-label', 'Música: ' + (on ? 'sonando' : 'quitada') + '. Elegir qué suena'); mb.classList.remove('waiting'); b.classList.toggle('suena', suena()); rotulo();
   }
   var rot = mb && mb.querySelector('.sound-label'), normal = rot && rot.textContent;
   function rotulo() { // con una canción de la playlist, el botón dice «Ahora sonando...» y cuál es
     if (!rot || cortada) return; var li = puesta && ol.children[Y.getPlaylistIndex()], t = li ? li.querySelector('b').textContent : '', q = pausada ? 'En pausa' : 'Ahora sonando...'; mb.classList.toggle('lista', puesta); pinta();
-    if (!puesta) { rot.textContent = normal; mb.removeAttribute('aria-expanded'); return; }
+    if (!puesta) { rot.textContent = normal; return; }
     rot.textContent = q; if (t) { var n = document.createElement('b'); n.textContent = t; rot.appendChild(n); } mb.setAttribute('aria-label', q.replace('...', '') + (t ? ': ' + t : '') + '. Cambiar de canción'); mb.setAttribute('aria-expanded', menu && !menu.hidden ? 'true' : 'false');
   }
-  // con la playlist puesta, el botón de arriba despliega las canciones: se cambia, se pausa o se vuelve al ambiente sin bajar hasta el cierre
-  var puesta = false, menu = null, mc, mp, IC = { ant: 'M6 5v14M19 5.5v13L9 12z', sig: 'M18 5v14M5 5.5v13L15 12z', pausa: 'M8 5v14M16 5v14', sigue: 'M8 5v14l11-7z' };
+  // el botón de arriba despliega las canciones: se elige, se pausa o se vuelve al ambiente sin bajar hasta el cierre (el reproductor de YouTube sigue estando allí)
+  var puesta = false, menu = null, mc, mp, mw, mf, IC = { ant: 'M6 5v14M19 5.5v13L9 12z', sig: 'M18 5v14M5 5.5v13L15 12z', pausa: 'M8 5v14M16 5v14', sigue: 'M8 5v14l11-7z' };
   function icono(n) { return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="' + IC[n] + '" fill="' + (n === 'pausa' ? 'none' : 'currentColor') + '" stroke="currentColor" stroke-width="' + (n === 'pausa' ? 3.4 : 2) + '" stroke-linejoin="round" stroke-linecap="round"/></svg>'; }
-  function salta(d) { var n = ids.length, k = Y.getPlaylistIndex(); for (var i = 1; i <= n; i++) { var q = (k + d * i + n * i) % n; if (!ol.children[q].classList.contains('sin')) { quiere = true; Y.playVideoAt(q); return; } } }
-  function pausa() { if (pausada) { pausada = false; Y.playVideo(); } else { pausada = true; Y.pauseVideo(); } boton(); }
+  function toca(i) { quiere = true; pausada = false; panel(true); Y.playVideoAt(i); }
+  function salta(d) { var n = ids.length; if (!n) return; var k = puesta ? Y.getPlaylistIndex() : d > 0 ? -1 : 0; for (var i = 1; i <= n; i++) { var q = (k + d * i + n * i) % n; if (!ol.children[q].classList.contains('sin')) { toca(q); return; } } }
+  function pausa() { if (!puesta) { if (window.JJMusic) JJMusic.toggle(); boton(); return; } if (pausada) { pausada = false; Y.playVideo(); } else { pausada = true; Y.pauseVideo(); } boton(); }
   function tecla(n, t, f) { var e = document.createElement('button'); e.type = 'button'; e.innerHTML = icono(n); e.setAttribute('aria-label', t); e.addEventListener('click', f); return e; }
   function hazMenu() {
     menu = document.createElement('div'); menu.className = 'canc'; menu.id = 'cancMenu'; menu.hidden = true; menu.setAttribute('role', 'group'); menu.setAttribute('aria-label', 'Canciones de la playlist'); mb.setAttribute('aria-controls', 'cancMenu');
     var f = document.createElement('div'), w = document.createElement('button'); f.className = 'canc-f'; f.appendChild(tecla('ant', 'Canción anterior', function () { salta(-1); })); mp = tecla('pausa', 'Pausar', pausa); f.appendChild(mp); f.appendChild(tecla('sig', 'Canción siguiente', function () { salta(1); }));
-    w.type = 'button'; w.className = 'canc-w'; w.textContent = 'Volver al ambiente'; w.addEventListener('click', function () { lista(false); antes = true; abre(false); mb.focus(); }); f.appendChild(w);
+    mw = w; mf = f; w.type = 'button'; w.className = 'canc-w'; w.textContent = 'Volver al ambiente'; w.addEventListener('click', function () { lista(false); antes = true; abre(false); mb.focus(); }); f.appendChild(w);
     mc = document.createElement('ol'); mc.className = 'lista-c'; menu.appendChild(f); menu.appendChild(mc); document.body.appendChild(menu);
     menu.addEventListener('keydown', function (e) { var d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (!d) return; e.preventDefault(); var L = [].slice.call(menu.querySelectorAll('button')), k = L.indexOf(document.activeElement); L[(k + d + L.length) % L.length].focus(); });
   }
   function pinta() { // copia las canciones de la lista del cierre, con la que suena marcada
-    if (!menu || menu.hidden) return; var k = Y.getPlaylistIndex(), foco = [].indexOf.call(mc.children, document.activeElement && document.activeElement.parentNode), y = mc.scrollTop; mc.innerHTML = ol.innerHTML;
-    [].forEach.call(mc.children, function (li, i) { li.classList.toggle('on', i === k); li.firstChild.addEventListener('click', function () { if (i === Y.getPlaylistIndex()) { if (pausada) pausa(); return; } quiere = true; pausada = false; Y.playVideoAt(i); }); });
-    mc.scrollTop = y; if (foco > -1 && mc.children[foco]) mc.children[foco].firstChild.focus({ preventScroll: true }); mp.innerHTML = icono(pausada ? 'sigue' : 'pausa'); mp.setAttribute('aria-label', pausada ? 'Seguir' : 'Pausar'); menu.classList.toggle('quieta', pausada);
+    if (!menu || menu.hidden) return; var suave = puesta ? !pausada : !!(window.JJMusic && JJMusic.isPlaying()); mp.innerHTML = icono(suave ? 'pausa' : 'sigue'); mp.setAttribute('aria-label', suave ? 'Pausar' : 'Seguir'); mw.disabled = !puesta; mw.textContent = puesta ? 'Volver al ambiente' : suave ? 'Suena el ambiente' : 'Ambiente en pausa';
+    if (!ol.children.length) { if (!mc.querySelector('.canc-c')) { mc.innerHTML = '<li class="canc-c" role="status" aria-label="Cargando las canciones"></li>'; if (window.JJCarga) JJCarga(mc.firstChild, '46px'); } return; }
+    var k = puesta ? Y.getPlaylistIndex() : -1, foco = [].indexOf.call(mc.children, document.activeElement && document.activeElement.parentNode), y = mc.scrollTop; mc.innerHTML = ol.innerHTML;
+    [].forEach.call(mc.children, function (li, i) { li.classList.toggle('on', i === k); if (li.firstChild.type === 'button') li.firstChild.addEventListener('click', function () { if (i === k) { if (pausada) pausa(); return; } toca(i); }); });
+    mc.scrollTop = y; if (foco > -1 && mc.children[foco]) mc.children[foco].firstChild.focus({ preventScroll: true });
   }
   function sitio() { var r = mb.getBoundingClientRect(), v = document.documentElement.clientWidth; menu.style.top = Math.round(r.bottom + 10) + 'px'; menu.style.right = Math.max(12, Math.round(v - r.right)) + 'px'; }
   function lista(on) {
-    if (on && !menu) hazMenu(); if (!menu || menu.hidden === !on) return; menu.hidden = !on; mb.setAttribute('aria-expanded', on ? 'true' : 'false'); if (!on) return;
-    sitio(); pinta(); var a = mc.querySelector('.on'); if (a) mc.scrollTop = a.offsetTop - mc.clientHeight / 2 + a.offsetHeight / 2;
+    if (on && !menu) hazMenu(); if (!menu || menu.hidden === !on) return; menu.hidden = !on; mb.setAttribute('aria-expanded', on ? 'true' : 'false'); if (!on) { if (deMenu && !puesta && !quiere) panel(false); return; }
+    if (!montado) { deMenu = true; panel(true); montado = true; monta(); } sitio(); pinta(); var a = mc.querySelector('.on'); if (a) mc.scrollTop = a.offsetTop - mc.clientHeight / 2 + a.offsetHeight / 2;
   }
-  if (mb) mb.addEventListener('click', function (e) { if (!puesta) return; e.stopImmediatePropagation(); lista(!menu || menu.hidden); }, true);
+  var deMenu = false; // el reproductor se ha preparado desde el botón de arriba: si al final no se pone nada, el cierre se queda como estaba
+  function panel(on) { if (p.hidden === !on) return; if (on) antes = !!(window.JJMusic && JJMusic.isPlaying()); p.hidden = !on; p.closest('.fin-end').classList.toggle('lis', on); b.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+  if (mb) { mb.setAttribute('aria-expanded', 'false'); mb.addEventListener('click', function (e) { e.stopImmediatePropagation(); if (!puesta && window.JJMusic && JJMusic.isPlaying() && !JJMusic.isAudible()) { JJMusic.toggle(); boton(); } lista(!menu || menu.hidden); }, true); }
   document.addEventListener('pointerdown', function (e) { if (menu && !menu.hidden && !menu.contains(e.target) && !mb.contains(e.target)) lista(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu && !menu.hidden) { e.stopPropagation(); lista(false); mb.focus(); } }, true);
   addEventListener('resize', function () { if (menu && !menu.hidden) sitio(); });
@@ -73,7 +78,7 @@
       c.addEventListener('click', function () { quiere = true; if (i === Y.getPlaylistIndex() && estado === 1) Y.pauseVideo(); else if (i === Y.getPlaylistIndex() && estado === 2) Y.playVideo(); else Y.playVideoAt(i); });
       // si YouTube no da los datos, su dueño no deja ponerla fuera de YouTube (o ya no existe): no se enseña
       fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id)).then(function (r) { if (!r.ok) { li.hidden = true; li.classList.add('sin'); pinta(); throw 0; } return r.json(); }).then(function (j) { var n = limpia(j.title), u = j.author_name.replace(/ - Topic$/, ''); if (n.toLowerCase().indexOf(u.toLowerCase() + ' - ') === 0) n = n.slice(u.length + 3); t.textContent = n; a.textContent = u; rotulo(); }).catch(function () {});
-    }); marca();
+    }); marca(); pinta();
   }
   function marca() { var k = Y.getPlaylistIndex(); [].forEach.call(ol.children, function (li, i) { var on = i === k && estado !== 5 && estado !== -1; li.classList.toggle('on', on); if (on) li.firstChild.setAttribute('aria-current', 'true'); else li.firstChild.removeAttribute('aria-current'); }); }
   function monta() {
@@ -88,13 +93,12 @@
         }
       } });
     }
-    if (window.YT && YT.Player) { crea(); return; } window.onYouTubeIframeAPIReady = crea; var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = function () { quita(); ol.innerHTML = '<li class="lista-no">No se ha podido cargar YouTube. Prueba otra vez en un rato.</li>'; s.remove(); caja.innerHTML = ''; Y = null; montado = false; }; document.head.appendChild(s);
+    if (window.YT && YT.Player) { crea(); return; } window.onYouTubeIframeAPIReady = crea; var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = function () { quita(); ol.innerHTML = '<li class="lista-no">No se ha podido cargar YouTube. Prueba otra vez en un rato.</li>'; s.remove(); caja.innerHTML = ''; Y = null; montado = false; pinta(); }; document.head.appendChild(s);
   }
   var montado = false;
   function abre(on) {
-    if (on) { antes = !!(window.JJMusic && JJMusic.isPlaying()); if (!montado) { montado = true; monta(); } }
-    p.hidden = !on; p.closest('.fin-end').classList.toggle('lis', on); b.setAttribute('aria-expanded', on ? 'true' : 'false');
-    if (!on) { if (listo) Y.pauseVideo(); pausada = puesta = false; lista(false); estado = listo ? 2 : estado; if (antes) web(true); setTimeout(function () { if (p.hidden) pausada = puesta = false; boton(); }, 400); }
+    panel(on); deMenu = false; if (on && !montado) { montado = true; monta(); }
+    if (!on) { if (listo) Y.pauseVideo(); pausada = puesta = quiere = false; lista(false); estado = listo ? 2 : estado; if (antes) web(true); setTimeout(function () { if (p.hidden) pausada = puesta = false; boton(); }, 400); }
   }
   b.addEventListener('click', function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); abre(p.hidden); });
   x.addEventListener('click', function () { abre(false); b.focus(); });

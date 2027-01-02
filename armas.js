@@ -1,4 +1,4 @@
-/* El arma de cada personaje, en 3D: modelos de atrezo hechos pieza a pieza a partir de las ilustraciones de Malpa (img/arma-NOMBRE.bin; se rehacen con los programas de armas/m).
+/* El arma de cada personaje, en 3D: modelos de atrezo hechos pieza a pieza a partir de las ilustraciones de Malpa (img/arma-NOMBRE.bin, y -m.bin con menos triángulos para el móvil, de arma_z.py; se rehacen con los programas de armas/m).
    Se gira con el dedo o el ratón y se amplía con un clic. Cada modelo solo se pide cuando toca verlo, y solo se dibuja mientras algo se mueve. */
 (function () {
   var ARMAS = {
@@ -91,11 +91,11 @@
   }
   function pide(id, f) { // el modelo, una sola vez; en la gráfica solo queda el del arma que se está viendo
     if (tx[id]) return f(); if (!window.DecompressionStream || !abre()) return f(true);
-    fetch('img/arma-' + id + '.bin?v=' + (ARMAS[id].v || 8)).then(function (r) { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); }).then(function (b) {
+    fetch('img/arma-' + id + (movil ? '-m' : '') + '.bin?v=' + (ARMAS[id].v || 8) + 'b').then(function (r) { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); }).then(function (b) {
       if (!gl) return f(true); if (tx[id]) return f(); var h = new Uint32Array(b, 0, 2), nv = h[0], ni = h[1] * 3, o = 16, D = new Int16Array(b, o, nv * 3), V = new ArrayBuffer(nv * 12), S = new Int16Array(V), B = new Int8Array(V), W = new Uint8Array(V), i, a; o += nv * 6;
       for (a = 0; a < 3; a++) { var s = 0; for (i = 0; i < nv; i++) { s = (s + D[a * nv + i]) << 16 >> 16; S[i * 6 + a] = s; } } // viene en diferencias
       var gr = []; var N = new Int8Array(b, o, nv * 3), M = new Uint8Array(b, o + nv * 3, nv * 3); o += nv * 6; for (i = 0; i < nv; i++) { a = i * 12; W[a + 6] = M[nv + i]; W[a + 7] = M[2 * nv + i]; B[a + 8] = N[i]; B[a + 9] = N[nv + i]; B[a + 10] = N[2 * nv + i]; B[a + 11] = M[i] >> 1; var g = gr[M[nv + i] / 13 | 0] || (gr[M[nv + i] / 13 | 0] = [9e9, -9e9, 9e9, -9e9]), x = S[i * 6], y = S[i * 6 + 1]; if (x < g[0]) g[0] = x; if (x > g[1]) g[1] = x; if (y < g[2]) g[2] = y; if (y > g[3]) g[3] = y; }
-      var Q = new Uint8Array(b, o), I = new Uint32Array(ni), t = 0; for (i = 0; i < ni; i++) { t = (t + (Q[i] | Q[ni + i] << 8 | Q[2 * ni + i] << 16 | Q[3 * ni + i] << 24)) | 0; I[i] = t; }
+      var Q = new Uint8Array(b, o), I = new Uint32Array(ni), t = 0; for (i = 0; i < ni; i++) { a = t - (Q[i] | Q[ni + i] << 8 | Q[2 * ni + i] << 16); I[i] = a; if (a === t) t++; } // cada índice, contado desde el primer punto sin usar
       for (var k in tx) if (!ARMAS[id].cu && !ARMAS[k].cu) { /* la de Los aliados puede verse a la vez que una de La banda */ gl.deleteBuffer(tx[k].v); gl.deleteBuffer(tx[k].i); delete tx[k]; }
       var T = { v: gl.createBuffer(), i: gl.createBuffer(), n: ni, e: abierta(id, gr) }; gl.bindBuffer(gl.ARRAY_BUFFER, T.v); gl.bufferData(gl.ARRAY_BUFFER, V, ARMAS[id].cu ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW); if (ARMAS[id].cu) T.c = (ARMAS[id].cu.c ? cinta : cuerda)(T, ARMAS[id], V, nv); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, T.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW); tx[id] = T; f();
     }).catch(function (e) { console.warn('arma', e); f(true); });

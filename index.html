@@ -6,6 +6,12 @@
   <title>JOHN JOHNSON V — Próximamente</title>
   <meta name="description" content="John Johnson V. El quinto capítulo de la saga de Área 69 Studios. Próximamente.">
   <meta name="theme-color" content="#040507">
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="apple-touch-icon" href="img/app-180.png?v=1">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="John Johnson V">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="canonical" href="https://area69studios.github.io/JOHN-JOHNSON-V/">
 
   <meta property="og:type" content="website">
@@ -208,9 +214,11 @@
     .sound { position: relative; }
     .sound::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 6px rgba(244,187,96, .18); opacity: 0; pointer-events: none; }
     .sound-label b { display: block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 3px; font: 500 .84rem/1.2 var(--f-text); letter-spacing: 0; text-transform: none; color: #f9f5ea; } .sound.lista .sound-label { text-align: left; letter-spacing: .02em; text-transform: none; font-size: .7rem; line-height: 1.1; } /* con la playlist: «Ahora sonando...» y la canción */
-    .sound.lista .sound-label::after { content: ""; position: absolute; right: 15px; top: 50%; width: 7px; height: 7px; margin-top: -6px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); transition: transform .3s; } .sound.lista[aria-expanded="true"] .sound-label::after { transform: translateY(4px) rotate(225deg); } @media (min-width: 641px) { .sound.lista { padding-right: 34px; } }
+    .sound .sound-label::after { content: ""; position: absolute; right: 15px; top: 50%; width: 7px; height: 7px; margin-top: -6px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); transition: transform .3s; } .sound[aria-expanded="true"] .sound-label::after { transform: translateY(4px) rotate(225deg); } @media (min-width: 641px) { .sound { padding-right: 34px; } }
     .canc { position: fixed; z-index: 90; width: min(340px, calc(100vw - 24px)); padding: 8px; border-radius: 18px; background: #0b0e18; border: 1px solid rgba(244,187,96, .35); box-shadow: 0 24px 60px -10px rgba(0,0,0, .85); transform-origin: 85% 0; animation: canc .28s var(--ease) both; } .canc[hidden] { display: none; } @keyframes canc { from { opacity: 0; transform: translateY(-8px) scale(.97); } }
     .canc .lista-c { position: relative; margin: 6px 0 0; max-height: min(384px, calc(100svh - 190px)); } .canc .lista-c button { min-height: 42px; align-items: center; } .canc .lista-c small { max-width: 8em; }
+    .fin-foot { position: relative; } @media (max-width: 640px) { .fin-foot:has(#instala:not([hidden])) { letter-spacing: .03em; white-space: nowrap; } } #instala { flex: none; white-space: nowrap; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(244,187,96, .4); background: none; color: var(--cal); font: 500 .84rem/1.2 var(--f-text); letter-spacing: 0; text-transform: none; cursor: pointer; } #instala:hover { background: rgba(244,187,96, .12); } #instala:focus-visible { outline: 2px solid var(--sol); outline-offset: 2px; } #instala[hidden], #instalaT[hidden] { display: none; } #instalaT { white-space: normal; position: absolute; z-index: 3; right: 50%; translate: 50% 0; bottom: calc(100% + 8px); width: max-content; max-width: calc(100vw - 48px); margin: 0; padding: 11px 16px; border-radius: 14px; background: #0b0e18; border: 1px solid rgba(244,187,96, .35); font: 500 .92rem/1.35 var(--f-text); letter-spacing: 0; text-transform: none; color: #f9f5ea; }
+    .canc-c { display: grid; place-items: center; min-height: 120px; } .canc-w:disabled { cursor: default; } .canc-w:disabled:hover { background: none !important; }
     .canc-f { display: flex; align-items: center; gap: 4px; padding-bottom: 6px; border-bottom: 1px solid rgba(244,187,96, .18); } .canc-f button { display: grid; place-items: center; height: 42px; min-width: 42px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--cal); cursor: pointer; transition: background .2s; } .canc-f button:hover { background: rgba(244,187,96, .14); } .canc-f button:nth-child(2) { color: #080d10; background: var(--sol); border-radius: 50%; } .canc-f button:focus-visible { outline: 2px solid var(--sol); outline-offset: 2px; } .canc-f .canc-w { margin-left: auto; padding: 0 12px; font: 500 .84rem/1 var(--f-text); color: var(--cal-dim); }
     .sound.waiting::after { animation: wait 1.6s ease-in-out infinite; }
     .sound.waiting .eq i { animation-play-state: paused; }
@@ -1521,7 +1529,11 @@
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       var v = document.getElementById('introV');
       v.muted = true; v.preload = 'auto';
-      v.src = window.innerHeight > window.innerWidth ? 'video/intro-v.mp4?v=7' : 'video/intro-h.mp4?v=7';
+      var alta = window.innerHeight > window.innerWidth;
+      if (alta && v.canPlayType('video/mp4; codecs="hvc1.1.6.L123.B0"')) { // en vertical, H.265 si el móvil lo lee: se ve igual y pesa casi la mitad
+        v.addEventListener('error', function (e) { e.stopImmediatePropagation(); v.src = 'video/intro-v.mp4?v=7'; var p = v.play(); if (p && p.catch) p.catch(function () { v.dispatchEvent(new Event('ended')); }); }, { once: true });
+        v.src = 'video/intro-v-h265.mp4?v=1';
+      } else v.src = alta ? 'video/intro-v.mp4?v=7' : 'video/intro-h.mp4?v=7';
     })();
   </script>
   <div class="bg" aria-hidden="true">
@@ -1542,7 +1554,7 @@
       </a>
       <div class="nav-mid" id="navMid"><i class="nav-ind" aria-hidden="true"></i><a href="#top" data-s="top" class="on">Inicio</a><a href="#sinopsis" data-s="sinopsis">Sinopsis</a><a href="#previamente" data-s="previamente">Saga</a><a href="#personajes" data-s="personajes">La banda</a><a href="#votos" data-s="votos">Vota</a><a href="#kruger" data-s="kruger">Los Krüger</a><a href="#final" data-s="final">Créditos</a></div>
       <div class="nav-actions">
-      <button class="sound" id="soundBtn" data-music-toggle type="button" aria-pressed="false" aria-label="Activar música">
+      <button class="sound" id="soundBtn" data-music-toggle type="button" aria-pressed="false" aria-label="Música. Elegir qué suena">
         <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-label">Música</span>
       </button>
       </div>
@@ -1709,7 +1721,7 @@
           <a class="lista-b" href="https://www.youtube.com/playlist?list=PLdofRgeecOGQ" target="_blank" rel="noopener" aria-controls="listaP" aria-expanded="false"><svg class="lista-logo" viewBox="0 0 24 24" role="img" aria-label="YouTube"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.5 15.6V8.4l6.3 3.6z"/></svg><span><small>La playlist del capítulo</small><b>John Johnson 5</b></span><i class="lista-eq" aria-hidden="true"><s></s><s></s><s></s><s></s><s></s></i></a>
         </div>
       </div>
-      <div class="fin-foot"><span><img src="img/a69.webp?v=5" alt="">© 2026 Área 69 Studios</span><span>Capítulo 05 · En preproducción</span></div>
+      <div class="fin-foot"><span><img src="img/a69.webp?v=5" alt="">© 2026 Área 69 Studios</span><button type="button" id="instala" hidden>Guardar como app</button><p id="instalaT" role="status" hidden>Pulsa Compartir y luego «Añadir a pantalla de inicio».</p><span>Capítulo 05 · En preproducción</span></div>
     </div>
   </section>
 
@@ -1803,7 +1815,7 @@
       v.addEventListener('playing', function () { intro.classList.add('on'); clearTimeout(wait); wait = setTimeout(leave, 13000); });
       v.addEventListener('ended', leave); v.addEventListener('error', leave);
       (function watch() { if (done) return; if (v.currentTime >= FADE_AT) leave(true); else requestAnimationFrame(watch); })();
-      var pr = v.play(); if (pr && pr.catch) pr.catch(leave); // si el móvil no deja reproducir, se pasa a la portada
+      var pr = v.play(); if (pr && pr.catch) pr.catch(function (e) { if (e && e.name === 'NotAllowedError' || !/h265/.test(v.currentSrc) && !/intro-v\.mp4/.test(v.src)) leave(); }); // si el móvil no deja reproducir, se pasa a la portada
       intro.addEventListener('click', leave); // saltar la intro
     })();
   </script>
@@ -2115,7 +2127,7 @@
   <script src="portada.js?v=5" defer></script>
   <script src="v3d.js?v=5" defer></script>
   <script src="saga.js?v=1" defer></script>
-  <script src="armas.js?v=19" defer></script>
+  <script src="armas.js?v=20" defer></script>
   <script src="lugares.js?v=3" defer></script>
   <script src="glitch.js?v=6" defer></script>
   <script src="personajes3d.js?v=19" defer></script>
@@ -2123,7 +2135,8 @@
   <script src="efectos.js?v=2" defer></script>
   <script src="meregildo.js?v=5" defer></script>
   <script src="sala.js?v=11" defer></script>
-  <script src="playlist.js?v=6" defer></script>
+  <script src="playlist.js?v=7" defer></script>
+  <script src="instala.js?v=1" defer></script>
   <script src="juegos.js?v=13" defer></script>
   <script src="vigilia.js?v=3" defer></script>
   <script src="yen.js?v=6" defer></script>
@@ -2143,7 +2156,7 @@
         if (window.JJLista && JJLista.puesta()) return; // suena la playlist: el botón lo lleva playlist.js
         var on = JJMusic.isPlaying();
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        b.setAttribute('aria-label', on ? 'Silenciar música' : 'Activar música');
+        b.setAttribute('aria-label', 'Música: ' + (on ? 'sonando' : 'quitada') + '. Elegir qué suena');
         b.classList.toggle('waiting', on && !JJMusic.isAudible()); // el navegador aún la retiene
       }
       b.addEventListener('click', function () { JJMusic.toggle(); sync(); });
